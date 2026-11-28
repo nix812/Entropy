@@ -1717,7 +1717,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.20.1 + V6.20.1 + NOV 28 MUSIC';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.20.1 + V6.20.1 + NOV 28 FADERS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -20915,9 +20915,14 @@ const UI = (() => {
       el.oninput = () => { const a = SFX.eq; a[i] = +el.value; SFX.setEQ(a); PROF.settings.eq = SFX.eq; const o = $('#stEq_' + i + 'V'); if (o) o.textContent = dbWord(+el.value); const pn = eqPresetOf(PROF.settings.eq); for (const ch of document.querySelectorAll('#modal [data-act=stEqP]')) ch.classList.toggle('on', ch.dataset.v === pn); };
       el.onchange = () => Save.save(); }
     for (const f of document.querySelectorAll('#modal .fader')) {
-      const k = f.dataset.ch, set = ev => { const r = f.getBoundingClientRect(), v = clamp(1 - (ev.clientY - r.top) / r.height, 0, 1) * 1.25; studioTouch(); c.mix[k] = Math.round(v * 100) / 100; f.querySelector('.ffill').style.height = (v / 1.25 * 100) + '%'; f.querySelector('.fknob').style.bottom = (v / 1.25 * 100) + '%'; SFX.music.apply(); };
-      f.onpointerdown = ev => { ev.preventDefault(); f.setPointerCapture(ev.pointerId); set(ev); f.onpointermove = set; };
-      f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; studioSave(); };
+      // Nov 28 (Nic: songs change but the music goes quiet; the faders were down): a touch used to snap the fader to the finger, so a
+      // tap low on a fader, or a scroll that started on the mixer, pulled a channel to about zero (and the studio saved it). Now a fader
+      // moves only with a drag of 6 px or more, by how far the finger moves from where it went down. Double-tap still sets 100%.
+      const k = f.dataset.ch; let y0 = 0, v0 = 1, moved = false;
+      const set = ev => { const r = f.getBoundingClientRect(), dy = y0 - ev.clientY; if (!moved && Math.abs(dy) < 6) return; moved = true;
+        const v = clamp(v0 + dy / r.height * 1.25, 0, 1.25); studioTouch(); c.mix[k] = Math.round(v * 100) / 100; f.querySelector('.ffill').style.height = (v / 1.25 * 100) + '%'; f.querySelector('.fknob').style.bottom = (v / 1.25 * 100) + '%'; SFX.music.apply(); };
+      f.onpointerdown = ev => { ev.preventDefault(); f.setPointerCapture(ev.pointerId); y0 = ev.clientY; v0 = c.mix[k] === undefined ? 1 : c.mix[k]; moved = false; f.onpointermove = set; };
+      f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; if (moved) studioSave(); };
       f.ondblclick = () => { studioTouch(); c.mix[k] = 1; SFX.music.apply(); studioSave(); openStudio(); };
     }
     const ren = $('#stRenIn'); if (ren) { ren.focus(); ren.select(); const done = () => { if (ren._done) return; ren._done = 1; const i = +ren.dataset.i, f = c.favs[i]; if (f && ren.value.trim()) { f.name = ren.value.trim().slice(0, 24); const p0 = SFX.music.piece; if (p0 && p0.seed === f.seed && !f.comp === !p0.comp) SFX.music.setName(f.name); } stEdit = -1; studioSave(); openStudio(); }; ren.onkeydown = e => { if (e.key === 'Enter') done(); if (e.key === 'Escape') { stEdit = -1; openStudio(); } }; ren.onblur = () => setTimeout(done, 0); }
