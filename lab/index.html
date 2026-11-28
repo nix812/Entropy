@@ -1717,7 +1717,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.20.1 + V6.20.1 + NOV 28 FADERS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.20.1 + V6.20.1 + NOV 28 STUDIO CLEANUP';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -11625,6 +11625,13 @@ const SFX = (() => {
         if (cfg.bpm.chill && !c.calmBpm) cfg.calmBpm = cfg.bpm.chill;
         for (const k of ['warmth', 'vinyl']) delete cfg.fx[k]; delete cfg.bpm.chill;
         cfg.mute = c.mute || {}; cfg.favs = (c.favs || []).filter(f => f.flav && GENRES[f.genre]);
+        // Nov 28 studio cleanup: no hidden "default mix" any more. A profile that never changed the studio gets the studio's own settings
+        // (Journey, every genre's middle tempo scaled by the old Settings › Music tempo), so every control on screen always does something.
+        if (!cfg.custom) { const k = (cfg.calmBpm || 72) / 72; cfg.journey = true; cfg.genres = DEF.genres.slice();
+          for (const g of Object.keys(GENRES)) { const B = GENRES[g].bpm; if (Math.abs(k - 1) > 0.01) cfg.bpm[g] = Math.round(Math.max(B[0], Math.min(B[2], B[1] * k))); }
+          cfg.custom = true; }
+        // Nov 28: Tone left the studio (the EQ shapes brightness now); a Tone moved away from the genre's own goes back to it once
+        if (!c.toneFold) { cfg.fx.tone = 0.5; cfg.toneFold = 1; }
         applyGenreMix(false); if (P) P.bpm = pieceBpm();
       },
       apply() { applyGenreMix(false); if (P) P.bpm = pieceBpm(); },
@@ -20509,9 +20516,7 @@ const UI = (() => {
         + row('Sound effects', 'Weapons, impacts and alerts', rng('setSfx', S.sfx, 0, 1, 0.05, pctV(S.sfx), 'sfxV'))
         + row('Music', 'The score that follows the battle', rng('setMus', S.music, 0, 1, 0.05, pctV(S.music), 'musV'))
         + sec('Music')
-        + row('Music Studio', 'Genres, mixer, your tracks and the composer', '<button class="btn small" data-act="studioS">Open</button>')
-        + row('Music tempo', 'Average tempo of the default mix. Each genre in the Studio has its own', rng('setBpm', S.bpm || 72, 56, 100, 2, (S.bpm || 72) + ' BPM', 'bpmV'))
-        + row('Boss music', 'Each boss plays its own theme. Off: your song keeps playing', sw(SFX.music.config.bossThemes !== false, 'bossMus'))
+        + row('Music Studio', 'Genres, tempo, boss themes, EQ, your tracks and the composer', '<button class="btn small" data-act="studioS">Open</button>') // Nov 28: Music tempo and Boss music live in the Studio only
         + row('Mono audio', 'One earbud or one speaker', sw(!!S.mono, 'mono'))
         + (silentOK() ? row('Play on silent', S.silent === true ? 'Sound plays with the silent switch on. Audio from other apps pauses' : 'The silent switch mutes the game. Audio from other apps keeps playing', sw(S.silent === true, 'silent')) : '') // app only (DRAFT text)
         + sec('Troubleshooting')
@@ -20565,7 +20570,7 @@ const UI = (() => {
   // Compose (hidden; tap the visualizer five times): build a track from parts. Everything persists in PROF.settings.studio
   // (it is SFX.music.config): custom genres/mix, favs (each remembers its sound, composed ones carry their comp), draft, composer.
   let studioRaf = 0, studioBack = null, stTab = 'listen', stEdit = -1, stDelArm = -1, stPaste = false, stGrid = 'drums', stTaps = [], stSig = '', stStep = -1, stSnd = -1, stInCompose = false, stRadio = null, stOverArm = false;
-  const ST_FX = [['reverb', 'Reverb'], ['echo', 'Echo'], ['tone', 'Tone'], ['tape', 'Tape & Vinyl'], ['pump', 'Pump']];
+  const ST_FX = [['reverb', 'Reverb'], ['echo', 'Echo'], ['tape', 'Tape & Vinyl'], ['pump', 'Pump']]; // Nov 28: Tone went into the EQ tab
   const ST_CH = [['pads', 'Pads'], ['keys', 'Keys'], ['arp', 'Arps'], ['bass', 'Bass'], ['drums', 'Drums'], ['lead', 'Lead']];
   const ST_VIBES = [['journey', 'Journey', null], ['calm', 'Calm', ['ambient', 'lofi', 'downtempo']], ['club', 'Club', ['house', 'techno', 'trance', 'dnb']], ['retro', 'Retro', ['synthwave', 'chiptune']], ['all', 'Everything', null]];
   const energyWord = v => v < 0.15 ? 'Still' : v < 0.4 ? 'Chill' : v < 0.7 ? 'Groove' : 'Peak';
@@ -20574,7 +20579,7 @@ const UI = (() => {
   function studioTouch() { const c = studioCfg(); if (!c.custom) { const D = JSON.parse(JSON.stringify(SFX.music.DEF)); Object.assign(c, { journey: true, genres: D.genres, energy: D.energy, follow: D.follow, mix: D.mix, mute: {}, fx: D.fx, favOnly: false }); c.custom = true; SFX.music.apply(); } } // 6.19: a first touch keeps Journey on, so moving a slider does not shrink the mix to three genres
   function studioSave() { PROF.settings.studio = studioCfg(); Save.save(); }
   const stJourney = () => { const c = studioCfg(); return c.custom ? !!c.journey : true; }; // 6.19: Journey plays all ten genres, picked by the battle
-  const stGenres = () => { const c = studioCfg(); return stJourney() ? SFX.music.GENRE_IDS : c.custom ? c.genres : SFX.music.DEF.genres; };
+  const stGenres = () => { const c = studioCfg(); return stJourney() ? [] : c.custom ? c.genres : SFX.music.DEF.genres; }; // Nov 28: with Journey on, no single genre is lit (Journey is)
   const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
   // ---- track share codes: TRACK1 (deflate-raw) or TRACK0 (plain), base64 JSON of the track ----
   async function trackCode(f) {
@@ -20612,7 +20617,6 @@ const UI = (() => {
   // ---- Listen ----
   function stListenHTML() {
     const M = SFX.music, c = studioCfg(), G5 = M.GENRES, sel = stGenres(), p = M.piece || {}, tg = p.genre && G5[p.genre] ? p.genre : 'lofi';
-    const vibeOn = v => v[0] === 'journey' ? stJourney() : stJourney() ? false : v[2] ? sameSet(sel, v[2]) : M.GENRE_IDS.every(g => sel.includes(g));
     const favs = c.favs.map((f, i) => {
       const G0 = G5[f.genre] || G5.lofi, sub = f.boss && M.BOSS_THEMES[f.boss] ? `Boss theme · ${M.BOSS_THEMES[f.boss].name}` : `${G0.short || G0.name} · ${M.flavName(f.genre, f.flav)}${f.comp ? ' · composed' : ''}`;
       const nm = stEdit === i ? `<input class="stren" id="stRenIn" data-i="${i}" maxlength="24" value="${esc(f.name)}" aria-label="Track name">` : `<button class="stnm" data-act="stRen" data-v="${i}" aria-label="Rename"><b>${esc(f.name)}</b></button>`;
@@ -20624,10 +20628,8 @@ const UI = (() => {
     }).join('');
     return `<div class="stlisten">
       <div class="stcol">
-        <div class="lbl stl">Vibe</div>
-        <div class="stvibe">${ST_VIBES.map(v => `<button class="chip ${vibeOn(v) ? 'on' : ''}" data-act="stVibe" data-v="${v[0]}">${v[1]}</button>`).join('')}</div>
-        <div class="lbl stl">Genres <em class="dim">tap to add or remove · Play plays one now</em></div>
-        <div class="stgen">${M.GENRE_IDS.map(g => `<div class="gw ${sel.includes(g) ? 'on' : ''}" style="--c:${G5[g].col}"><button class="gch" data-act="stGenre" data-v="${g}">${esc(G5[g].short || G5[g].name)}</button><button class="gpl" data-act="stPlayG" data-v="${g}" aria-label="Play ${esc(G5[g].name)} now" data-svg="play"></button></div>`).join('')}</div>
+        <div class="lbl stl">Genres <em class="dim">${stJourney() ? 'Journey: all ten, picked by the battle' : 'tap to add or remove · ▶ plays one now'}</em></div>
+        <div class="stgen"><div class="gw jw ${stJourney() ? 'on' : ''}" style="--c:#ffb23f"><button class="gch" data-act="stVibe" data-v="journey" aria-pressed="${stJourney()}">Journey</button></div>${M.GENRE_IDS.map(g => `<div class="gw ${sel.includes(g) ? 'on' : ''}" style="--c:${G5[g].col}"><button class="gch" data-act="stGenre" data-v="${g}">${esc(G5[g].short || G5[g].name)}</button><button class="gpl" data-act="stPlayG" data-v="${g}" aria-label="Play ${esc(G5[g].name)} now" data-svg="play"></button></div>`).join('')}</div>
         <p class="note stblurb" id="stBlurb"><span style="color:${G5[tg].col}">${esc(G5[tg].name)}</span> ${esc(G5[tg].blurb.toLowerCase())}.</p>
         ${stBossHTML()}
       </div>
@@ -20805,7 +20807,7 @@ const UI = (() => {
       ['Repeat', 'This song plays again when it ends instead of moving on. Lasts until you close the game.'],
       ['Keep (the heart)', 'Adds the song to My Tracks with your current sound. Tap again to take it out.'],
       ['Share', 'Copies a track code for the song playing.'],
-      ['Vibe', 'Sets the genre list in one tap. Journey: all ten genres, picked to match the battle. A quiet field gets the slow genres, a hard fight the fast ones, and no genre comes back until three others have played. Calm: Ambient, Lo-fi, Trip Hop. Club: House, Techno, Trance, Drum & Bass. Retro: Synthwave, Chiptune. Everything: all ten.'],
+      ['Journey', 'The first chip in Genres. Journey plays all ten genres, picked to match the battle: a quiet field gets the slow genres, a hard fight the fast ones, and no genre comes back until three others have played. Tap a genre to pick it alone; tap more to add them. Tap Journey again to go back.'],
       ['Genres', 'Tap one to add it to the rotation or take it out (one always stays on). A genre you add plays at once. Its play button plays one song of that genre now without changing the list.'],
       ['My Tracks', 'Every song you keep. The play button plays it, the pencil opens a composed song in Compose, share copies its code, ✕ deletes it (tap twice). Tap a name to rename it.'],
       ['Only my tracks', 'The radio plays your kept songs in turn instead of new ones.'],
@@ -20818,7 +20820,7 @@ const UI = (() => {
       ['Likes keep the sound', 'Keeping a song also stores your sound: Energy, Follow, the mixer, mutes, effects and that genre’s tempo. Playing it brings that sound back, so your Shape sliders move to match.'],
       ['Likes on the battlefield', 'The heart on the Music deck (tap the Music tile at the top of the left rail) keeps the song playing into the same My Tracks list.'],
       ['Build a playlist', 'Keep songs as they come up, rename and delete to taste, then turn on Only my tracks. My Tracks holds 80; past that the oldest drops off.'],
-      ['Default mix', 'Until you change something, the Studio plays the default mix: the Journey vibe, all ten genres steered by the battle, at the tempo in Settings › Sound. Your first change switches to your own settings. Shape › Reset sound goes back.'],
+      ['Starting sound', 'The Studio starts on Journey with every genre at its own tempo and every effect at the genre’s own amount. Shape › Reset sound goes back to that.'],
       ['Boss fights', 'With Play in boss fights on, the theme of the first boss on the field plays. A new boss phase moves the theme to its Final section, 1 semitone higher. After the kill, your song continues from the section it was in. If it was near its end, a new song starts.'],
       ['Boss fights, switch off', 'During a boss, new songs avoid major keys. The default mix also switches to Trip Hop.'],
       ['Keep a boss theme', 'The heart works on a boss theme too. The theme then plays in My Tracks like any song. In Compose, boss themes do not stop your song.'],
@@ -20830,14 +20832,13 @@ const UI = (() => {
       ['Song length', 'Short changes song about every minute. Standard is a radio edit (intro, build, drop, outro), about 3 minutes. Long is an extended mix, about 5. The song playing takes the new shape at once.'],
       ['Reset sound', 'Back to the default mix. Keeps My Tracks, your Compose song, the song length and the boss theme switch.'],
       ['Mixer', 'Pads, Keys, Arps, Bass, Drums and Lead, up to 125%. Drag a fader; double-tap it for 100%. Tap a name to mute that part. The thin bar inside a fader is its live level.'],
-      ['Effects', 'Reverb, Echo, Tone, Tape & Vinyl and Pump. The middle is the genre’s own amount; left takes it down to off, right adds up to double. Tone is darker to the left, brighter to the right. Pump makes the music duck on each kick.'],
+      ['Effects', 'Reverb, Echo, Tape & Vinyl and Pump. The middle is the genre’s own amount; left takes it down to off, right adds up to double. Pump makes the music duck on each kick. For darker or brighter music, use the EQ tab.'],
     ], adv: [
       ['Energy plus Follow', 'The music runs at Energy, plus Follow times how hard the battle is. The menu reads as calm, so with Follow high the hangar sounds thinner than the slider says, and a boss wave fuller.'],
       ['Composed songs', 'A composed song always plays every part you wrote. Energy and Follow shape the radio’s songs, not yours.'],
       ['Boss themes', 'A boss theme never plays below Groove. Energy and Follow push it higher. Each boss phase adds more.'],
       ['Mute to compare', 'A muted part comes back at its old level, so muting is quicker than dragging a fader down and back.'],
       ['Keep after shaping', 'A kept song saves this whole panel. Set the sound first, then press the heart.'],
-      ['Settings tempo', 'Settings › Sound › Music tempo moves only the default mix. After your first change here, each genre uses its own Tempo slider.'],
     ], recipes: [
       ['Focus', 'Calm vibe, Energy at Chill, Follow 0%, Reverb and Tape & Vinyl right of middle, Pump off.'],
       ['Tension', 'Club vibe, Follow 100%, Pump up, Echo down. Boss waves hit hardest.'],
@@ -20993,13 +20994,13 @@ const UI = (() => {
       case 'stHelpTab': stHelp = b.dataset.v; SFX.play('ui'); openStudio(); return true;
       case 'stHelpX': stHelp = null; SFX.play('ui'); openStudio(); return true;
       case 'stVibe': {
-        studioTouch(); const v = ST_VIBES.find(x => x[0] === b.dataset.v); c.journey = v[0] === 'journey'; if (!c.journey) c.genres = (v[2] || M.GENRE_IDS).slice(); c.favOnly = false;
+        studioTouch(); const v = ST_VIBES.find(x => x[0] === b.dataset.v); c.journey = v[0] === 'journey' ? !c.journey : false; if (!c.journey) c.genres = (v[0] === 'journey' ? M.GENRE_IDS : v[2] || M.GENRE_IDS).slice(); c.favOnly = false; // Nov 28: the Journey chip turns Journey off too (then every genre is on)
         M.apply(); studioSave(); if (!c.journey && M.piece && !c.genres.includes(M.piece.genre)) stPlayNow(); openStudio(); return true;
       }
       case 'stGenre': {
         studioTouch();
-        const g = b.dataset.v; if (c.journey) { c.journey = false; c.genres = M.GENRE_IDS.slice(); } // leaving Journey: start from all ten, then this tap removes one
-        if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); }
+        const g = b.dataset.v; if (c.journey) { c.journey = false; c.genres = [g]; } // Nov 28: with Journey on, tapping a genre picks that genre alone (no genre was lit)
+        else if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); }
         else c.genres = c.genres.concat([g]);
         M.apply(); studioSave();
         // a newly picked genre should be heard right away
