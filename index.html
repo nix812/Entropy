@@ -1804,7 +1804,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 // Last Gradient. Copyright (c) 2026 Nic Carter (Nigel Industries). All rights reserved. Not open source: see LICENSE.
 // ===================== ENTROPY — DATA =====================
 'use strict';
-const VERSION = '6.21.1';
+const VERSION = '6.21.2';
 // 6.9 feedback: the web address reports are sent to (Nic's Google Sheet script, tools/feedback/Code.gs). Empty = the Send Feedback
 // buttons are hidden. It only accepts reports; it never returns data.
 const FEEDBACK_URL = 'https://script.google.com/macros/s/AKfycby80NZ6Bha7fXQfycaMoAs-SDpmcekOb6pGQkDgvMTEd14D_4Et3CJvKfeLSV9YU-ub/exec'; // Nov 11 2026: the web app of the sheet "Last Gradient Feedback" in Nic's lastgradient.com Workspace
@@ -2302,7 +2302,8 @@ const STORY = [
 ];
 const STORY_MC = 'Mission Control to pilot. The core is yours. Good luck.';
 const storyEnd = w => `The gradient held for ${w} wave${w === 1 ? '' : 's'}. Then the dark came in.`; // the end screen, when the core falls
-const WHATS_NEW = { ver: '6.21.1', title: 'Last Gradient 6.21 · Music', items: [ // draft text (Nic edits it on the Game Text page)
+const WHATS_NEW = { ver: '6.21.2', title: 'Last Gradient 6.21 · Music', items: [ // draft text (Nic edits it on the Game Text page)
+  ['Headphones', 'When your headphones switch to another device and back, the sound returns in about 1 second. Before, it took 2 to 5 seconds and stayed thin for up to a minute.'],
   ['Interface sounds', 'Settings › Sound has a new Interface slider for taps, tabs, cards and switches. You can also pick their sound: Classic, Soft or Tick.'],
   ['New songs', 'Songs in one genre now differ more. Each song picks its own melody instrument, pace and shape, a second set of chords for its middle part, and its own bass and drums. The radio also picks a next song that is not like the last three.'],
   ['Softer highs', 'High notes are softer in every genre. Glass and bell sounds changed the most.'],
@@ -5455,7 +5456,7 @@ function holeWhite22(h) {
   if (G.fogEx) fogMark([h.x, h.y, HOLE22.blastR + 8]);
   recomputeAuras();
   G.stats.holesFed = (G.stats.holesFed || 0) + 1;
-  rlog('holeEnd', { m: h.m, goal: h.goal, fed: 1, ate: h.sw, back, t: open, star: sp ? 1 : 0, kl: h.kl || 0 });
+  rlog('holeEnd', { m: h.m, goal: h.goal, fed: 1, ate: h.sw, back, open, star: sp ? 1 : 0, kl: h.kl || 0 }); // (Nov 29: this field was named t and overwrote the line's time; Nic's Wave 56 log showed time 1)
   Hooks.toast('WHITE HOLE', `It collapsed into light. A Newborn Star burns where it stood${back ? `. ${back} tower${back > 1 ? 's' : ''} came back stronger` : ''}`, '#fff1b8', true); // draft text, Nic's to edit
 }
 // time is up unfed: it closes and keeps what it ate for 2 to 4 waves, leaves a Void Scar, and spits Voidlings
@@ -22541,7 +22542,29 @@ window.__errN = 0;
     let lastCt = -1, lastW = 0, stall = 0, silN = 0, silAt = 0, wakeN = 0, wakeAt = 0, runG = null, lastWave = -1, lastPlayed = 0;
     const on = () => G && G.rlog && !G.over && !G.watch;
     const r3 = v => Math.round(v * 1000) / 1000;
-    SFX.onEvent && SFX.onEvent((k, d) => { if (on()) rlog('aud_' + k, d); });
+    SFX.onEvent && SFX.onEvent((k, d) => { if (on()) rlog('aud_' + k, d); if (k === 'state') intr(d && d.to); });
+    // Nov 29 (Nic's AirPods log: his AirPods kept switching to his Mac; 8 interruptions in 19 minutes). After each one iOS said
+    // 'running' again within the second, but the sound clock stayed stopped until the kick, which came 2 to 5 s later (2 s to see
+    // the stall, then the wait for lean level 3 and 4 bad seconds). And the slips raised the lean level to 3, so the sound stayed
+    // thin for up to a minute after every switch. Now: when the state returns to running after an interruption, look at the clock
+    // 0.4 s later; if it has not moved, kick at once (again after 1.2 s, three times at most). While that runs and for 6 s after it,
+    // slips do not raise the lean level: a switched headphone is not a busy phone. One 'audIntr' line says how long it took.
+    let IN = null, calmTo = 0; const nowS = () => performance.now() / 1000;
+    function intr(to) {
+      const w = nowS(); if (IN && w < IN.own) return; // the two state changes of our own kick
+      if (IN && w - IN.t0 > 15) { clearTimeout(IN.tm); IN = null; } // (never hold the lean governor off for long: an interruption that did not come back in 15 s is over as far as this goes)
+      if (to !== 'running') { if (to === 'interrupted' && !IN) IN = { t0: w, kicks: 0, own: 0, tm: 0 }; return; }
+      if (IN) probe(0.4);
+    }
+    function probe(wait) {
+      const c0 = SFX.clock && SFX.clock(), ct0 = c0 ? c0.ct : 0, w0 = nowS(); clearTimeout(IN.tm);
+      IN.tm = setTimeout(() => { if (!IN) return; const c = SFX.clock && SFX.clock(), w = nowS();
+        if (!c || document.hidden || c.st !== 'running') return; // not back yet: the next state change starts the look again
+        const done = stuck => { if (on()) rlog('audIntr', { secs: Math.round((w - IN.t0) * 10) / 10, kicks: IN.kicks, stuck }); calmTo = w + 6; IN = null; };
+        if (c.ct - ct0 > 0.5 * (w - w0)) return done(0);
+        if (IN.kicks >= 3) return done(1);
+        IN.kicks++; IN.own = w + 1; SFX.kick(); probe(1.2); }, wait * 1000);
+    }
     document.addEventListener('visibilitychange', () => { if (on()) rlog('vis', { hidden: document.hidden ? 1 : 0, st: SFX.state }); lastCt = -1; });
     function check() {
       if (!SFX.health || document.hidden) return;
@@ -22579,6 +22602,8 @@ window.__errN = 0;
       if (fW >= 0 && c.st === 'running' && w - fW < 1.5) {
         const dw = w - fW, dc = c.ct - fCt, slip = dc < dw * 0.75; P0.lost += Math.max(0, dw - dc - 0.02); P0.sfx += Math.max(0, c.played - fPl); P0.inF = Math.max(P0.inF, c.inF); P0.spd = Math.max(P0.spd, G.speed || 1); { const z = Render.zoom; if (z > 0 && z < 50 && P0.z.length < 2000) P0.z.push(z); }
         if (!gov) { if (slip) P0.slipN++; } else
+        if (IN && w - IN.t0 > 15) { clearTimeout(IN.tm); IN = null; }
+        if (slip && (IN || w < calmTo)) { P0.slipN++; bad = 0; } else // (an interruption's own slips: counted, but they do not thin the sound)
         if (slip) { P0.slipN++; bad += dw; good = 0; SFX.setLean(SFX.lean + 1); if (SFX.lean >= 3 && bad >= 4 && w - kickAt > 30) { kickAt = w; SFX.kick(); } }
         else { bad = 0; good += dw; if (good >= 20 && SFX.lean > 0) { good = 0; SFX.setLean(SFX.lean - 1); } }
         P0.lean = Math.max(P0.lean, SFX.lean);
@@ -22587,9 +22612,9 @@ window.__errN = 0;
     }
     // the benchmark reads and clears the running numbers itself (the wave never changes there), and can hold the governor off
     function take() { const f = FT.slice().sort((a, b) => a - b), o = P0 || pNew(), n = f.length; const r = { lost: Math.round(o.lost * 10) / 10, slips: o.slipN, lean: o.lean, inF: o.inF, sfx: o.sfx, fms: n ? Math.round(f[n >> 1]) : 0, f95: n ? Math.round(f[Math.floor(n * 0.95)]) : 0, frames: n }; P0 = pNew(); pw = G ? G.wave : -1; FT.length = 0; return r; }
-    return { check, fast, take, set gov(v) { gov = !!v; if (!gov) { SFX.setLean(0); good = bad = 0; } }, get gov() { return gov; } };
+    return { check, fast, take, intr, set gov(v) { gov = !!v; if (!gov) { SFX.setLean(0); good = bad = 0; } }, get gov() { return gov; } };
   })();
-  UI.setAudWatch(AudWatch);
+  UI.setAudWatch(AudWatch); window.LGAudWatch = AudWatch; // (tests)
   let last = performance.now(), acc = 0, wakeT = 2, veilOdd = false; const modalEl = $('#modal');
   const STEP = 1 / 30;
   // 6.18 motion pass: the position of every mover before a sim step, so a frame can be drawn between two steps (render.js lerpIn).
