@@ -1717,7 +1717,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.20.1 + V6.20.1 + NOV 28 MUSIC V6';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.20.1 + V6.20.1 + NOV 28 MUSIC V7';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -10691,7 +10691,7 @@ const SFX = (() => {
       mute: {}, fx: { reverb: 0.5, echo: 0.5, tone: 0.5, tape: 0, pump: 0.5 }, favs: [], favOnly: false, calmBpm: 72, bossThemes: true, tape0: 1 }; // 6.5.2: Tape & Vinyl off by default (Nic)
     const CHN = ['pads', 'keys', 'arp', 'bass', 'drums', 'lead'];
     let cfg = JSON.parse(JSON.stringify(DEF));
-    const VCUR = 6; // Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
+    const VCUR = 7; // Nov 28: version 7 = version 6 + a written theme per song (makeTheme); 6: Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
     let bossNow = null, bossPhase = 0, bossRet = null; // 6.3: the boss on the field (UI.tick), its phase, and what to go back to after the fight
     let P = null, lastG = '', lastF = '', bar = 0, s16 = 0, forceNext = null, favIdx = 0, tempoNow = 0, EV = null;
     const pieceLog = [];
@@ -10874,7 +10874,8 @@ const SFX = (() => {
         swing: S.swing, motifs: null, bassPat: null, keysPat: null, gatePat: pick(['xx.xx.x.xx.xx.x.', 'x.xxx.xxx.xxx.x.', 'xxx.xx.xxx.xx.x.', 'x.x.xx.xx.x.xx.x']),
         acc: [], lastChordV: null, loopB, form: makeForm(S.form), stabShape: pick([[0, 3, 7, 10], [0, 3, 7, 10, 14], [0, 3, 10, 14], [0, 7, 10, 15]]), drop: {} };
       P.motifs = [makeMotif(S.lead), makeMotif(S.lead)];
-      if (vv) { P.v = ver; P.v2 = 1; P.bpmJ = vv.tempo; P.arpShape = vv.arpShape; P.arpRate = vv.arpRate; P.fv = vv.fv; P.liftBy = vv.liftBy; P.form = makeForm(S.form, null, vv.fv); P.motifs = makeHook(S.lead); }
+      if (vv) { P.v = ver; P.v2 = 1; P.bpmJ = vv.tempo; P.arpShape = vv.arpShape; P.arpRate = vv.arpRate; P.fv = vv.fv; P.liftBy = vv.liftBy; P.form = makeForm(S.form, null, vv.fv); P.motifs = makeHook(S.lead);
+        if (ver >= 7 && !(force && force.comp)) { P.motifs = makeTheme(S.lead); P.mel4 = 1; P.melAbs = chance(0.5) ? 1 : 0; } }
       P.bassPat = makeBass(S.bass); if (P.v >= 5 && !(force && force.comp)) P.bassPat = varyBass(S.bass, P.bassPat);
       P.keysPat = makeKeys(S.keys); P.dense = {};
       if (P.v >= 6 && !(force && force.comp)) { P.id = rollSound(); genDrums(S, g); P.lu = rollLineup(S); P.bpmJ = 1 + ((P.bpmJ || 1) - 1) * 2; } // version 6: the song's sound character and line-up, drawn last so the notes match version 5
@@ -11061,6 +11062,48 @@ const SFX = (() => {
       const hi = Math.max(...call.map(x => x.d), s0), rc = pick(rs), alt = bar1(rc, hi, 0, (k, d) => d - (shape === 'fall' ? -1 : 1)).concat(bar1(pick(rs), hi - 2, 16, (k, d) => d - 1));
       if (alt.length) alt[alt.length - 1].d = 0;
       return [call.concat(resp), alt.length ? alt : call.concat(resp)];
+    }
+    // ---------------- Nov 28 (version 7): a theme per song ----------------
+    // Nic, with the parts of two songs played apart: "the melody is what is sounding very close across all the songs". A version 2 to 6
+    // hook is 2 bars from 4 fixed rhythms and 5 shapes per style, and it moves with every chord. A theme is 4 bars, written the way a
+    // tune is: a rhythm of its own in the style's feel (onset odds learned from the style's hook rhythms, often built from a repeated
+    // half-bar cell), a line that climbs to one high point or dips to one low point, with one signature leap that is then filled in by
+    // step, and a form (AABA, ABAC, AAAB or ABAB): the idea, the idea again with an open ending, a contrast, and the idea home.
+    // About half the songs keep their theme on the key's own notes while the chords move under it (a hook that stays put); the others
+    // follow each chord as before. Strong beats still land on chord tones (scheduleStep), so every theme fits its harmony.
+    function themeRhythm(gk) {
+      const rs = HOOK_R[gk] || HOOK_R.sparse, hits = Array(16).fill(0); let odd = 0, tot = 0; const counts = [];
+      for (const r of rs) { let c = 0; for (let i = 0; i < 16; i++) if (r[i] === 'x') { hits[i]++; c++; tot++; if (i % 2) odd++; } counts.push(c); }
+      const oddF = tot ? odd / tot : 0, w = hits.map((h, i) => h + 0.35 * (i % 2 ? oddF * 3 : i % 4 ? 1 : 1.6));
+      const n = Math.max(1, Math.min(11, pick(counts) + pick([-1, 0, 0, 1])));
+      const draw = (W, k) => { const on = new Set(); let guard = 0; while (on.size < k && guard++ < 200) { let t = 0; for (let i = 0; i < W.length; i++) if (!on.has(i)) t += W[i]; let r = R() * t; for (let i = 0; i < W.length; i++) { if (on.has(i)) continue; r -= W[i]; if (r <= 0) { on.add(i); break; } } } return [...on].sort((a, b) => a - b); };
+      if (n >= 4 && chance(0.5)) { const half = draw(w.slice(0, 8).map((x, i) => x + w[i + 8]), Math.max(2, Math.round(n / 2))), second = half.map(i => i + 8); // a half-bar cell, played twice, the second time with one change
+        if (second.length > 1 && chance(0.7)) { if (chance(0.5)) second.pop(); else second[second.length - 1] = Math.min(15, second[second.length - 1] + pick([1, 2])); }
+        return [...new Set(half.concat(second))].sort((a, b) => a - b); }
+      return draw(w, n);
+    }
+    function themeLine(k, s0, sig, updown) { // k notes: toward one turning point and back, with the signature leap (sig steps) once, then a step the other way
+      const out = [s0], turn = k <= 2 ? k - 1 : 1 + Math.floor(R() * (k - 2)), leapAt = k >= 3 ? 1 + Math.floor(R() * Math.min(turn, k - 2)) : -1; let d = s0;
+      for (let i = 1; i < k; i++) { const dir = (i <= turn ? 1 : -1) * updown;
+        if (i === leapAt) d += sig * dir; else if (i === leapAt + 1) d -= dir; else d += (chance(0.14) && out[i - 2] !== d) ? 0 : dir * (chance(0.75) ? 1 : 2); if (d <= -3 || d >= 9) d -= dir * 2; // (no note three times running; the line turns before the edge of its range)
+        out.push(Math.max(-3, Math.min(9, d))); }
+      return out;
+    }
+    function makeTheme(Ld) {
+      if (!Ld) return [null, null];
+      const gk = HOOK_R[Ld.grammar] ? Ld.grammar : 'sparse', Gm = GRAMMAR[gk] || GRAMMAR.sparse, maxL = Math.max(...Gm.len);
+      const mk = (on, ds, off) => on.map((st, i) => ({ st: st + off, d: ds[i], len: Math.max(1, Math.min(maxL, (i + 1 < on.length ? on[i + 1] : 16) - st)) }));
+      const sig = pick([2, 3, 3, 4, 5]), updown = chance(0.7) ? 1 : -1, s0 = pick([0, 2, 4]) + (updown < 0 ? 3 : 0);
+      const rA = themeRhythm(gk), dA = themeLine(rA.length, s0, sig, updown);
+      const rB = chance(0.6) ? themeRhythm(gk) : rA.map(i => (i + 8) % 16).sort((a, b) => a - b), top = Math.max(...dA), low = Math.min(...dA);
+      const dB = themeLine(rB.length, updown > 0 ? Math.min(8, top + 1) : Math.max(-2, low - 1), pick([2, 3, 4]), -updown); // the contrast starts where the idea peaked and goes the other way
+      const open = ds => { const o = ds.slice(); o[o.length - 1] = pick([1, 2, 4]); if (o.length > 2 && chance(0.5)) o[o.length - 2] += pick([-1, 1]); return o; }; // an open ending: the question
+      const home = ds => { const o = ds.slice(); o[o.length - 1] = 0; if (o.length > 2) o[o.length - 2] = pick([1, -1, 2]); return o; }; // a step onto the home note: the answer
+      const seq = (ds, by) => ds.map(d => Math.max(-3, Math.min(9, d + by)));
+      const bars = { A: off => mk(rA, dA, off), Q: off => mk(rA, open(dA), off), H: off => mk(rA, home(dA), off), B: off => mk(rB, dB, off), S: off => mk(rA, seq(dA, pick([1, 2, -1])), off), C: off => mk(rB, home(dB), off) };
+      const busy = /trance|chip|riff/.test(gk), form = pick(busy ? ['AAAH', 'AQAH', 'ASAH', 'AABH'] : ['AQBH', 'ABAC', 'AQSH', 'ABQH', 'ASBH']);
+      const build = f => { let out = []; f.split('').forEach((c, i) => { out = out.concat(bars[c](i * 16)); }); const last = out[out.length - 1]; if (last) last.len = Math.max(last.len, Math.min(maxL * 2, 64 - last.st)); return out; };
+      return [build(form), build(pick(['BSBC', 'BQBC', 'BBSC']))];
     }
     function varyHook(m) { // develop the answer bar only, so the call stays recognisable
       const c = m.map(x => ({ ...x })), resp = c.filter(x => x.st >= 16 && x !== c[c.length - 1]); if (!resp.length) return c;
@@ -11566,7 +11609,7 @@ const SFX = (() => {
       const Ld = S.lead, ll = Ld ? lvl(P.v2 && Ld.lv2 != null ? Ld.lv2 : Ld.lv) * (ph.lead === 0.5 ? (barInPh >= 4 ? 1 : 0) : ph.lead) : 0;
       if (P.boss) bossLead(tt, ph, barInPh, ll); // 6.3: the theme's own hook, exact notes
       else if (Ld && ll > 0 && !(P.dropouts && P.dropouts.lead)) {
-        let mot = (ph.motif || (barInPh >= 6 && phIdx % 2 === 1)) ? P.motifs[1] : P.motifs[0], up = 0; const st = (barInPh % 2) * 16 + s16;
+        let mot = (ph.motif || (barInPh >= 6 && phIdx % 2 === 1)) ? P.motifs[1] : P.motifs[0], up = 0; const st = (barInPh % (P.mel4 ? 4 : 2)) * 16 + s16; // version 7: a 4-bar theme
         if (P.v2 && mot === P.motifs[0]) { // 6.3 v2: verses play only the call (space for the answer later), drops and hooks go up an octave in their second half
           if (ph.d <= 0 && !ph.drop && /Verse|Intro|Riddim|Drift|Groove/.test(ph.n) && barInPh % 2 === 1 && barInPh !== 7) mot = [];
           if ((ph.drop || /Hook|Drop/.test(ph.n)) && barInPh >= 4 && barInPh < 6 && Ld.oct <= 74) up = 12;
@@ -11577,7 +11620,7 @@ const SFX = (() => {
         // first. The Composer, fixed notes, boss themes and old v1 tracks are untouched
         let shift = 0;
         if (P.v2 && !P.comp && !P.fixedMel && mot.length) {
-          const sc0 = Ld.scale === 'pent' || Ld.scale === 'pentmajor' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : P.scale, off0 = sc0.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg;
+          const sc0 = Ld.scale === 'pent' || Ld.scale === 'pentmajor' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : P.scale, off0 = P.melAbs ? 0 : sc0.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg;
           let hiD = -99; for (const nn of mot) if (nn.d > hiD) hiD = nn.d;
           let top = degTo(P.root + 12 * Math.round((Ld.oct - P.root) / 12), off0 + hiD, sc0) + up;
           while (top > ceilNow() && shift > -36) { if (up) up = 0; else shift -= 12; top -= 12; }
@@ -11586,9 +11629,15 @@ const SFX = (() => {
           if (tail && s16 >= 8 && !P.fixedMel && !P.v2 && chance(0.5)) continue;
           const abs = P.fixedMel && P.comp && P.comp.melAbs; // 5.5.8 'Fixed notes': degrees of the key, not of each chord
           const scaleTones = abs ? P.scale : Ld.scale === 'pent' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : Ld.scale === 'pentmajor' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : P.scale;
-          const strong = s16 % 4 === 0, off = abs ? 0 : scaleTones.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg;
+          const strong = s16 % 4 === 0, off = abs || P.melAbs ? 0 : scaleTones.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg; // (melAbs, version 7: the theme stays on the key's notes while the chords move)
           let n = degTo(P.root + 12 * Math.round((Ld.oct - P.root) / 12), off + nn.d, scaleTones);
-          if (!P.fixedMel) { if (strong) n = nearestChordTone(n, C0); if (barInPh === 7 && s16 >= 8) n = nearestPc(n, C0.root % 12); if (Ld.grammar === 'drone' && !strong) continue; }
+          if (!P.fixedMel && P.mel4) { // version 7: only the notes that carry weight (beats 1 and 3, long notes) are pulled onto chord tones, and a pull never
+            // flattens the line: if it would repeat the last note where the theme moves, it takes the next chord tone in the theme's direction
+            if (strong && (s16 % 8 === 0 || nn.len >= 4)) { let m = nearestChordTone(n, C0); const pv = P._mel;
+              if (pv && m === pv.n && nn.d !== pv.d) { const dir = nn.d > pv.d ? 1 : -1; for (let k = 1; k <= 7; k++) { const c = nearestChordTone(m + dir * k, C0); if ((c - m) * dir > 0) { m = c; break; } } }
+              n = m; }
+            if (barInPh === 7 && s16 >= 8) n = nearestPc(n, C0.root % 12); if (Ld.grammar === 'drone' && !strong) continue; P._mel = { n, d: nn.d };
+          } else if (!P.fixedMel) { if (strong) n = nearestChordTone(n, C0); if (barInPh === 7 && s16 >= 8) n = nearestPc(n, C0.root % 12); if (Ld.grammar === 'drone' && !strong) continue; }
           lead(n + up + shift, tt + hum(), Math.max(sp16, nn.len * sp16), (Ld.kind === 'chip' ? 0.6 : 0.85) * ll, Ld.kind, Ld.duty);
         }
       }
@@ -20958,7 +21007,7 @@ const UI = (() => {
       ['Play in boss fights', 'On: a boss theme plays while that boss is on the field. A short sting plays when you kill it. Then your music comes back. Off: the radio keeps playing.'],
     ], adv: [
       ['Seeds', 'Every song grows from a seed. The same seed, genre and style always give the same chords, melody and drums, on any device. A kept song or a code is that seed plus a name, so it plays back exactly.'],
-      ['Variety', 'Each genre has 4 styles. Every new song writes its own chord progression in its style, with a second one for the breakdown, its own bassline and groove around the genre’s kick and snare, its own tempo and key, and a melody grown from a short hook. Songs kept before version 6.3 play exactly as before.'],
+      ['Variety', 'Each genre has 4 styles. Every new song writes its own chord progression in its style, with a second one for the breakdown, its own bassline and groove around the genre’s kick and snare, its own tempo and key, and its own four-bar theme: an idea, the idea again with an open ending, a contrast, and the way home. Songs kept before version 6.3 play exactly as before.'],
       ['Sound', 'Each new song also has a sound of its own, named next to the genre: Velvet (soft, dark, roomy), Crisp (quick and clear), Wide (thick and spacious), Close (dry and up front) or Tape (warm and a little worn). No name: the style’s own sound. Some songs also change the line-up: no pads, keys or arp up front, the lead featured, or drums cut back to kick and snare.'],
       ['Likes keep the sound', 'Keeping a song also stores your sound: Energy, Follow, the mixer, mutes, effects and that genre’s tempo. Playing it brings that sound back, so your Shape sliders move to match.'],
       ['Likes on the battlefield', 'The heart on the Music deck (tap the Music tile at the top of the left rail) keeps the song playing into the same My Tracks list.'],
