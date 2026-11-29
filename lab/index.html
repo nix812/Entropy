@@ -1717,7 +1717,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.0 · SAME AS LIVE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.0 + V6.21.0 + INTERFACE SOUNDS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -9462,6 +9462,7 @@ if (typeof module !== 'undefined') module.exports = { };
 const SFX = (() => {
   let ctx = null, master, sfxBus, musBus, limiter, noiseBuf, noiseLo;
   let sfxVol = 0.8, musVol = 0.45, mono = false;
+  let uiVol = -1, uiSet = 'classic', uiOut = null; // Nov 29 (Nic: "a separate slider for UI sounds and maybe a few different versions... sometimes they interfere or get annoying"). uiVol -1 = follow the effects slider (saves from before the slider)
   // v5.5.3 Mono Audio (Settings): the master gain sums left and right into one channel (the speakers rule: (L + R) / 2), then the
   // output plays it in both ears, so nothing panned to one side is lost with a single earbud
   // v5.5.4: both output paths are built once and switched by gain. Changing channelCount on a live node (5.5.3) is the kind of thing
@@ -9597,7 +9598,13 @@ const SFX = (() => {
     sfxVol = s; musVol = m;
     if (sfxBus) sfxBus.gain.setTargetAtTime(s, now(), 0.05);
     if (musBus) musBus.gain.setTargetAtTime(m, now(), 0.05);
+    uiApply();
   }
+  // Interface sounds (taps, tabs, cards, switches) have their own level. They leave the effects path before the effects slider: uiOut feeds the limiter.
+  const uiLvl = () => uiVol < 0 ? sfxVol : uiVol;
+  function uiApply() { if (uiOut && ctx) uiOut.gain.setTargetAtTime(uiLvl(), now(), 0.05); }
+  function setUI(v, set) { uiVol = typeof v === 'number' && v >= 0 ? Math.min(1, v) : -1; uiSet = UISETS.includes(set) ? set : 'classic'; uiApply(); }
+  const UISETS = ['classic', 'soft', 'tick'];
   // ================= v4.5.1 SFX ENGINE =================
   // Retro voices (NES-style pulse duties, triangle, noise, FM bells, a bit-crush stage) mixed like a modern game:
   //  - every sound is layered: a bright transient (noise, >1 kHz) + a body (synth with pitch and filter drop) + an optional
@@ -9649,7 +9656,7 @@ const SFX = (() => {
     const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
     busUI = g(0.9); busW = g(0.75); busH = g(0.7); busE = g(1);
     duckW = g(1); duckH = g(1); duckM = g(1);
-    busUI.connect(glue); busW.connect(duckW); duckW.connect(glue); busH.connect(duckH); duckH.connect(glue); busE.connect(glue);
+    uiOut = g(uiLvl()); busUI.connect(uiOut); uiOut.connect(limiter); busW.connect(duckW); duckW.connect(glue); busH.connect(duckH); duckH.connect(glue); busE.connect(glue);
     // shared tails: a tight room for gunfire, a long dark hall for events
     const mk = (decay, bright, level) => { const inp = ctx.createGain(), conv = ctx.createConvolver(), hp = ctx.createBiquadFilter(), out = g(level);
       conv.buffer = impulse(decay, bright); hp.type = 'highpass'; hp.frequency.value = 180; inp.connect(hp); hp.connect(conv); conv.connect(out); out.connect(glue); inp._hp = hp; return inp; };
@@ -10081,19 +10088,27 @@ const SFX = (() => {
     COLLAPSE(c) { sub(c, 220, 30, 0.45, 0.45); fmv(c, { f0: 400, f1: 25, r: 5.01, i: 6, i1: 0.5, d: 0.45, v: 0.18, mw: 'sawtooth' }); },
   };
   // UI: one family. Short (< 120 ms), soft, pitched: up for confirm, down for deny.
+  // Nov 29: three versions of the interface sounds. Classic = the pulse blips as they were. Soft = the same notes an octave lower on a
+  // sine, slower in and out, no air or tick layer. Tick = a dry tuned tick per note (a narrow band of noise), no pitch to tire of.
+  // The melodies (up to confirm, down to close or deny) stay the same in all three.
+  function ut(c, o) {
+    if (uiSet === 'soft') return tone(c, Object.assign({}, o, { w: 'sine', f0: o.f0 < 400 ? o.f0 : o.f0 / 2, lp: Math.min(o.lp || 3000, 3000), a: 0.006, d: o.d * 1.5, v: o.v * 0.5 }));
+    if (uiSet === 'tick') return nz(c, { ft: 'bandpass', f0: Math.max(600, o.f0), q: 3.5, d: 0.018, v: o.v * (o.f0 < 1000 ? 13 : 6.5), at: o.at });
+    tone(c, o);
+  }
   const UIS = {
-    ui() { const c = ev('ui', busUI, 0.3, { jit: 0.3, pan: 0 }); tone(c, { w: 0.25, f0: 1568, d: 0.025, v: 0.12, lp: 6000 }); tone(c, { w: 0.25, f0: 2093, d: 0.03, v: 0.09, at: 0.022, lp: 6000 }); done(c); },
-    deny() { const c = ev('deny', busUI, 0.35, { jit: 0, pan: 0 }); tone(c, { w: 0.125, f0: 233, d: 0.06, v: 0.2, lp: 2000 }); tone(c, { w: 0.125, f0: 175, d: 0.09, v: 0.2, at: 0.065, lp: 2000 }); done(c); },
+    ui() { const c = ev('ui', busUI, 0.3, { jit: 0.3, pan: 0 }); ut(c, { w: 0.25, f0: 1568, d: 0.025, v: 0.12, lp: 6000 }); ut(c, { w: 0.25, f0: 2093, d: 0.03, v: 0.09, at: 0.022, lp: 6000 }); done(c); },
+    deny() { const c = ev('deny', busUI, 0.35, { jit: 0, pan: 0 }); ut(c, { w: 0.125, f0: 233, d: 0.06, v: 0.2, lp: 2000 }); ut(c, { w: 0.125, f0: 175, d: 0.09, v: 0.2, at: 0.065, lp: 2000 }); done(c); },
     // 6.8: the interface gets a small vocabulary instead of one click. All in the UI tier (about -28 dB), same pulse voice as 'ui':
     // open rises a fourth with a breath of air, close falls it, tab is one dry tick, on/off are a step up or down,
     // pick is a three-note confirm for a choice that lasts (a boon, a card, a perk), whoosh covers a screen change
-    open() { const c = ev('open', busUI, 0.3, { jit: 0.2, pan: 0 }); tone(c, { w: 0.25, f0: 1175, d: 0.03, v: 0.1, lp: 5000 }); tone(c, { w: 0.25, f0: 1568, d: 0.045, v: 0.1, at: 0.03, lp: 6000 }); nz(c, { ft: 'highpass', f0: 2500, f1: 6000, d: 0.09, v: 0.05, a: 0.03 }); done(c); },
-    close() { const c = ev('close', busUI, 0.3, { jit: 0.2, pan: 0 }); tone(c, { w: 0.25, f0: 1568, d: 0.03, v: 0.09, lp: 5000 }); tone(c, { w: 0.25, f0: 1175, d: 0.045, v: 0.09, at: 0.03, lp: 4000 }); done(c); },
-    tab() { const c = ev('tab', busUI, 0.3, { jit: 0.4, pan: 0 }); tone(c, { w: 0.125, f0: 1865, d: 0.022, v: 0.11, lp: 6000 }); click(c, 0.03, 0, 5000); done(c); },
-    on() { const c = ev('on', busUI, 0.3, { jit: 0.2, pan: 0 }); tone(c, { w: 0.25, f0: 1319, d: 0.025, v: 0.1, lp: 6000 }); tone(c, { w: 0.25, f0: 1760, d: 0.04, v: 0.1, at: 0.028, lp: 6000 }); done(c); },
-    off() { const c = ev('off', busUI, 0.3, { jit: 0.2, pan: 0 }); tone(c, { w: 0.25, f0: 1319, d: 0.025, v: 0.1, lp: 5000 }); tone(c, { w: 0.25, f0: 988, d: 0.04, v: 0.1, at: 0.028, lp: 4000 }); done(c); },
-    pick() { const c = ev('pick', busUI, 0.34, { jit: 0, pan: 0, room: 0.25 }); arp(c, [76, 81, 88], 0.05, { v: 0.1, d: 0.1, bell: 1 }); done(c); },
-    whoosh() { const c = ev('whoosh', busUI, 0.3, { jit: 0.3, pan: 0 }); nz(c, { f0: 500, f1: 3200, q: 1.1, d: 0.22, v: 0.14, a: 0.09, curve: 'lin' }); done(c); },
+    open() { const c = ev('open', busUI, 0.3, { jit: 0.2, pan: 0 }); ut(c, { w: 0.25, f0: 1175, d: 0.03, v: 0.1, lp: 5000 }); ut(c, { w: 0.25, f0: 1568, d: 0.045, v: 0.1, at: 0.03, lp: 6000 }); if (uiSet === 'classic') nz(c, { ft: 'highpass', f0: 2500, f1: 6000, d: 0.09, v: 0.05, a: 0.03 }); done(c); },
+    close() { const c = ev('close', busUI, 0.3, { jit: 0.2, pan: 0 }); ut(c, { w: 0.25, f0: 1568, d: 0.03, v: 0.09, lp: 5000 }); ut(c, { w: 0.25, f0: 1175, d: 0.045, v: 0.09, at: 0.03, lp: 4000 }); done(c); },
+    tab() { const c = ev('tab', busUI, 0.3, { jit: 0.4, pan: 0 }); ut(c, { w: 0.125, f0: 1865, d: 0.022, v: 0.11, lp: 6000 }); if (uiSet === 'classic') click(c, 0.03, 0, 5000); done(c); },
+    on() { const c = ev('on', busUI, 0.3, { jit: 0.2, pan: 0 }); ut(c, { w: 0.25, f0: 1319, d: 0.025, v: 0.1, lp: 6000 }); ut(c, { w: 0.25, f0: 1760, d: 0.04, v: 0.1, at: 0.028, lp: 6000 }); done(c); },
+    off() { const c = ev('off', busUI, 0.3, { jit: 0.2, pan: 0 }); ut(c, { w: 0.25, f0: 1319, d: 0.025, v: 0.1, lp: 5000 }); ut(c, { w: 0.25, f0: 988, d: 0.04, v: 0.1, at: 0.028, lp: 4000 }); done(c); },
+    pick() { const c = ev('pick', busUI, 0.34, { jit: 0, pan: 0, room: 0.25 }); if (uiSet === 'tick') [1319, 1760, 2637].forEach((f, k) => ut(c, { f0: f, d: 0.03, v: 0.1, at: k * 0.05 })); else arp(c, uiSet === 'soft' ? [64, 69, 76] : [76, 81, 88], 0.05, { v: uiSet === 'soft' ? 0.12 : 0.1, d: 0.1, bell: 1 }); done(c); },
+    whoosh() { const c = ev('whoosh', busUI, 0.3, { jit: 0.3, pan: 0 }); nz(c, uiSet === 'classic' ? { f0: 500, f1: 3200, q: 1.1, d: 0.22, v: 0.14, a: 0.09, curve: 'lin' } : { f0: 400, f1: 1800, q: 1.1, d: 0.2, v: 0.08, a: 0.09, curve: 'lin' }); done(c); },
   };
   // musical events use a shared scale (A minor pentatonic, matching the soundtrack's home key)
   const note = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -12024,7 +12039,7 @@ const SFX = (() => {
       if (!offline) setTimeout(() => { for (const n of ns) { try { n.stop(); } catch (e) {} } try { o.disconnect(); } catch (e) {} }, fade * 1000 + 1500); }
     return { begin, stage, line, hit, stop, pump, get on() { return on; }, get at() { return st; } };
   })();
-  return { health, setLean, kick, set reaper(v) { reapOn = !!v; }, get reaper() { return reapOn; }, get reapStats() { return Object.assign({ compacted: compactN }, RST); }, rawParam: PRAW, set budget(v) { noBudget = !v; }, get budget() { return !noBudget; }, set quiet(v) { benchQuiet = !!v; }, get quiet() { return benchQuiet; }, get lean() { return leanLv; }, clock() { return ctx ? { st: ctx.state, ct: ctx.currentTime, inF: inFlight, played } : null; }, onEvent(f) { onEv = f; }, stats: () => ({ played, inFlight, nodes: ctx ? ctx.state : 'none' }), init, play, muffle, get muffled() { return mufOn; }, beams, flames, hole, proxK: (x, y) => { const P = prox({ x, y }); return P ? P.k : 1; }, proxPan: (x, y) => { const P = prox({ x, y }); return P ? P.pan : 0; }, danger, offlineCtx, setLocator(f) { locate = f; }, setT(t) { tBase = t; }, setVolumes, setTrack, setSoundtrack, music: Music, intro: Intro, setMono(v) { mono = !!v; applyMono(); }, setEQ, get eq() { return eqB.slice(); }, EQ_BANDS, get mono() { return mono; }, wake, get state() { return ctx ? ctx.state : 'none'; }, get lastError() { return lastErr; }, get errors() { return errN; }, report: noteErr, _test: { get ctx() { return ctx; }, fault() { Music._fault = 1; } }, get ready() { return !!ctx; } };
+  return { health, setLean, kick, setUI, uiFrom(S) { setUI(S && S.ui !== undefined ? S.ui : -1, S && S.uiSet); }, get uiSets() { return UISETS.slice(); }, set reaper(v) { reapOn = !!v; }, get reaper() { return reapOn; }, get reapStats() { return Object.assign({ compacted: compactN }, RST); }, rawParam: PRAW, set budget(v) { noBudget = !v; }, get budget() { return !noBudget; }, set quiet(v) { benchQuiet = !!v; }, get quiet() { return benchQuiet; }, get lean() { return leanLv; }, clock() { return ctx ? { st: ctx.state, ct: ctx.currentTime, inF: inFlight, played } : null; }, onEvent(f) { onEv = f; }, stats: () => ({ played, inFlight, nodes: ctx ? ctx.state : 'none' }), init, play, muffle, get muffled() { return mufOn; }, beams, flames, hole, proxK: (x, y) => { const P = prox({ x, y }); return P ? P.k : 1; }, proxPan: (x, y) => { const P = prox({ x, y }); return P ? P.pan : 0; }, danger, offlineCtx, setLocator(f) { locate = f; }, setT(t) { tBase = t; }, setVolumes, setTrack, setSoundtrack, music: Music, intro: Intro, setMono(v) { mono = !!v; applyMono(); }, setEQ, get eq() { return eqB.slice(); }, EQ_BANDS, get mono() { return mono; }, wake, get state() { return ctx ? ctx.state : 'none'; }, get lastError() { return lastErr; }, get errors() { return errN; }, report: noteErr, _test: { get ctx() { return ctx; }, fault() { Music._fault = 1; } }, get ready() { return !!ctx; } };
 })();
 
 // ---------- v4.7 haptics: a buzz when the core takes a hit ----------
@@ -20715,6 +20730,7 @@ const UI = (() => {
     const sec = t => `<h3 class="ssec">${t}</h3>`;
     const sw = (on, act, attrs) => `<button class="sw ${on ? 'on' : ''}" data-act="${act}" ${attrs || ''} aria-pressed="${on}"><span>${on ? 'On' : 'Off'}</span><i></i></button>`;
     const flip = (on, act, extra) => sw(on, act, `${extra || ''} data-v="${on ? 0 : 1}"`); // the actions that take the new value
+    const uiV = () => S.ui === undefined ? S.sfx : S.ui;
     const seg = (act, opts, cur, extra) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button class="${cur === v ? 'on' : ''}" data-act="${act}" data-v="${v}" ${extra || ''} aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
     const rng = (id, v, min, max, step, out, oid) => `<input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><output class="sval" id="${oid}">${out}</output>`;
     const pctV = v => Math.round(v * 100) + '%';
@@ -20744,6 +20760,8 @@ const UI = (() => {
       sound: sec('Volume')
         + row('Sound effects', 'Weapons, impacts and alerts', rng('setSfx', S.sfx, 0, 1, 0.05, pctV(S.sfx), 'sfxV'))
         + row('Music', 'The score that follows the battle', rng('setMus', S.music, 0, 1, 0.05, pctV(S.music), 'musV'))
+        + row('Interface', 'Taps, tabs, cards and switches', rng('setUi', uiV(), 0, 1, 0.05, pctV(uiV()), 'uiV')) // Nov 29 (DRAFT text)
+        + row('Interface sound', { classic: 'Classic: a short bright blip', soft: 'Soft: the same notes, lower and rounder', tick: 'Tick: a dry click with no note' }[S.uiSet || 'classic'], seg('uiSet', [['classic', 'Classic'], ['soft', 'Soft'], ['tick', 'Tick']], S.uiSet || 'classic')) // Nov 29 (DRAFT text)
         + sec('Music')
         + row('Music Studio', 'Genres, tempo, boss themes, EQ, your tracks and the composer', '<button class="btn small" data-act="studioS">Open</button>') // Nov 28: Music tempo and Boss music live in the Studio only
         + row('Mono audio', 'One earbud or one speaker', sw(!!S.mono, 'mono'))
@@ -20770,7 +20788,8 @@ const UI = (() => {
       <div class="setwrap"><nav class="setrail" role="tablist">${SET_TABS.map(([k, l, ic]) => `<button class="settab ${setTab === k ? 'on' : ''}" data-act="setTab" data-v="${k}" role="tab" aria-selected="${setTab === k}"><i data-svg="${ic}"></i><span>${l}</span></button>`).join('')}<span class="setver">v${VERSION}</span></nav>
       <div class="setpane" data-tab="${setTab}">${SET_TABS.map(([k]) => `<div class="spg" data-pg="${k}" ${setTab === k ? '' : 'hidden'}>${pages[k]}</div>`).join('')}</div></div></div>`, 'settings');
     const pane = $('#modal .setpane'); if (pane) pane.scrollTop = keep;
-    const vol = () => { SFX.setVolumes(S.sfx, S.music); $('#sfxV').textContent = pctV(S.sfx); $('#musV').textContent = pctV(S.music); };
+    const vol = () => { SFX.setVolumes(S.sfx, S.music); $('#sfxV').textContent = pctV(S.sfx); $('#musV').textContent = pctV(S.music); if (S.ui === undefined && $('#setUi')) { $('#setUi').value = S.sfx; $('#uiV').textContent = pctV(S.sfx); } }; // (until the Interface slider is moved it follows Sound effects, as it always did)
+    const su = $('#setUi'); if (su) { su.oninput = e => { S.ui = +e.target.value; SFX.setUI(S.ui, S.uiSet); $('#uiV').textContent = pctV(S.ui); }; su.onchange = () => { Save.save(); SFX.play('on'); }; }
     $('#setSfx').oninput = e => { S.sfx = +e.target.value; vol(); };
     $('#setMus').oninput = e => { S.music = +e.target.value; vol(); };
     $('#setSfx').onchange = $('#setMus').onchange = () => Save.save();
@@ -21757,13 +21776,14 @@ const UI = (() => {
           if (!raw.startsWith('ENT1:')) throw 0;
           const P = Save.merge(JSON.parse(decodeURIComponent(escape(atob(raw.slice(5))))));
           P.runSnap = null; PROF = P; tidyCaps(); { const mw = migrateWeb(); if (mw) UI.toast(...talentsToast(mw)); } Save.save(); closeModal(); renderHangar(); Tree.refresh(); // 6.0: an old save code gets the talents migration now, not on next launch
-          SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.setMono(!!PROF.settings.mono); SFX.setEQ(PROF.settings.eq); silentApply();
+          SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.uiFrom(PROF.settings); SFX.setMono(!!PROF.settings.mono); SFX.setEQ(PROF.settings.eq); silentApply();
   SFX.setSoundtrack(PROF.settings.soundtrack || 'ec'); SFX.music.setConfig(PROF.settings.studio); PROF.settings.studio = SFX.music.config; SFX.music.setBaseBpm(PROF.settings.bpm || 72);
           toast('SAVE IMPORTED', `Level ${profLevel().level} · Best Wave ${PROF.bestWave || 0}`, '#59f0b4');
         } catch (e) { toast('INVALID CODE', 'Make sure the full code was pasted', '#ff4d6a', 1); }
         break;
       }
       case 'hud': PROF.settings.hud = b.dataset.v; Save.save(); openSettings(); break;
+      case 'uiSet': PROF.settings.uiSet = b.dataset.v; SFX.uiFrom(PROF.settings); Save.save(); openSettings(); SFX.play('pick'); break;
       case 'uis': PROF.settings.uiScale = b.dataset.v === 'auto' ? 'auto' : +b.dataset.v; Save.save(); UI.fitVV(); openSettings(); break;
       case 'gfx': PROF.settings[b.dataset.k] = b.dataset.v === '1'; Render.glow = PROF.settings.glow !== false; Render.bloom = PROF.settings.bloom !== false; Render.sharp = PROF.settings.sharp !== false; Render.zfx = zfxOn(); Save.save(); openSettings(); break;
       case 'autoslow': PROF.settings.autoSlow = b.dataset.v === '1'; Save.save(); openSettings(); break;
@@ -22492,7 +22512,7 @@ function talentsToast(kind) {
   // returning players see what changed once per version; brand-new players skip it
   if (!PROF.runs) { PROF.seenVer = VERSION; }
   else if (PROF.seenVer !== VERSION && PROF.seenVer !== WHATS_NEW.ver) setTimeout(function news() { if (UI.storyOn) return setTimeout(news, 700); if (UI.screen === 'hangar' && !UI.modalOpen && WHATS_NEW.items.length) UI.openNews(); }, 900 + spT); // 6.0.1: a patch with no new What's New doesn't show the last one again
-  SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.setMono(!!PROF.settings.mono); SFX.setEQ(PROF.settings.eq); silentApply();
+  SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.uiFrom(PROF.settings); SFX.setMono(!!PROF.settings.mono); SFX.setEQ(PROF.settings.eq); silentApply();
   // Nov 27: the first late-game test ended at a boss leak and opened the run-end card, which saved a Wave 55 start into the Hall of Fame. Once: take it out.
   try { if (!PROF.hallFix1) { PROF.hallFix1 = 1; if (PROF.hall) PROF.hall = PROF.hall.filter(R => !(R && R.startWave === 55 && R.ts >= Date.UTC(2026, 10, 27, 19))); } } catch (e) {}
   SFX.setSoundtrack(PROF.settings.soundtrack || 'ec'); SFX.music.setConfig(studioMig(PROF.settings.studio)); PROF.settings.studio = SFX.music.config; SFX.music.setBaseBpm(PROF.settings.bpm || 72);
