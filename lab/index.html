@@ -1717,7 +1717,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.2 · SAME AS LIVE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.2 + VERSION LABEL 1.0';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -1850,6 +1850,13 @@ if(a==='fill'&&pick.length){done(function(){fill(pick.slice());});}});
 // ===================== ENTROPY — DATA =====================
 'use strict';
 const VERSION = '6.21.2';
+// Nov 29 (Nic, after the first TestFlight upload: "I want to do whatever is cleanest and what most professional developers do").
+// Two numbers, as most games have. STORE_VERSION is the public version: the one on the App Store page (MARKETING_VERSION in
+// Xcode). It changes only with a store release (1.0, 1.0.1, 1.1) and must be set to the same value in both places. VERSION above
+// is the build: it counts every release of the game's code and is what the run logs, the Changelog and the Wiki use. Players see
+// both, as "1.0 (6.21.2)".
+const STORE_VERSION = '1.0';
+const VERLABEL = STORE_VERSION + ' (' + VERSION + ')';
 // 6.9 feedback: the web address reports are sent to (Nic's Google Sheet script, tools/feedback/Code.gs). Empty = the Send Feedback
 // buttons are hidden. It only accepts reports; it never returns data.
 const FEEDBACK_URL = 'https://script.google.com/macros/s/AKfycby80NZ6Bha7fXQfycaMoAs-SDpmcekOb6pGQkDgvMTEd14D_4Et3CJvKfeLSV9YU-ub/exec'; // Nov 11 2026: the web app of the sheet "Last Gradient Feedback" in Nic's lastgradient.com Workspace
@@ -17340,7 +17347,7 @@ const UI = (() => {
 
   // ---------- Hangar ----------
   function renderHangar() {
-    const hv = $('#hVer'); if (hv) hv.textContent = 'v' + VERSION;
+    const hv = $('#hVer'); if (hv) hv.textContent = 'v' + VERLABEL;
     a2hsUI(); // 6.9
     const L = profLevel(), free = pointsFree();
     $('#hLevel').textContent = L.level;
@@ -20745,7 +20752,7 @@ const UI = (() => {
         + row('Save location', cloudOk ? 'Synced to your Claude account' : window.LG_APP ? 'Kept on this device' : 'Kept in this browser', `<span id="cloud" class="cloud ${cloudOk ? 'on' : ''}">${cloudOk ? 'Synced' : 'This device'}</span>`)
         + (inRun ? '' : row('Transfer save', 'Move your progress to another device with a code', '<button class="btn small" data-act="xcopy">Export</button><button class="btn small" data-act="xpaste">Import</button>'))
         + sec('About')
-        + row("What's New", `Version ${VERSION}`, `<button class="btn small" data-act="news">Open</button>`)
+        + row("What's New", `Version ${VERLABEL}`, `<button class="btn small" data-act="news">Open</button>`)
         + row('Music', 'Drift: a generative score written live as you play, in ten genres', '')
         + (inRun ? '' : row('Reset progress', 'Erase everything on this device. There is no undo', `<button class="btn small danger" data-act="wipe">${confirmReset ? 'Tap again to erase' : 'Reset'}</button>`, 'danger')),
       support: sec('Feedback')
@@ -20787,7 +20794,7 @@ const UI = (() => {
         + row('Damage numbers', 'Critical hits only', sw(!!S.dmgNums, 'nums')),
     };
     modal(`<div class="card settings"><div class="ch"><h2>Settings</h2><button class="x" data-act="close2" aria-label="Close">✕</button></div>
-      <div class="setwrap"><nav class="setrail" role="tablist">${SET_TABS.map(([k, l, ic]) => `<button class="settab ${setTab === k ? 'on' : ''}" data-act="setTab" data-v="${k}" role="tab" aria-selected="${setTab === k}"><i data-svg="${ic}"></i><span>${l}</span></button>`).join('')}<span class="setver">v${VERSION}</span></nav>
+      <div class="setwrap"><nav class="setrail" role="tablist">${SET_TABS.map(([k, l, ic]) => `<button class="settab ${setTab === k ? 'on' : ''}" data-act="setTab" data-v="${k}" role="tab" aria-selected="${setTab === k}"><i data-svg="${ic}"></i><span>${l}</span></button>`).join('')}<span class="setver">v${VERLABEL}</span></nav>
       <div class="setpane" data-tab="${setTab}">${SET_TABS.map(([k]) => `<div class="spg" data-pg="${k}" ${setTab === k ? '' : 'hidden'}>${pages[k]}</div>`).join('')}</div></div></div>`, 'settings');
     const pane = $('#modal .setpane'); if (pane) pane.scrollTop = keep;
     const vol = () => { SFX.setVolumes(S.sfx, S.music); $('#sfxV').textContent = pctV(S.sfx); $('#musV').textContent = pctV(S.music); if (S.ui === undefined && $('#setUi')) { $('#setUi').value = S.sfx; $('#uiV').textContent = pctV(S.sfx); } }; // (until the Interface slider is moved it follows Sound effects, as it always did)
@@ -22614,7 +22621,7 @@ window.__errN = 0;
     function check() {
       if (!SFX.health || document.hidden) return;
       const h = SFX.health(); if (h.st === 'none') return;
-      if (runG !== G) { runG = G; lastWave = -1; lastPlayed = h.played; stall = silN = wakeN = 0; if (on()) rlog('dev', { mus: (c0 => !c0.custom ? 'default' : c0.journey ? 'journey' : (c0.genres || []).join('+'))(SFX.music.config || {}), vp: UI.vpDiag ? UI.vpDiag() : 0, sa: navigator.standalone ? 1 : 0, ua: navigator.userAgent.slice(0, 140), sr: h.sr, st: h.st, b: ((document.getElementById('labRib') || {}).textContent || '').replace('TEST ENVIRONMENT · ', ''), fine: FINE, reap: SFX.reaper ? 1 : 0, app: window.LG_APP ? 1 : 0, bld: window.LG_BUILD || '', dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100, cv: CVSIZE(), set: SETSNAP() }); PHONE.poll(); }
+      if (runG !== G) { runG = G; lastWave = -1; lastPlayed = h.played; stall = silN = wakeN = 0; if (on()) rlog('dev', { sv: STORE_VERSION, mus: (c0 => !c0.custom ? 'default' : c0.journey ? 'journey' : (c0.genres || []).join('+'))(SFX.music.config || {}), vp: UI.vpDiag ? UI.vpDiag() : 0, sa: navigator.standalone ? 1 : 0, ua: navigator.userAgent.slice(0, 140), sr: h.sr, st: h.st, b: ((document.getElementById('labRib') || {}).textContent || '').replace('TEST ENVIRONMENT · ', ''), fine: FINE, reap: SFX.reaper ? 1 : 0, app: window.LG_APP ? 1 : 0, bld: window.LG_BUILD || '', dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100, cv: CVSIZE(), set: SETSNAP() }); PHONE.poll(); }
       if (!on()) return;
       const w = performance.now() / 1000;
       if (lastCt >= 0) {
