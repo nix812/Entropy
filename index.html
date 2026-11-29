@@ -1558,6 +1558,9 @@ input[type=range]:active::-webkit-slider-thumb { background: #fff; transform: sc
 .rng.mid::after { content: ''; position: absolute; left: 50%; top: 5px; width: 2px; height: 20px; margin-left: -1px; background: rgba(255,255,255,0.35); pointer-events: none; }
 .sthint { font-size: 15px; margin: 4px 0 8px; }
 .stlen { margin: 2px 0 6px; } .stlen .chip { min-height: 32px; padding: 0 10px; }
+/* Nov 28 Music EQ: presets on the left, the five bands on the right */
+.stshape.steq { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); }
+.steqp { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; } .steqp .chip { min-height: 32px; padding: 0 10px; }
 .mixer { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; background: #05060c; padding: 8px 5px 5px; box-shadow: inset 0 0 0 1px var(--line); }
 .fch { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .fader { position: relative; width: 30px; height: 150px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line2); touch-action: none; cursor: ns-resize; }
@@ -1636,7 +1639,7 @@ body.panel-r #mdeck { top: 48px; max-width: calc(100% - min(270px, 46%) - 20px);
 .cell.ph { background: #313a6e; }
 .cell.ph.on::after { opacity: 1; background: #fff; }
 @media (max-width: 760px) {
-  .stlisten, .stshape { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .stlisten, .stshape, .stshape.steq { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .stnow { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 8px; padding: 3px 6px; margin-top: 2px; } #stViz { width: 76px; height: 44px; } /* 6.16 polish: room for 44 px player buttons */
   .stb { width: 44px; height: 44px; } .sttr { gap: 2px; } /* 6.16 polish: 44 px on phones too (was 36) */
   .stcompose { grid-template-columns: minmax(0, 1fr); } .cpright { order: -1; } /* the grid first on small phones */
@@ -1801,7 +1804,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 // Last Gradient. Copyright (c) 2026 Nic Carter (Nigel Industries). All rights reserved. Not open source: see LICENSE.
 // ===================== ENTROPY — DATA =====================
 'use strict';
-const VERSION = '6.20.1';
+const VERSION = '6.21.0';
 // 6.9 feedback: the web address reports are sent to (Nic's Google Sheet script, tools/feedback/Code.gs). Empty = the Send Feedback
 // buttons are hidden. It only accepts reports; it never returns data.
 const FEEDBACK_URL = 'https://script.google.com/macros/s/AKfycby80NZ6Bha7fXQfycaMoAs-SDpmcekOb6pGQkDgvMTEd14D_4Et3CJvKfeLSV9YU-ub/exec'; // Nov 11 2026: the web app of the sheet "Last Gradient Feedback" in Nic's lastgradient.com Workspace
@@ -2299,12 +2302,12 @@ const STORY = [
 ];
 const STORY_MC = 'Mission Control to pilot. The core is yours. Good luck.';
 const storyEnd = w => `The gradient held for ${w} wave${w === 1 ? '' : 's'}. Then the dark came in.`; // the end screen, when the core falls
-const WHATS_NEW = { ver: '6.20.0', title: 'Last Gradient 6.20 · Training', items: [ // draft text (Nic edits it on the Game Text page)
-  ['Training', 'Training cards hold still. A card takes one place and slides only when its target comes under it. In Basic Training the core\'s gun stays off for Waves 1 and 2, so your towers do the work.'],
-  ['Support towers', 'The Relay Pylon and the Snare Beacon no longer level up with the towers around them. You upgrade every tower yourself.'],
-  ['Upgrade arrow', 'The arrow keeps one size on the tower at every zoom, and grows the longer an upgrade waits.'],
-  ['Bosses', 'Oddball bosses wait until Wave 40. From your second Supernova they come from Wave 20.'],
-  ['Daily Hunt', 'The Daily Hunt opens once your best run reaches Wave 40.'],
+const WHATS_NEW = { ver: '6.21.0', title: 'Last Gradient 6.21 · Music', items: [ // draft text (Nic edits it on the Game Text page)
+  ['New songs', 'Songs in one genre now differ more. Each song picks its own melody instrument, pace and shape, a second set of chords for its middle part, and its own bass and drums. The radio also picks a next song that is not like the last three.'],
+  ['Softer highs', 'High notes are softer in every genre. Glass and bell sounds changed the most.'],
+  ['Music Studio', 'A new EQ tab: 5 bands and 6 presets, with one for the phone speaker and one for headphones. Journey is now the first chip in Genres. The Vibe row and the Tone slider are gone.'],
+  ['Saved songs', 'Songs you saved and the boss themes play as before.'],
+  ['Big crowds', 'The field draws faster when 150 or more enemies are on screen.'],
 ]};
 // 6.5 the probe (FR_VER 5, G.frV >= 5; docs/notes/probe65.md). A small ship the player sends anywhere on the map (tap it, tap a
 // spot). Loot sites spawn in the outer map: wreckage (a quick grab), gas clouds (harvest while inside, static hurts), asteroids
@@ -7152,6 +7155,7 @@ function leak(e) {
   let dmg = e.leak * (1 + 0.03 * w);
   { const st2 = kitRun(e, 'leak', w); if (st2 !== undefined) { if (!G.leechTold || G.time - G.leechTold > 8) { G.leechTold = G.time; Hooks.toast('CREDITS STOLEN', `A Leech stole ${st2} credits. Leeches steal more when you hold more credits`, '#ffb03a'); } } } // 6.14 kit: steal
   // v4.1: a boss that reaches the core ends the run outright (shields and Unbreakable don't save you). Gloop's splits still breach for a share
+  if (e.boss && !e.gen && G.bench) { Hooks.log(`${e.bossName} reached the core (benchmark: the run goes on)`, '#ff4d6a'); return; } // Nov 27: the late-game test keeps running
   if (e.boss && !e.gen) {
     Hooks.fx('leak', { x: c.x, y: c.y, boss: true }); Hooks.sfx('bigleak');
     Hooks.log(`${e.bossName} reached the core`, '#ff4d6a');
@@ -9613,7 +9617,18 @@ const SFX = (() => {
   // re-route music through a duck stage
   // 6.8: the music passes one low-pass on its way out. Wide open in play; on the pause menu it closes to 900 Hz (the song goes to the next room)
   let mufF = null, mufOn = false;
-  function hookMusic() { musBus.disconnect(); musBus.connect(duckM); mufF = ctx.createBiquadFilter(); mufF.type = 'lowpass'; mufF.Q.value = 0.5; mufF.frequency.value = mufOn ? 900 : 20000; duckM.connect(mufF); mufF.connect(limiter); }
+  // Nov 28: the Music EQ (Music Studio › EQ). Five bands on the music only, between the music bus and its duck, so sound effects
+  // keep their own tone. 0 dB on every band is a clean pass. A boost turns the EQ's input down by half the largest boost, so a
+  // big boost does not push the music into the limiter. Live audio only (an offline render is never EQ'd).
+  const EQ_BANDS = [[60, 'lowshelf', 0.7], [250, 'peaking', 1], [1000, 'peaking', 1], [4000, 'peaking', 1], [12000, 'highshelf', 0.7]];
+  let eqB = [0, 0, 0, 0, 0], eqN = null;
+  function eqApply() { if (!eqN || !ctx) return; const t = ctx.currentTime; eqN.fs.forEach((f, i) => f.gain.setTargetAtTime(eqB[i], t, 0.03)); eqN.pre.gain.setTargetAtTime(Math.pow(10, -0.5 * Math.max(0, ...eqB) / 20), t, 0.03); }
+  function setEQ(a) { eqB = EQ_BANDS.map((_, i) => Math.max(-12, Math.min(12, Math.round(+((a || [])[i]) || 0)))); eqApply(); }
+  function hookMusic() { musBus.disconnect();
+    if (!offline) { if (!eqN) { const pre = ctx.createGain(), fs = EQ_BANDS.map(([f, ty, q]) => { const x = ctx.createBiquadFilter(); x.type = ty; x.frequency.value = f; x.Q.value = q; x.gain.value = 0; return x; });
+        pre.connect(fs[0]); for (let i = 1; i < fs.length; i++) fs[i - 1].connect(fs[i]); eqN = { pre, fs }; } else eqN.fs[eqN.fs.length - 1].disconnect();
+      musBus.connect(eqN.pre); eqN.fs[eqN.fs.length - 1].connect(duckM); eqApply(); }
+    else musBus.connect(duckM); mufF = ctx.createBiquadFilter(); mufF.type = 'lowpass'; mufF.Q.value = 0.5; mufF.frequency.value = mufOn ? 900 : 20000; duckM.connect(mufF); mufF.connect(limiter); }
   function muffle(on) { mufOn = !!on; if (!mufF || !ctx) return; const t = ctx.currentTime; try { mufF.frequency.cancelScheduledValues(t); mufF.frequency.setTargetAtTime(mufOn ? 900 : 20000, t, mufOn ? 0.08 : 0.05); } catch (e) {} }
 
   // ---------- per-event chain: gain -> stereo pan (+ off-screen dulling) -> bus, with sends ----------
@@ -10272,15 +10287,24 @@ const SFX = (() => {
     let mIn = null, scG = null, toneLP = null, comp = null, outAn = null, wowD = null, wowG = null, crushWS = null, crushMix = null, cleanMix = null;
     let revA = null, revB = null, revAG = null, revBG = null, revUse = 0, revSend = null, revRet = null, gateConv = null, gateG = null;
     let echoIn = null, echoL = null, echoR = null, echoFb = null, echoRet = null, vinylG = null, hissG = null;
-    const CH = {}, AN = {}; let L = {};
+    const CH = {}, AN = {}, CHT = {}; let L = {};
     const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
     // 6.14 (Nic, Nov 14): ceilings for generated v2 songs (MIDI). A lead phrase tops out at E6 (88); no lead, arp or piano note goes past G6 (91)
     const LEAD_CEIL = 88, LEAD_HARD = 91;
+    // Nov 28 (Nic: "the highs are pretty piercing", Ambient Glass): the ear is most sensitive from about 2 to 5 kHz, so a high note sounds
+    // louder than a low one at the same level. Melodic notes above G5 (MIDI 79) play 0.5 dB softer per semitone (6 dB an octave), in every
+    // genre, boss theme and composed song. Leads, plucks, piano and chip notes; chords and pads already sit lower.
+    const earTrim = n => n <= 79 ? 1 : Math.pow(10, -0.5 * (n - 79) / 20);
     // 6.16.1 (version 3): Ambient holds its notes for seconds, so high ones read as a whine (audit: Glass 37% of notes at or above C6, one pitch near 1400 Hz held 4 s). Its songs stay a fifth lower: phrases under A5, single notes under C6
     // The slow genres (Lo-fi, Downtempo, Dub) hold or repeat a top note too: the audit heard E6 for 7 s in Chillout and 5 s in Bedroom, D#6 for 4.5 s in Steppers,
     // each a melody parked on the old ceiling. Their phrases stay under C6. Fast genres keep E6 (short notes).
     const SLOW_CEIL = { ambient: [81, 84], lofi: [83, 86], downtempo: [83, 86], dub: [83, 86] };
-    const ceilNow = () => P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][0] : LEAD_CEIL, hardNow = () => P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][1] : LEAD_HARD;
+    // Nov 28 (version 4; Nic: Ambient Glass "the highs are pretty piercing"): the audit found 98% of what the ear hears in Ambient between
+    // 350 Hz and 1.4 kHz (pads around C5, melody around F#5) over a bass a phone speaker cannot play. New songs in the slow genres sit lower:
+    // melody ceilings (phrase, single note) and a lower window for pad chords. Saved songs keep their version and their notes.
+    const REG4 = { ambient: { ceil: [76, 79], pad: [43, 67] }, lofi: { ceil: [79, 83], pad: [48, 72] }, downtempo: { ceil: [79, 83], pad: [48, 72] }, dub: { ceil: [79, 83], pad: [48, 72] } };
+    const regNow = () => P && P.v >= 4 && !P.comp && !P.boss ? REG4[P.g] : null;
+    const ceilNow = () => { const r = regNow(); return r ? r.ceil[0] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][0] : LEAD_CEIL; }, hardNow = () => { const r = regNow(); return r ? r.ceil[1] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][1] : LEAD_HARD; };
     let R = Math.random;
     const pick = a => a[Math.floor(R() * a.length)], chance = p => R() < p, rr = (a, b) => a + R() * (b - a);
     const wpick = (a, w) => { let t = 0; for (const x of w) t += x; let r = R() * t; for (let i = 0; i < a.length; i++) { r -= w[i]; if (r <= 0) return a[i]; } return a[0]; };
@@ -10622,7 +10646,7 @@ const SFX = (() => {
       mute: {}, fx: { reverb: 0.5, echo: 0.5, tone: 0.5, tape: 0, pump: 0.5 }, favs: [], favOnly: false, calmBpm: 72, bossThemes: true, tape0: 1 }; // 6.5.2: Tape & Vinyl off by default (Nic)
     const CHN = ['pads', 'keys', 'arp', 'bass', 'drums', 'lead'];
     let cfg = JSON.parse(JSON.stringify(DEF));
-    const VCUR = 3; // 6.16.1: version 3 = version 2 + chord loops that fit their mode (qMiss); 6.3: the generator version new pieces get (saved tracks without a v are version 1 and keep the old path)
+    const VCUR = 9; // Nov 28: version 9 = version 8 + a melody shape per song (arch, climb, fall, pendulum); 8: version 8 = version 7 + a melody voice per song (rollMel8: instrument, pace, smooth or angular line); 7: version 7 = version 6 + a written theme per song (makeTheme); 6: Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
     let bossNow = null, bossPhase = 0, bossRet = null; // 6.3: the boss on the field (UI.tick), its phase, and what to go back to after the fight
     let P = null, lastG = '', lastF = '', bar = 0, s16 = 0, forceNext = null, favIdx = 0, tempoNow = 0, EV = null;
     const pieceLog = [];
@@ -10656,12 +10680,138 @@ const SFX = (() => {
       const F = GENRES[g].flavours, ids = Object.keys(F), E = effE(), w = ids.map(id => (id === lastF && ids.length > 1 ? 0.15 : 1) * (0.15 + Math.pow(1 - Math.abs(F[id].hard - E), 2) * 1.6));
       let t = 0; for (const x of w) t += x; let r = Math.random() * t; for (let i = 0; i < ids.length; i++) { r -= w[i]; if (r <= 0) return ids[i]; } return ids[0];
     }
+    // ---------------- Nov 28 (version 5): generated chord progressions ----------------
+    // Nic: "if I set it to one genre the underlying song feels the same". Each style had 2 to 5 hand-written loops and a song played one
+    // loop from start to end. genLoop writes a new loop in the style's own language: which chord follows which is learned from every
+    // hand-written loop of the genre (weighted to the style's own), mixed with plain functional harmony (tonic, pre-dominant, dominant),
+    // with the style's own loop lengths and chord lengths. Loops that land on a foreign or diminished chord in the song's mode are thrown
+    // away (loopOK, qMiss). Qualities (7ths, a borrowed major V) come only from pairs the genre's own loops use.
+    const GEN_STATS = {};
+    function genStats(g, f) {
+      const key = g + '/' + f; if (GEN_STATS[key]) return GEN_STATS[key];
+      const T = {}, starts = [], lens = [], bars = [], qs = {}, add = (a, b, w) => { (T[a] || (T[a] = {}))[b] = (T[a][b] || 0) + w; };
+      let n = 0, sum = 0;
+      for (const [fk, F] of Object.entries(GENRES[g].flavours)) { const w = fk === f ? 3 : 1;
+        for (const L0 of F.loops || []) { const d = L0.degs; if (fk === f) { lens.push(d.length); bars.push(L0.bars); n++; sum += d.length; } starts.push(d[0]);
+          for (let i = 0; i < d.length; i++) { add(d[i], d[(i + 1) % d.length], w); if (L0.q && L0.q[i]) (qs[d[i]] || (qs[d[i]] = [])).push(L0.q[i]); } } }
+      return GEN_STATS[key] = { T, starts, lens, bars, qs, prog: n ? sum / n >= 2.5 : false };
+    }
+    // plain functional moves on scale degrees (0 I, 1 ii, 2 iii, 3 IV, 4 V, 5 vi, 6 vii/bVII), for minor-ish and major-ish modes
+    const FUNC = { maj: { 0: { 3: 3, 4: 2, 5: 3, 1: 2, 2: 1 }, 1: { 4: 4, 6: 1, 2: 1 }, 2: { 5: 3, 3: 2 }, 3: { 4: 3, 0: 3, 1: 1, 5: 1 }, 4: { 0: 4, 5: 3, 3: 1 }, 5: { 3: 3, 1: 2, 4: 2, 2: 1 }, 6: { 0: 3, 3: 1 } },
+      min: { 0: { 5: 3, 6: 3, 3: 3, 2: 1, 4: 1 }, 1: { 4: 3, 0: 1 }, 2: { 5: 2, 3: 2, 6: 1 }, 3: { 0: 3, 4: 2, 6: 2, 5: 1 }, 4: { 0: 4, 5: 2 }, 5: { 6: 3, 3: 2, 2: 2, 4: 1 }, 6: { 0: 4, 5: 2, 2: 1 } } };
+    const wpickO = W => { let t = 0; for (const k in W) t += W[k]; let r = R() * t; for (const k in W) { r -= W[k]; if (r <= 0) return +k; } return +Object.keys(W)[0]; };
+    function genLoop(g, f, mode, opt) {
+      opt = opt || {}; const st = genStats(g, f), fam = /ionian|lydian|mixolydian/.test(mode) ? 'maj' : 'min';
+      for (let tries = 0; tries < 14; tries++) {
+        let len = pick(st.lens.length ? st.lens : [4]), bars = pick(st.bars.length ? st.bars : [1]);
+        if (st.prog && !opt.b && chance(0.2)) { len = 8; bars = 1; } // now and then a long loop: two four-chord phrases
+        if (st.prog && opt.b && len < 3) len = 4;
+        let d0 = opt.b ? pick([3, 5, 5, 1, 6]) : chance(0.7) ? 0 : pick(st.starts); if (opt.b && fam === 'maj' && d0 === 6) d0 = 3;
+        const degs = [d0];
+        while (degs.length < len) { const a = degs[degs.length - 1], W = {};
+          const L = st.T[a] || {}, Fm = FUNC[fam][a] || { 0: 1 };
+          for (const k in L) W[k] = (W[k] || 0) + 2 * L[k];
+          for (const k in Fm) W[k] = (W[k] || 0) + Fm[k];
+          if (len === 8 && degs.length === 4) { degs.push(chance(0.5) ? d0 : pick([3, 5])); continue; } // the second phrase starts at home or on IV/vi
+          if (W[a]) W[a] *= 0.25; // a repeated chord is rare
+          degs.push(wpickO(W)); }
+        if (len >= 3 && !opt.b && !degs.includes(0)) degs[len - 1] = pick([4, 6, 0]) === 0 ? 0 : degs[len - 1];
+        if (len >= 3 && !opt.b && !degs.includes(0)) continue; // a main loop finds home somewhere
+        // a borrowed quality may colour a chord (a 7th, a 9th, a 6th) but not turn its natural major or minor round, except the major V of a minor key
+        const famQ = q => /^m(?!M)|^mM/.test(q) ? 'm' : /^(M|7|M7|6)$/.test(q) ? 'M' : '';
+        const q = degs.map(d => { if (!st.qs[d] || !chance(0.35)) return null; const q0 = pick(st.qs[d]), nat = triadQ(mode, d), fq = famQ(q0);
+          return !fq || fq === nat || (fq === 'M' && ((d % 7) + 7) % 7 === 4) ? q0 : null; });
+        const L0 = { degs, q, bars, gen: 1 };
+        if (!loopOK(L0, mode) || qMiss(L0, mode)) continue;
+        if (len >= 2 && degs.every(d => d === degs[0])) continue;
+        return L0;
+      }
+      return null;
+    }
+    // ---------------- Nov 28 (version 6): a sound character per song ----------------
+    // Nic: songs in one genre still sounded "samey" after the chord work: the ear knows a song by its sound more than its chords, and
+    // every song of a style had exactly the same tone. Each new song now takes one of six characters, a set of settings that belong
+    // together (as a producer would choose them for one track), each nudged a little so no two are alike. They scale the style's own
+    // values, so the Studio's effect sliders still mean "middle = this song's own". Highs are never lifted in the 2.5 to 6 kHz band
+    // (the piercing range found on Nov 28): Crisp only opens the air above 8 kHz.
+    // pa pad attack, pt pad brightness, pd pad detune, la lead attack, lb lead brightness, lv vibrato depth, lo lead octave (with odds),
+    // bb bass brightness, kd keys decay, rv reverb, rm room step, ec echo, dv echo division, fb echo feedback, tn top end, tp tape,
+    // tl tilt in dB per channel (shelf at 8 kHz up, 3 kHz down)
+    const SOUNDS = {
+      own: { w: 3, name: '' },
+      velvet: { w: 2, name: 'Velvet', db: -1.8, pa: 1.7, pt: 0.7, la: 1.9, lb: 0.75, lv: 1.25, lo: [-12, 0.6], bb: 0.8, kd: 1.3, rv: 1.25, rm: 1, ec: 0.85, tn: 0.8, tl: { pads: -3, keys: -2, lead: -3, arp: -2 } },
+      crisp: { w: 2, name: 'Crisp', db: 0.8, pa: 0.55, pt: 1.25, la: 0.6, lb: 1.15, lv: 0.5, lo: [12, 0.35], bb: 1.2, kd: 0.75, rv: 0.7, rm: -1, ec: 1.15, dv: 0.5, tn: 1.1, tl: { keys: 1.5, arp: 1.5, drums: 1.5 } },
+      wide: { w: 2, name: 'Wide', db: -1.2, pa: 1.3, pd: 1.7, la: 1.2, lv: 1.1, rv: 1.4, rm: 1, ec: 1.35, dv: 0.75, fb: 0.1, tl: { pads: 1 } },
+      close: { w: 2, name: 'Close', db: 2, pa: 0.8, pd: 0.65, la: 0.8, lv: 0.7, bb: 1.15, kd: 0.85, rv: 0.55, rm: -1, ec: 0.5, tl: { bass: 1, drums: 1 } },
+      tape: { w: 2, name: 'Tape', pt: 0.85, pd: 1.25, lb: 0.85, lv: 1.4, kd: 1.1, tn: 0.72, tp: 0.35, tl: { pads: -2, keys: -2, lead: -2, arp: -2, drums: -1 } },
+    };
+    function rollSound() {
+      const ks = Object.keys(SOUNDS); let t = 0; for (const k of ks) t += SOUNDS[k].w; let r = R() * t, key = ks[0]; for (const k of ks) { r -= SOUNDS[k].w; if (r <= 0) { key = k; break; } }
+      const B = SOUNDS[key], j = () => 1 + (R() - 0.5) * 0.2, m = x => (x || 1) * j(); // each value nudged up to 10% either way
+      return { key, name: B.name, pa: m(B.pa), pt: m(B.pt), pd: m(B.pd), la: m(B.la), lb: m(B.lb), lv: m(B.lv), bb: m(B.bb), kd: m(B.kd), rv: m(B.rv), ec: m(B.ec), tn: m(B.tn),
+        lo: B.lo && chance(B.lo[1]) ? B.lo[0] : 0, db: B.db || 0, rm: B.rm || 0, dv: B.dv || 0, fb: B.fb || 0, tp: B.tp || 0, tl: Object.assign({}, B.tl || {}) };
+    }
+    const ID0 = { db: 0, pa: 1, pt: 1, pd: 1, la: 1, lb: 1, lv: 1, bb: 1, kd: 1, rv: 1, ec: 1, tn: 1, lo: 0, rm: 0, dv: 0, fb: 0, tp: 0, tl: {} };
+    const idOf = () => (P && P.id) || ID0;
+    function idMix(M, id) { if (!id || id === ID0) return M; // the style's mix values seen through the song's character
+      return Object.assign({}, M, { rev: (M.rev || 0.5) * id.rv, revS: id.rm ? Math.max(0.5, (M.revS || 2) * (id.rm > 0 ? 1.8 : 0.55)) : M.revS, echo: (M.echo || 0.3) * id.ec,
+        div: id.dv || M.div, fb: Math.min(0.6, (M.fb || 0.35) + id.fb), tone: Math.min(20000, (M.tone || 9000) * id.tn), tape: Math.min(1.2, (M.tape || 0) + id.tp) }); }
+    // Nov 28 (version 6): a line-up per song. The same instruments in the same roles made every song of a style feel alike; now a song
+    // may drop its pads and let the keys or arp fill in, put the keys or the arp up front, feature the lead over quieter chords, or strip
+    // its drums back to kick and snare. Only when the parts it needs exist in that song. Gains are in dB on the channel (CH) and multiply
+    // the player's own faders.
+    const LINEUPS = [
+      { k: 'own', w: 4 },
+      { k: 'nopad', w: 1.5, need: S => S.pad && (S.keys || S.arp), apply: (S, lu) => { S.pad = null; lu.g.keys = 2; lu.g.arp = 1.5; } },
+      { k: 'keys', w: 1.5, need: S => S.keys, apply: (S, lu) => { lu.g.keys = 3; lu.g.lead = -3; } },
+      { k: 'lead', w: 1.5, need: S => S.lead, apply: (S, lu) => { lu.g.lead = 2.5; lu.g.pads = -3; lu.g.keys = -2; } },
+      { k: 'arp', w: 1.2, need: S => S.arp, apply: (S, lu) => { lu.g.arp = 4; lu.g.lead = -4; } },
+      { k: 'bare', w: 1.2, need: S => S.drums && (S.drums.K || S.drums.S), apply: (S, lu) => { S.drums = Object.assign({}, S.drums); for (const x of ['H', 'O', 'P', 'R', 'D']) delete S.drums[x]; lu.g.drums = -1; lu.g.bass = 1; } },
+    ];
+    // Nov 28 (version 6): each song's own groove around the genre's fixed kick and snare. The hats take one of the genre's feels
+    // (8ths, 16ths with accents, offbeats, swung 8ths with a ghost, or a sparse few), now and then an open hat; a shaker line, a few
+    // rimshots and one ghost kick may join. Kick and snare placement (four-on-the-floor, the backbeat) are left as the genre wrote them.
+    const HAT_FEELS = { house: ['off', '16acc', 'keep'], techno: ['16acc', 'off', '8th', 'keep'], trance: ['16', 'off', 'keep'], lofi: ['8th', 'swing8', 'sparse', 'keep'],
+      downtempo: ['8th', 'sparse', '16acc', 'keep'], synthwave: ['8th', '16acc', 'keep'], dnb: ['8th', '16acc', 'keep'], chiptune: ['8th', 'off', 'keep'], dub: ['8th', 'off', 'keep'] };
+    const HAT_VEL = { '8th': [6, 0, 4, 0], swing8: [6, 0, 4, 2], '16acc': [3, 2, 6, 2], '16': [3, 3, 3, 3], off: [0, 0, 6, 0] };
+    const GHOST_K = { lofi: 1, downtempo: 1, synthwave: 1, chiptune: 1, dub: 1 };
+    function genDrums(S, g) {
+      if (!S.drums || !HAT_FEELS[g]) return; const D = S.drums = Object.assign({}, S.drums), busy = i => ['S', 'C'].some(k => D[k] && +D[k][i % D[k].length] > 0);
+      const lit = x => x && /[1-9]/.test(x);
+      if (lit(D.H)) { const feel = pick(HAT_FEELS[g]);
+        if (feel !== 'keep') { let h = '';
+          if (feel === 'sparse') { const on = new Set(); const n = 3 + Math.floor(R() * 3); while (on.size < n) on.add(pick([0, 2, 4, 6, 8, 10, 12, 14, 3, 7, 11, 15])); for (let i = 0; i < 16; i++) h += on.has(i) ? (i % 4 === 0 ? 6 : 4) : 0; }
+          else { const V = HAT_VEL[feel]; for (let i = 0; i < 16; i++) h += V[i % 4]; }
+          if (chance(0.4)) { const a = h.split(''), off = [1, 3, 5, 7, 9, 11, 13, 15].filter(i => a[i] !== '0'); if (off.length) a[pick(off)] = '0'; h = a.join(''); } // a dropped hat: air in the line
+          D.H = h; }
+        if (!lit(D.O) && chance(0.3)) D.O = '00000000000000' + pick(['60', '06']); } // an open hat at the end of the bar
+      if (chance(0.35)) D.P = pick(['0060006000600060', '3636363636363636', '6005005060050050', '0000600000006000', '6353635363536353']); // (a digit is also a priority: low ones join only as the battle heats up)
+      if (chance(0.3)) { const a = Array(16).fill('0'), n = 2 + Math.floor(R() * 2); for (let k = 0; k < n; k++) { const i = pick([3, 7, 10, 11, 13, 15]); if (!busy(i)) a[i] = '6'; } D.R = a.join(''); }
+      if (GHOST_K[g] && D.K && chance(0.4)) { const a = D.K.split(''), base = a.length > 16 ? 16 : 0, spots = [6, 7, 11, 14, 15].map(i => i + base).filter(i => a[i] === '0' && a[i - 1] === '0' && (a[i + 1] || '0') === '0' && !busy(i)); if (spots.length) { a[pick(spots)] = '5'; D.K = a.join(''); } }
+    }
+    function rollLineup(S) {
+      const ok = LINEUPS.filter(x => !x.need || x.need(S)); let t = 0; for (const x of ok) t += x.w; let r = R() * t, L0 = ok[0]; for (const x of ok) { r -= x.w; if (r <= 0) { L0 = x; break; } }
+      const lu = { k: L0.k, g: {} }; if (L0.apply) L0.apply(S, lu); return lu;
+    }
+    // What a listener notices first about a song, for the radio's choice of the next one. Weights: the melody's voice and the sound count most.
+    let fpHist = [];
+    const fpOf = () => { const S = P.S || {}, m = P.mel8 || {}; return { g: P.g + '/' + P.f, lead: S.lead ? S.lead.kind : '', pace: m.pace || '', line: (m.smooth ? 's' : 'a') + (m.shape || ''), snd: P.id ? P.id.key : '', lu: P.lu ? P.lu.k : '', maj: P.scale && P.scale[2] === 4 ? 1 : 0, key: P.root % 12,
+      bpm: P.bpmJ || 1, bass: S.bass ? S.bass.line + '/' + S.bass.kind : '', keys: S.keys ? S.keys.kind : '', pad: S.pad ? S.pad.kind : '', loop: P.loop ? P.loop.degs.join() : '', oct: S.lead ? S.lead.oct : 0 }; };
+    const FPW = { lead: 3, pace: 2.5, line: 1.5, snd: 2, lu: 1.5, maj: 1.5, key: 1, bass: 1, keys: 1, pad: 1, loop: 1.5, oct: 1 };
+    function fpScore(c) { let low = 99; fpHist.forEach((h, i) => { let d = Math.min(1.5, Math.abs(c.bpm - h.bpm) * 15); for (const k in FPW) if (c[k] !== h[k]) d += FPW[k]; d *= i === fpHist.length - 1 ? 1 : 1.25; if (d < low) low = d; }); return low; } // (the newest song counts most: an older one may be a little closer)
     function newPiece(force) {
       if (!force && cfg.custom && cfg.favOnly && cfg.favs.length) { force = cfg.favs[favIdx % cfg.favs.length]; favIdx++; }
       if (force && force.boss && BOSS_THEMES[force.boss]) return bossPiece(force);
       let g = force && GENRES[force.genre] ? force.genre : chooseGenre();
       let f = force && GENRES[g].flavours[force.flav] ? force.flav : chooseFlavour(g);
-      const seed = force && force.seed !== undefined ? force.seed : (Math.random() * 4294967296) >>> 0;
+      let seed = force && force.seed !== undefined ? force.seed : (Math.random() * 4294967296) >>> 0;
+      if (!force && fpHist.length) { // Nov 28 (Nic: in one genre the songs "start blending together"): the radio drafts 5 songs and plays the one least like the last three
+        const keep = { P, R, lastG, lastF }; let best = -1;
+        for (let i = 0; i < 5; i++) { const sd = i ? (Math.random() * 4294967296) >>> 0 : seed; let sc = 0;
+          try { newPiece({ genre: g, flav: f, seed: sd, v: VCUR, dry: 1 }); sc = fpScore(fpOf()); } catch (e) { sc = 0; }
+          if (sc > best) { best = sc; seed = sd; } }
+        P = keep.P; R = keep.R; lastG = keep.lastG; lastF = keep.lastF;
+      }
       R = mulberry32(seed);
       // 6.3: a seeded spec (a kept track, a code, Back, Repeat) keeps the generator it was made with; a new piece gets the current
       // one. Composed songs always use version 1: the composer writes their parts itself.
@@ -10680,17 +10830,26 @@ const SFX = (() => {
         const m2 = alt ? null : S.modes.find(m => loopOK(loop, m) && !qMiss(loop, m) && !(mood === 'boss' && /ionian|lydian|mixolydian/.test(m) && !force));
         if (alt) loop = alt; else if (m2) mode = m2; else { const m0 = mode; loop = Object.assign({}, loop, { q: loop.degs.map((d, i) => qBad(d, loop.q[i], m0) ? null : loop.q[i] || null) }); }
       }
+      let loopB = null;
+      if (ver >= 5) { const st = genStats(g, f); // version 5: most songs get a generated progression; a song with a progression gets a second one for its breakdown or bridge
+        if (chance(st.prog ? 0.7 : 0.45)) { const L1 = genLoop(g, f, mode); if (L1) loop = L1; }
+        if (st.prog && chance(0.65)) loopB = genLoop(g, f, mode, { b: 1 }); }
       let root = S.keyR[0] + Math.floor(R() * (S.keyR[1] - S.keyR[0] + 1)); let name = pick(ADJ) + ' ' + pick(NOUN);
       if (vv) root = Math.round((S.keyR[0] + S.keyR[1]) / 2) - 5 + vv.keyOff; // v2: any of the 12 keys, centred on the genre's register
       if (force && force.name) name = String(force.name).slice(0, 32); // renamed or composed tracks keep their own name
       lastG = g; lastF = f; if (JOURNEY[g] !== undefined && !(force && force.seed !== undefined)) { jHist = jHist.filter(x => x !== g); jHist.push(g); if (jHist.length > 3) jHist.shift(); }
       P = { g, f, S, G0, seed, name, mode, scale: MODES[mode], loop, root, bar: 0,
         swing: S.swing, motifs: null, bassPat: null, keysPat: null, gatePat: pick(['xx.xx.x.xx.xx.x.', 'x.xxx.xxx.xxx.x.', 'xxx.xx.xxx.xx.x.', 'x.x.xx.xx.x.xx.x']),
-        acc: [], lastChordV: null, form: makeForm(S.form), stabShape: pick([[0, 3, 7, 10], [0, 3, 7, 10, 14], [0, 3, 10, 14], [0, 7, 10, 15]]), drop: {} };
+        acc: [], lastChordV: null, loopB, form: makeForm(S.form), stabShape: pick([[0, 3, 7, 10], [0, 3, 7, 10, 14], [0, 3, 10, 14], [0, 7, 10, 15]]), drop: {} };
       P.motifs = [makeMotif(S.lead), makeMotif(S.lead)];
-      if (vv) { P.v = ver; P.v2 = 1; P.bpmJ = vv.tempo; P.arpShape = vv.arpShape; P.arpRate = vv.arpRate; P.fv = vv.fv; P.liftBy = vv.liftBy; P.form = makeForm(S.form, null, vv.fv); P.motifs = makeHook(S.lead); }
-      P.bassPat = makeBass(S.bass); P.keysPat = makeKeys(S.keys); P.dense = {};
+      if (vv) { P.v = ver; P.v2 = 1; P.bpmJ = vv.tempo; P.arpShape = vv.arpShape; P.arpRate = vv.arpRate; P.fv = vv.fv; P.liftBy = vv.liftBy; P.form = makeForm(S.form, null, vv.fv); P.motifs = makeHook(S.lead);
+        if (ver >= 7 && !(force && force.comp)) { const m8 = ver >= 8 ? rollMel8(S, g, f, ver) : null; P.motifs = makeTheme(S.lead, m8); P.mel4 = 1; P.melAbs = chance(m8 && m8.smooth ? 0.7 : 0.5) ? 1 : 0; if (m8) P.mel8 = m8; } }
+      P.bassPat = makeBass(S.bass); if (P.v >= 5 && !(force && force.comp)) P.bassPat = varyBass(S.bass, P.bassPat);
+      P.keysPat = makeKeys(S.keys); P.dense = {};
+      if (P.v >= 6 && !(force && force.comp)) { P.id = rollSound(); genDrums(S, g); P.lu = rollLineup(S); P.bpmJ = 1 + ((P.bpmJ || 1) - 1) * 2; } // version 6: the song's sound character and line-up, drawn last so the notes match version 5
       if (force && force.comp) applyComp(P, force.comp);
+      if (force && force.dry) return;
+      fpHist.push(fpOf()); if (fpHist.length > 3) fpHist.shift();
       if (force && force.snd) loadSnd(force.snd, g);
       P.bpm = pieceBpm(); P.spb = 60 / P.bpm; tempoNow = 0;
       applyGenreMix(true);
@@ -10793,8 +10952,9 @@ const SFX = (() => {
     const pieceBars = () => P.form.length * 8;
     // ---------------- harmony ----------------
     function chordAt(barN) {
-      const L0 = P.loop, i = Math.floor(barN / L0.bars) % L0.degs.length;
-      return { deg: L0.degs[i], q: L0.q[i] || null, i, first: barN % L0.bars === 0 };
+      const ph = P.loopB && P.form ? phAt(barN) : null, inB = ph && (ph.brk || /Bridge|Breakdown|Dub version/.test(ph.n)); // version 5: the breakdown or bridge has its own progression
+      const L0 = inB ? P.loopB : P.loop, b0 = inB ? barN % 8 : barN, i = Math.floor(b0 / L0.bars) % L0.degs.length;
+      return { deg: L0.degs[i], q: L0.q[i] || null, i, bars: L0.bars, first: b0 % L0.bars === 0 || (inB && barN % 8 === 0) };
     }
     // intervals (semitones above the chord root) for a degree in the mode, with the genre's extension depth or a quality override
     function chordIv(deg, q) {
@@ -10818,8 +10978,9 @@ const SFX = (() => {
       else {
         // jazz (rootless when bass is present: drop the root, keep 3 7 9) or pad (all chord tones); each tone placed nearest the last chord
         const tones = how === 'jazz' && iv.length >= 4 ? iv.slice(1) : iv.slice(0, Math.max(3, iv.length));
-        const ref = prev && prev.length ? prev : [60, 64, 67, 71];
-        v = tones.map(x => { const pc = (r + x) % 12; let best = 0, bd = 99; for (let n = 50; n <= 76; n++) if (n % 12 === pc) { const d = Math.min(...ref.map(q2 => Math.abs(q2 - n))) + (n < 52 ? 3 : 0) + (n > 74 ? 3 : 0); if (d < bd) { bd = d; best = n; } } return best; });
+        const rg = regNow(), lo = rg ? rg.pad[0] : 50, hi = rg ? rg.pad[1] : 76, sh = rg ? 76 - hi : 0; // Nov 28: version 4 slow genres voice their chords lower
+        const ref = prev && prev.length ? prev : [60 - sh, 64 - sh, 67 - sh, 71 - sh];
+        v = tones.map(x => { const pc = (r + x) % 12; let best = 0, bd = 99; for (let n = lo; n <= hi; n++) if (n % 12 === pc) { const d = Math.min(...ref.map(q2 => Math.abs(q2 - n))) + (n < lo + 2 ? 3 : 0) + (n > hi - 2 ? 3 : 0); if (d < bd) { bd = d; best = n; } } return best; });
         v = [...new Set(v)].sort((a, b) => a - b);
       }
       P.lastChordV = v; return v;
@@ -10872,11 +11033,92 @@ const SFX = (() => {
       if (alt.length) alt[alt.length - 1].d = 0;
       return [call.concat(resp), alt.length ? alt : call.concat(resp)];
     }
+    // ---------------- Nov 28 (version 7): a theme per song ----------------
+    // Nic, with the parts of two songs played apart: "the melody is what is sounding very close across all the songs". A version 2 to 6
+    // hook is 2 bars from 4 fixed rhythms and 5 shapes per style, and it moves with every chord. A theme is 4 bars, written the way a
+    // tune is: a rhythm of its own in the style's feel (onset odds learned from the style's hook rhythms, often built from a repeated
+    // half-bar cell), a line that climbs to one high point or dips to one low point, with one signature leap that is then filled in by
+    // step, and a form (AABA, ABAC, AAAB or ABAB): the idea, the idea again with an open ending, a contrast, and the idea home.
+    // About half the songs keep their theme on the key's own notes while the chords move under it (a hook that stays put); the others
+    // follow each chord as before. Strong beats still land on chord tones (scheduleStep), so every theme fits its harmony.
+    // Version 8 (Nic, Nov 28, after 8 melodies of one style laid on top of each other: different tunes, one voice). Each song now rolls its
+    // melody voice: the instrument (from the genre's family, also where the style names one; the style's own stays twice as likely),
+    // the pace (slow and held, medium, busy), clipped or full notes, and a smooth line (steps, small leap, often the full scale) or an
+    // angular one. Bright bells keep their octave; the other instruments sit lower. Chiptune keeps its chip lead.
+    function rollMel8(S, g, f, ver) {
+      const X = VX[g] || {}, F = GENRES[g].flavours[f] || {}, Ld = S.lead; if (!Ld) return null;
+      const own = F.lead && F.lead.kind, fam = (X.leads || []).concat(own ? [own, own] : []); let kind = Ld.kind;
+      if (fam.length && own) kind = pick(fam); // (styles without an instrument of their own already drew one in varyRecipe)
+      const pace = pick(['slow', 'slow', 'slow', 'mid', 'mid', 'mid', 'mid', 'busy', 'busy', 'busy']), smooth = chance(0.5) ? 1 : 0, short = pace !== 'slow' && chance(0.3) ? 1 : 0, full = smooth && chance(0.6);
+      const lo = chance(0.6) ? 12 : 5, L2 = Object.assign({}, Ld, { kind });
+      if (kind !== 'bell' && kind !== 'glass' && kind !== 'bleep' && kind !== 'chip' && Ld.oct >= 76) L2.oct = Ld.oct - lo;
+      if (full && (Ld.scale === 'pent' || Ld.scale === 'pentmajor')) L2.scale = 'mode';
+      S.lead = L2; const M = { kind, pace, smooth, short }; if (ver >= 9) M.shape = pick(['arch', 'arch', 'climb', 'fall', 'pend']); return M; // version 9: the melody's shape
+    }
+    function themeRhythm(gk, pace) {
+      const rs = HOOK_R[gk] || HOOK_R.sparse, hits = Array(16).fill(0); let odd = 0, tot = 0; const counts = [];
+      for (const r of rs) { let c = 0; for (let i = 0; i < 16; i++) if (r[i] === 'x') { hits[i]++; c++; tot++; if (i % 2) odd++; } counts.push(c); }
+      const oddF = tot ? odd / tot : 0, w = hits.map((h, i) => h + 0.35 * (i % 2 ? oddF * 3 : i % 4 ? 1 : 1.6));
+      let n = Math.max(1, Math.min(11, pick(counts) + pick([-1, 0, 0, 1])));
+      if (pace === 'slow') n = Math.max(1, Math.round(n * 0.5)); else if (pace === 'busy') n = Math.min(11, Math.round(n * 1.4) + (chance(0.5) ? 1 : 0)); // version 8: the song's pace
+      const draw = (W, k) => { const on = new Set(); let guard = 0; while (on.size < k && guard++ < 200) { let t = 0; for (let i = 0; i < W.length; i++) if (!on.has(i)) t += W[i]; let r = R() * t; for (let i = 0; i < W.length; i++) { if (on.has(i)) continue; r -= W[i]; if (r <= 0) { on.add(i); break; } } } return [...on].sort((a, b) => a - b); };
+      if (n >= 4 && chance(0.5)) { const half = draw(w.slice(0, 8).map((x, i) => x + w[i + 8]), Math.max(2, Math.round(n / 2))), second = half.map(i => i + 8); // a half-bar cell, played twice, the second time with one change
+        if (second.length > 1 && chance(0.7)) { if (chance(0.5)) second.pop(); else second[second.length - 1] = Math.min(15, second[second.length - 1] + pick([1, 2])); }
+        return [...new Set(half.concat(second))].sort((a, b) => a - b); }
+      return draw(w, n);
+    }
+    function themeLine(k, s0, sig, updown, smooth, shape) { // k notes: toward one turning point and back, with the signature leap (sig steps) once, then a step the other way
+      if (shape === 'pend') { const o = [s0]; const lp = k >= 3 ? 1 + 2 * Math.floor(R() * Math.floor((k - 1) / 2)) : -1; // version 9, a pendulum: the line swings between a home note and its neighbours, once by the signature leap
+        for (let i = 1; i < k; i++) o.push(Math.max(-3, Math.min(9, i % 2 ? s0 + updown * (i === lp ? sig : pick(smooth ? [1, 1, 2] : [1, 2, 2])) : s0 + (chance(0.4) ? -updown : 0)))); return o; }
+      const mono = shape === 'climb' || shape === 'fall'; // version 9: one direction all the way (the caller sets the start and the direction)
+      const out = [s0], turn = mono ? k - 1 : k <= 2 ? k - 1 : 1 + Math.floor(R() * (k - 2)), leapAt = k >= 3 ? 1 + Math.floor(R() * Math.min(turn, k - 2)) : -1; let d = s0;
+      for (let i = 1; i < k; i++) { const dir = (i <= turn ? 1 : -1) * updown;
+        if (i === leapAt) d += sig * dir; else if (i === leapAt + 1) d -= dir; else d += (chance(mono && k > 5 ? 0.3 : 0.14) && out[i - 2] !== d) ? 0 : dir * (chance(0.75) || smooth ? 1 : 2); if (d <= -3 || d >= 9) d -= dir * 2; // (no note three times running; the line turns before the edge of its range)
+        out.push(Math.max(-3, Math.min(9, d))); }
+      return out;
+    }
+    function makeTheme(Ld, M8) {
+      if (!Ld) return [null, null]; const pace = M8 && M8.pace, smooth = M8 && M8.smooth;
+      const gk = HOOK_R[Ld.grammar] ? Ld.grammar : 'sparse', Gm = GRAMMAR[gk] || GRAMMAR.sparse, maxL = pace === 'slow' ? 16 : Math.max(...Gm.len), cut = M8 && M8.short ? 0.5 : 1; // (version 8: a slow melody holds its notes; a short one plays them clipped)
+      const mk = (on, ds, off) => on.map((st, i) => ({ st: st + off, d: ds[i], len: Math.max(1, Math.ceil(cut * Math.min(maxL, (i + 1 < on.length ? on[i + 1] : 16) - st))) }));
+      const sig = smooth ? 2 : M8 ? pick([3, 3, 4, 5]) : pick([2, 3, 3, 4, 5]), shape = M8 && M8.shape; let updown = chance(0.7) ? 1 : -1, s0 = pick([0, 2, 4]) + (updown < 0 ? 3 : 0);
+      if (shape === 'climb') { updown = 1; s0 = pick([-2, 0, 0, 1]); } else if (shape === 'fall') { updown = -1; s0 = pick([6, 7, 7, 8]); }
+      const rA = themeRhythm(gk, pace), dA = themeLine(rA.length, s0, sig, updown, smooth, shape);
+      const rB = chance(0.6) ? themeRhythm(gk, pace) : rA.map(i => (i + 8) % 16).sort((a, b) => a - b), top = Math.max(...dA), low = Math.min(...dA);
+      const dB = themeLine(rB.length, updown > 0 ? Math.min(8, top + 1) : Math.max(-2, low - 1), smooth ? 2 : pick([2, 3, 4]), -updown, smooth); // the contrast starts where the idea peaked and goes the other way
+      const near = (t, ref) => { if (!M8) return t; let best = t; for (const c of [t - 7, t + 7]) if (c >= -3 && c <= 9 && Math.abs(c - ref) < Math.abs(best - ref)) best = c; return best; }; // version 8: an ending lands in the octave the line is in (it used to drop back to the low home note from anywhere)
+      const open = ds => { const o = ds.slice(), k = o.length; o[k - 1] = near(pick([1, 2, 4]), k > 1 ? o[k - 2] : o[k - 1]); if (k > 2 && chance(0.5)) o[k - 2] += pick([-1, 1]); return o; }; // an open ending: the question
+      const home = ds => { const o = ds.slice(), k = o.length, h = near(0, k > 2 ? o[k - 3] : k > 1 ? o[k - 2] : o[k - 1]); o[k - 1] = h; if (k > 2) o[k - 2] = h + pick([1, -1, 2]); return o; }; // a step onto the home note: the answer
+      const seq = (ds, by) => ds.map(d => Math.max(-3, Math.min(9, d + by)));
+      const rise = shape === 'climb' || shape === 'fall' ? updown * pick([1, 1, 2]) : 0; // version 9: a climb or a fall runs through all four bars, each bar starting where the shape has got to
+      const bars = { A: (off, sh) => mk(rA, seq(dA, sh), off), Q: (off, sh) => mk(rA, open(seq(dA, sh)), off), H: (off, sh) => mk(rA, home(seq(dA, sh)), off), B: (off, sh) => mk(rB, seq(dB, sh), off), S: (off, sh) => mk(rA, seq(dA, sh + pick([1, 2, -1])), off), C: (off, sh) => mk(rB, home(seq(dB, sh)), off) };
+      const busy = /trance|chip|riff/.test(gk), form = pick(busy ? ['AAAH', 'AQAH', 'ASAH', 'AABH'] : ['AQBH', 'ABAC', 'AQSH', 'ABQH', 'ASBH']);
+      const build = (f, rs) => { let out = []; f.split('').forEach((c, i) => { out = out.concat(bars[c](i * 16, (rs || 0) * i)); }); const last = out[out.length - 1]; if (last) last.len = Math.max(last.len, Math.min(maxL * 2, 64 - last.st)); return out; };
+      return [build(form, rise), build(pick(['BSBC', 'BQBC', 'BBSC']))];
+    }
     function varyHook(m) { // develop the answer bar only, so the call stays recognisable
       const c = m.map(x => ({ ...x })), resp = c.filter(x => x.st >= 16 && x !== c[c.length - 1]); if (!resp.length) return c;
       const x = resp[Math.floor(R() * resp.length)]; x.d += pick([-1, 1, 2]); return c;
     }
     // bass lines: a 16- or 32-step pattern of { st, iv (semitones from chord root), len (16ths), acc, slide }
+    // Nov 28 (version 5): each song varies its bassline inside the genre's own feel. Sustained lines get one of a few rhythm cells and a
+    // pickup into the next bar; pulsing lines get their own octave pattern and now and then a rest. Only chord-safe notes (root, fifth,
+    // octave) are added; approach notes lead into the next chord as before.
+    const BASS_SUS = { long: 1, lofi: 1, dubby: 1, twostep: 1, walk: 1 }, BASS_PULSE = { octave: 1, disco: 1, pulse8: 1, rolling: 1, offbeat: 1, rumble: 1, chip: 1, gallop: 1 };
+    function varyBass(B, out) {
+      if (!B || !out.length) return out; const n = (st, iv, len, extra) => Object.assign({ st, iv, len }, extra || {});
+      if (BASS_SUS[B.line]) {
+        if (chance(0.55)) { const cells = [[[0, 0, 16]], [[0, 0, 8], [8, 7, 8]], [[0, 0, 12], [12, 12, 4]], [[0, 0, 6], [6, 0, 2], [8, 7, 8]], [[0, 0, 3], [3, 0, 3], [6, 12, 2], [10, 7, 6]], [[0, 0, 10], [10, 0, 2], [12, 7, 4]]];
+          out = pick(cells).map(([st, iv, len]) => n(st, iv, len)); }
+        if (chance(0.5)) out.push(n(pick([14, 15]), pick([-1, -2, 1, 2]), 1.5, { approach: 1 }));
+      } else if (BASS_PULSE[B.line]) {
+        const pats = [[0, 12], [0, 0, 12, 0], [0, 7, 12, 7], [0, 0, 0, 12], [0, 12, 0, 7]], pp = chance(0.6) ? pick(pats) : null;
+        if (pp) out.forEach((x, i) => { if (!x.approach) x.iv = pp[i % pp.length]; });
+        if (chance(0.35)) { const gap = pick([6, 7, 14, 15]); out = out.filter(x => x.st !== gap && x.st !== gap - 1); }
+        if (chance(0.3)) out.push(n(15, pick([12, 7]), 0.8));
+      }
+      return out.sort((a, b) => a.st - b.st);
+    }
     function makeBass(B) {
       if (!B) return [];
       const n = (st, iv, len, extra) => Object.assign({ st, iv, len }, extra || {}), out = [];
@@ -11019,9 +11261,9 @@ const SFX = (() => {
         const fl = lp(700, 7, vca(t, 0.01, dur, v * 0.5, dest)), lfo = ctx.createOscillator(), lg = gainN(650, fl.frequency); lfo.type = 'triangle'; lfo.frequency.value = (o.acc ? 4 : 2) / P.spb; lfo.connect(lg); lfo.start(t); lfo.stop(t + dur + 0.4);
         osc('sawtooth', f, t, t + dur + 0.4, fl, -9); osc('sawtooth', f, t, t + dur + 0.4, fl, 9); osc('sine', f / 2, t, t + dur + 0.4, gainN(0.8, vca(t, 0.01, dur, v * 0.6, dest))); return;
       }
-      if (kind === 'reese') { const fl = lp(380 + 300 * effE(), 1.2, vca(t, 0.02, dur, v * 0.55, dest)); const lfo = ctx.createOscillator(), lg = gainN(160, fl.frequency); lfo.frequency.value = 0.3; lfo.connect(lg); lfo.start(t); lfo.stop(t + dur + 0.4); osc('sawtooth', f, t, t + dur + 0.4, fl, -14); osc('sawtooth', f, t, t + dur + 0.4, fl, 14); osc('sine', f / 2, t, t + dur + 0.4, gainN(0.9, vca(t, 0.02, dur, v * 0.7, dest))); return; }
-      if (kind === 'sawoct' || kind === 'saw') { const fl = lp(1, 5, vca(t, 0.004, dur * 1.2, v * 0.6, dest)); fl.frequency.setValueAtTime(900 + 700 * effE(), t); fl.frequency.setTargetAtTime(240, t, 0.08); osc('sawtooth', f, t, t + dur + 0.3, fl); if (kind === 'sawoct') osc('sawtooth', f * 2, t, t + dur + 0.3, gainN(0.4, fl)); osc('sine', f / (kind === 'sawoct' ? 1 : 2), t, t + dur + 0.3, gainN(0.6, vca(t, 0.004, dur, v * 0.6, dest))); return; }
-      if (kind === 'organ') { const fl = lp(1, 0.5, vca(t, 0.003, dur * 0.8, v * 0.55, dest)); fl.frequency.setValueAtTime(2500, t); fl.frequency.setTargetAtTime(320, t, 0.06); osc('triangle', f, t, t + dur + 0.3, fl); osc('square', f * Math.pow(2, 19 / 12), t, t + dur + 0.3, gainN(0.22, fl)); osc('sine', f / 2, t, t + dur + 0.3, gainN(0.7, vca(t, 0.003, dur, v * 0.5, dest))); nhit(t, 'lowpass', 2000, 0.5, 0.01, v * 0.15, dest); return; }
+      if (kind === 'reese') { const fl = lp((380 + 300 * effE()) * idOf().bb, 1.2, vca(t, 0.02, dur, v * 0.55, dest)); const lfo = ctx.createOscillator(), lg = gainN(160, fl.frequency); lfo.frequency.value = 0.3; lfo.connect(lg); lfo.start(t); lfo.stop(t + dur + 0.4); osc('sawtooth', f, t, t + dur + 0.4, fl, -14); osc('sawtooth', f, t, t + dur + 0.4, fl, 14); osc('sine', f / 2, t, t + dur + 0.4, gainN(0.9, vca(t, 0.02, dur, v * 0.7, dest))); return; }
+      if (kind === 'sawoct' || kind === 'saw') { const fl = lp(1, 5, vca(t, 0.004, dur * 1.2, v * 0.6, dest)); fl.frequency.setValueAtTime((900 + 700 * effE()) * idOf().bb, t); fl.frequency.setTargetAtTime(240 * idOf().bb, t, 0.08); osc('sawtooth', f, t, t + dur + 0.3, fl); if (kind === 'sawoct') osc('sawtooth', f * 2, t, t + dur + 0.3, gainN(0.4, fl)); osc('sine', f / (kind === 'sawoct' ? 1 : 2), t, t + dur + 0.3, gainN(0.6, vca(t, 0.004, dur, v * 0.6, dest))); return; }
+      if (kind === 'organ') { const fl = lp(1, 0.5, vca(t, 0.003, dur * 0.8, v * 0.55, dest)); fl.frequency.setValueAtTime(2500 * idOf().bb, t); fl.frequency.setTargetAtTime(320, t, 0.06); osc('triangle', f, t, t + dur + 0.3, fl); osc('square', f * Math.pow(2, 19 / 12), t, t + dur + 0.3, gainN(0.22, fl)); osc('sine', f / 2, t, t + dur + 0.3, gainN(0.7, vca(t, 0.003, dur, v * 0.5, dest))); nhit(t, 'lowpass', 2000, 0.5, 0.01, v * 0.15, dest); return; }
       if (kind === 'tri' || kind === 'wave') { const g = ctx.createGain(); g.gain.setValueAtTime(v * 0.95, t); g.gain.setValueAtTime(v * 0.95, t + dur * 0.85); g.gain.linearRampToValueAtTime(0.0001, t + dur); g.connect(dest); osc(kind === 'wave' ? 0.5 : 'triangle', f, t, t + dur + 0.02, kind === 'wave' ? lp(900, 0.5, g) : g); return; }
       if (kind === 'upright') { const fl = lp(420, 0.8, vca(t, 0.006, dur * 0.7, v * 0.95, dest)); osc('triangle', f, t, t + dur + 0.4, fl); osc('sine', f, t, t + dur + 0.4, fl); nhit(t, 'bandpass', 900, 2, 0.02, v * 0.08, dest); return; }
       if (kind === 'dub') { const fl = lp(240, 0.7, vca(t, 0.025, dur * 0.95, v * 1.15, dest)); osc('sine', f, t, t + dur + 0.5, fl); osc('triangle', f, t, t + dur + 0.5, gainN(0.6, fl)); return; }
@@ -11030,7 +11272,8 @@ const SFX = (() => {
     }
     let _drive = null; const driveCurve = () => _drive || (_drive = (() => { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = Math.tanh(x * 2.5) / Math.tanh(2.5); } return c; })());
     // ---- chords and keys ----
-    function rhodes(n, t, v, dec) { // DX7 E.PIANO1 style: a 1:1 body pair and a 14:1 tine pair, tremolo-panned
+    function rhodes(n, t, v, dec) { dec *= idOf().kd; // the song's key decay (version 6)
+      // DX7 E.PIANO1 style: a 1:1 body pair and a 14:1 tine pair, tremolo-panned
       evlog('keys', 'rhodes', t, n, v);
       const g = vca(t, 0.004, dec, v, L.keys), car = ctx.createOscillator(), m1 = ctx.createOscillator(), mg = ctx.createGain(), m2 = ctx.createOscillator(), mg2 = ctx.createGain(), f = mtof(n);
       car.frequency.value = f; car.detune.value = R() * 8 - 4; m1.frequency.value = f; m2.frequency.value = f * 14;
@@ -11041,7 +11284,7 @@ const SFX = (() => {
       const e = t + dec + 0.4; for (const o of [car, m1, m2]) { o.start(t); o.stop(e); }
       sendFx(g, 0.35, 0.12);
     }
-    function piano(n, t, v, dec) { if (P && P.v2 && !P.comp && !P.boss) while (n > hardNow()) n -= 12; /* 6.14: under G6 in generated songs */ evlog('keys', 'piano', t, n, v); const f = mtof(n), g = vca(t, 0.002, dec, v * 0.9, L.keys), fl = lp(Math.min(9000, f * 9), 0.5, g); fl.frequency.setTargetAtTime(f * 3, t, 0.25); osc('triangle', f, t, t + dec + 0.4, fl, -3); osc('triangle', f, t, t + dec + 0.4, fl, 3); osc('sine', f * 2, t, t + dec + 0.4, gainN(0.3, fl)); nhit(t, 'bandpass', f * 4, 1, 0.015, v * 0.06, g); sendFx(g, 0.35, 0.1); }
+    function piano(n, t, v, dec) { dec *= idOf().kd; if (P && P.v2 && !P.comp && !P.boss) while (n > hardNow()) n -= 12; /* 6.14: under G6 in generated songs */ evlog('keys', 'piano', t, n, v); v *= earTrim(n); const f = mtof(n), g = vca(t, 0.002, dec, v * 0.9, L.keys), fl = lp(Math.min(9000, f * 9), 0.5, g); fl.frequency.setTargetAtTime(f * 3, t, 0.25); osc('triangle', f, t, t + dec + 0.4, fl, -3); osc('triangle', f, t, t + dec + 0.4, fl, 3); osc('sine', f * 2, t, t + dec + 0.4, gainN(0.3, fl)); nhit(t, 'bandpass', f * 4, 1, 0.015, v * 0.06, g); sendFx(g, 0.35, 0.1); }
     function stab(ns, t, v, how) {
       for (const n of ns) evlog('keys', 'stab', t, n, v);
       const E = effE(), fl = lp(1, how === 'dubtechno' ? 3 : 2.5, null, how === 'dubtechno' ? 'bandpass' : 'lowpass'), g = vca(t, 0.003, how === 'dubtechno' ? 0.25 : 0.32, v, L.keys);
@@ -11053,8 +11296,8 @@ const SFX = (() => {
     }
     function organ(ns, t, v, dur) { for (const n of ns) { evlog('keys', 'organ', t, n, v); const g = vca(t, 0.004, dur, v * 0.32, L.keys); for (const [h, a] of [[1, 1], [2, 0.5], [3, 0.3], [4, 0.22]]) osc('sine', mtof(n) * h, t, t + dur + 0.3, gainN(a, g)); nhit(t, 'bandpass', mtof(n) * 6, 2, 0.008, v * 0.08, g); sendFx(g, 0.25, 0.2); } }
     function skank(ns, t, v) { for (const n of ns) evlog('keys', 'skank', t, n, v); const fl = lp(1400, 0.8, null, 'bandpass'), g = vca(t, 0.002, 0.12, v * 0.6, L.keys); fl.connect(g); for (const n of ns) { osc(0.25, mtof(n), t, t + 0.2, fl); osc('triangle', mtof(n), t, t + 0.2, fl); } sendFx(g, 0.5, 0.75); }
-    function pluck(n, t, v, dest, role) { if (P && P.v2 && !P.comp && !P.boss) { const cap = (role || 'arp') === 'arp' ? ceilNow() : hardNow(); while (n > cap) n -= 12; } /* 6.14: arps stay under E6, plucked keys under G6 */ evlog(role || 'arp', 'pluck', t, n, v); const fl = lp(1, 2.4, vca(t, 0.002, 0.45, v, dest || L.arp)); fl.frequency.setValueAtTime(1200 + 4000 * effE(), t); fl.frequency.setTargetAtTime(420, t, 0.07); osc('sawtooth', mtof(n), t, t + 0.5, fl, 0); }
-    function chipNote(n, t, dur, v, duty, dest, role) { evlog(role, 'chip', t, n, v); const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v * 0.75, t + Math.min(dur * 0.5, 0.08)); g.gain.linearRampToValueAtTime(0.0001, t + dur); g.connect(dest); osc(duty, mtof(n), t, t + dur + 0.02, g); }
+    function pluck(n, t, v, dest, role) { if (P && P.v2 && !P.comp && !P.boss) { const cap = (role || 'arp') === 'arp' ? ceilNow() : hardNow(); while (n > cap) n -= 12; } /* 6.14: arps stay under E6, plucked keys under G6 */ evlog(role || 'arp', 'pluck', t, n, v); v *= earTrim(n); const fl = lp(1, 2.4, vca(t, 0.002, 0.45, v, dest || L.arp)); fl.frequency.setValueAtTime(1200 + 4000 * effE(), t); fl.frequency.setTargetAtTime(420, t, 0.07); osc('sawtooth', mtof(n), t, t + 0.5, fl, 0); }
+    function chipNote(n, t, dur, v, duty, dest, role) { evlog(role, 'chip', t, n, v); v *= earTrim(n); const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v * 0.75, t + Math.min(dur * 0.5, 0.08)); g.gain.linearRampToValueAtTime(0.0001, t + dur); g.connect(dest); osc(duty, mtof(n), t, t + dur + 0.02, g); }
     // gated supersaw chord: one sustained 3-voice stack per note, chopped by the trance gate pattern
     function gateChord(ns, t, sp16, bars, v) {
       for (const n of ns) evlog('keys', 'gate', t, n, v);
@@ -11066,35 +11309,37 @@ const SFX = (() => {
     // ---- pads ----
     function pad(ns, t, dur, v, kind) {
       if (!kind) return; if (P && P.v2 && !P.comp && !P.boss) ns = ns.map(n => { while (n > ceilNow()) n -= 12; return n; }); /* 6.14: sustained pad notes stay under E6 */ for (const n of ns) evlog('pads', kind, t, n, v);
-      const E = effE(), atk = kind === 'warm' || kind === 'strings' ? Math.min(2.2, dur * 0.35) : kind === 'supersaw' ? 0.4 : 0.6, top = kind === 'dark' ? 500 + 500 * E : kind === 'juno' ? 900 + 2000 * E : kind === 'supersaw' ? 3000 + 5000 * E : kind === 'strings' ? 1400 + 1600 * E : 800 + 1400 * E;
+      const ID = idOf(), E = effE(), atk = Math.min(dur * 0.6, (kind === 'warm' || kind === 'strings' ? Math.min(2.2, dur * 0.35) : kind === 'supersaw' ? 0.4 : 0.6) * ID.pa), top = ID.pt * (kind === 'dark' ? 500 + 500 * E : kind === 'juno' ? 900 + 2000 * E : kind === 'supersaw' ? 3000 + 5000 * E : kind === 'strings' ? 1400 + 1600 * E : 800 + 1400 * E);
       const fl = lp(300, kind === 'juno' ? 1.4 : 0.7), g = ctx.createGain();
       fl.frequency.setValueAtTime(300, t); fl.frequency.linearRampToValueAtTime(top, t + dur * 0.45); fl.frequency.linearRampToValueAtTime(top * 0.6, t + dur + 1.5);
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + atk); g.gain.setValueAtTime(v, t + dur * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + dur + (kind === 'warm' ? 2.2 : 1.2));
       fl.connect(g); g.connect(L.pad);
       const end = t + dur + 2.4;
       for (const n of ns) {
-        if (kind === 'supersaw') { for (const d of [-30, -18, -8, 0, 8, 18, 30]) osc('sawtooth', mtof(n), t, end, gainN(d ? 0.5 : 1, fl), d); continue; }
-        if (kind === 'strings') { osc('sawtooth', mtof(n), t, end, fl, -9); osc(0.42, mtof(n), t, end, fl, 9); continue; }
-        osc('sawtooth', mtof(n), t, end, fl, kind === 'juno' ? -11 : -7); osc('sawtooth', mtof(n), t, end, fl, kind === 'juno' ? 11 : 7);
+        const dk = ID.pd; // the song's detune (Wide thickens, Close tightens)
+        if (kind === 'supersaw') { for (const d of [-30, -18, -8, 0, 8, 18, 30]) osc('sawtooth', mtof(n), t, end, gainN(d ? 0.5 : 1, fl), d * dk); continue; }
+        if (kind === 'strings') { osc('sawtooth', mtof(n), t, end, fl, -9 * dk); osc(0.42, mtof(n), t, end, fl, 9 * dk); continue; }
+        osc('sawtooth', mtof(n), t, end, fl, (kind === 'juno' ? -11 : -7) * dk); osc('sawtooth', mtof(n), t, end, fl, (kind === 'juno' ? 11 : 7) * dk);
         if (kind === 'warm') osc('triangle', mtof(n - 12), t, end, fl, 0);
       }
     }
     // ---- leads ----
     function lead(n, t, dur, v, kind, duty) {
+      const ID = idOf(); if (ID.lo && duty !== 'arp' && n + ID.lo >= 55) n += ID.lo; // the song's lead octave (version 6), kept above G3
       if (P && P.v2 && !P.comp && !P.boss) while (n > hardNow()) n -= 12;
-      evlog('lead', kind, t, n, v);
+      evlog('lead', kind, t, n, v); const v0 = v; v *= earTrim(n);
       const dest = L.lead, f = mtof(n);
-      if (kind === 'bell' || kind === 'glass') { const g = vca(t, 0.003, kind === 'glass' ? 1.6 : 2.8, v, L.spark), car = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(); car.frequency.value = f; m.frequency.value = f * (kind === 'glass' ? 7 : 3.5); mg.gain.setValueAtTime(f * 1.2, t); mg.gain.setTargetAtTime(f * 0.05, t, 0.4); m.connect(mg); mg.connect(car.frequency); car.connect(g); car.start(t); m.start(t); car.stop(t + 3.4); m.stop(t + 3.4); sendFx(g, 0.6, 0.35); return; }
-      if (kind === 'piano') return piano(n, t, v, 1.4);
+      if (kind === 'bell' || kind === 'glass') { const g = vca(t, 0.003, kind === 'glass' ? (duty === 'arp' ? 0.9 : 1.6) : 2.8, v, L.spark), car = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(); car.frequency.value = f; m.frequency.value = f * (kind === 'glass' ? 7 : 3.5); mg.gain.setValueAtTime(f * 1.2 * Math.min(1, 659 / f), t); mg.gain.setTargetAtTime(f * 0.05, t, 0.4); /* Nov 28: above E5 the strike's sparkle shrinks with pitch (it sat at 4 to 8 kHz) */ m.connect(mg); mg.connect(car.frequency); car.connect(g); car.start(t); m.start(t); car.stop(t + 3.4); m.stop(t + 3.4); sendFx(g, 0.6, 0.35); return; }
+      if (kind === 'piano') return piano(n, t, v0, 1.4); // (piano trims its own notes)
       if (kind === 'bleep') { const g = vca(t, 0.002, 0.22, v * 0.8, dest); osc('sine', f, t, t + 0.3, g); osc(0.125, f * 2, t, t + 0.12, gainN(0.25, g)); sendFx(g, 0.3, 0.6); return; }
       if (BOSS_LEADS[kind]) return BOSS_LEADS[kind](n, f, t, dur, v, dest);
-      const fl = lp(kind === 'saw' ? 2600 + 2500 * effE() : kind === 'melodica' ? 1500 : kind === 'flute' ? 2800 : kind === 'chip' ? 8000 : kind === 'theremin' ? 3000 : 5500, kind === 'melodica' ? 1 : 0.7, null, kind === 'melodica' ? 'bandpass' : 'lowpass');
-      const g = ctx.createGain(), a = kind === 'chip' ? 0.003 : kind === 'flute' || kind === 'theremin' ? 0.06 : 0.025;
+      const fl = lp(Math.min(12000, ID.lb * (kind === 'saw' ? 2600 + 2500 * effE() : kind === 'melodica' ? 1500 : kind === 'flute' ? 2800 : kind === 'chip' ? 8000 : kind === 'theremin' ? 3000 : 5500)), kind === 'melodica' ? 1 : 0.7, null, kind === 'melodica' ? 'bandpass' : 'lowpass');
+      const g = ctx.createGain(), a = Math.min(0.25, ID.la * (kind === 'chip' ? 0.003 : kind === 'flute' || kind === 'theremin' ? 0.06 : 0.025));
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(v * (kind === 'chip' ? 0.7 : 0.75), t + a, dur * 0.4); g.gain.setTargetAtTime(0.0001, t + dur, kind === 'chip' ? 0.02 : 0.1);
       fl.connect(g); g.connect(dest);
       sendFx(g, kind === 'chip' ? 0 : kind === 'supersaw' ? 0.5 : 0.35, kind === 'melodica' ? 0.55 : kind === 'chip' ? 0.15 : 0.3);
       const end = t + dur + 0.7;
-      const vib = (o, depth, rate, delay) => { const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = rate; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * depth, t + delay); lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(end); };
+      const vib = (o, depth, rate, delay) => { depth *= ID.lv; const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = rate; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * depth, t + delay); lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(end); };
       if (kind === 'supersaw') { for (const d of [-16, 0, 16]) osc('sawtooth', f, t, end, fl, d); return; }
       if (kind === 'saw') { vib(osc('sawtooth', f, t, end, fl, -7), 0.007, 5.3, 0.3); vib(osc(0.5, f, t, end, gainN(0.6, fl), 7), 0.007, 5.3, 0.3); return; }
       if (kind === 'melodica') { vib(osc(0.25, f, t, end, fl), 0.004, 5, 0.25); osc('square', f, t, end, gainN(0.5, fl), 6); return; }
@@ -11192,9 +11437,13 @@ const SFX = (() => {
       echoIn.connect(echoL); echoL.connect(elp); elp.connect(ehp); ehp.connect(echoR); echoR.connect(echoFb); echoFb.connect(echoL);
       const pan = (v) => { if (!ctx.createStereoPanner) return echoRet; const p = ctx.createStereoPanner(); p.pan.value = v; p.connect(echoRet); return p; };
       ehp.connect(pan(-0.6)); echoR.connect(pan(0.6)); echoRet.connect(toneLP); echoRet.connect(gainN(0.2, revSend));
-      for (const c of CHN) { CH[c] = ctx.createGain(); CH[c].connect(c === 'drums' ? mIn : scG); AN[c] = ctx.createAnalyser(); AN[c].fftSize = 256; CH[c].connect(AN[c]); }
+      for (const c of CHN) { CH[c] = ctx.createGain(); const up = ctx.createBiquadFilter(), dn = ctx.createBiquadFilter(); up.type = 'highshelf'; up.frequency.value = 8000; up.gain.value = 0; dn.type = 'highshelf'; dn.frequency.value = 3000; dn.gain.value = 0;
+        CH[c].connect(up); up.connect(dn); dn.connect(c === 'drums' ? mIn : scG); CHT[c] = { up, dn }; AN[c] = ctx.createAnalyser(); AN[c].fftSize = 256; CH[c].connect(AN[c]); } // Nov 28: per-song tilt (P.id.tl): + at 8 kHz air, - from 3 kHz
       const lay = (v, ch) => gainN(v, CH[ch]);
-      L = { pad: lay(0.055, 'pads'), bass: lay(0.32, 'bass'), keys: lay(0.085, 'keys'), arp: lay(0.06, 'arp'), spark: lay(0.045, 'lead'), lead: lay(0.06, 'lead'), drums: lay(0.24, 'drums') };
+      L = { pad: lay(0.055, 'pads'), bass: (() => { const g = lay(0.32, 'bass'); // Nov 28: phone bass. A saturated copy of the bass, kept to 200 to 1,000 Hz, adds the upper tones a small speaker can play,
+          // so the bass is heard on a phone (the ear fills in the low note). On headphones the real low bass is still there.
+          const ws = ctx.createWaveShaper(), n = 2048, cv = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; cv[i] = Math.tanh(6 * x) / Math.tanh(6); } ws.curve = cv;
+          const hp = lp(200, 0.7, null, 'highpass'), lo = lp(1000, 0.7, null), mix = gainN(0.22, CH.bass); g.connect(ws); ws.connect(hp); hp.connect(lo); lo.connect(mix); return g; })(), keys: lay(0.085, 'keys'), arp: lay(0.06, 'arp'), spark: (() => { const d = ctx.createBiquadFilter(); d.type = 'peaking'; d.frequency.value = 3500; d.Q.value = 0.8; d.gain.value = -4; d.connect(CH.lead); return gainN(0.045, d); })(), /* Nov 28: bells and glass, 4 dB less at 3.5 kHz */ lead: lay(0.06, 'lead'), drums: lay(0.24, 'drums') };
       // vinyl: crackle impulses + hiss
       const len = ctx.sampleRate * 3, vb = ctx.createBuffer(1, len, ctx.sampleRate), d = vb.getChannelData(0);
       for (let i = 0; i < len; i++) { d[i] = 0; if (Math.random() < 0.0004) d[i] = (Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.6); }
@@ -11212,8 +11461,10 @@ const SFX = (() => {
     let P_flG = null, sweepLP = null, trimG = null, pauseG = null, toneHS = null, revHP = null, gateCv = null, crushOn = false, gateOn = false;
     function applyGenreMix(newGenre) {
       if (!mIn || !P) return;
-      const c = live(), M = P.S.mix, t = ctx.currentTime, k = (x, d, span) => fxK(x, d, span);
-      for (const ch of CHN) CH[ch].gain.setTargetAtTime(c.mute && c.mute[ch] ? 0 : (c.mix[ch] === undefined ? 1 : c.mix[ch]), t, 0.05);
+      const c = live(), M = idMix(P.S.mix, P.id), t = ctx.currentTime, k = (x, d, span) => fxK(x, d, span);
+      const luG = (P.lu && P.lu.g) || {}; // version 6: the song's line-up, in dB on top of the player's faders
+      for (const ch of CHN) CH[ch].gain.setTargetAtTime(c.mute && c.mute[ch] ? 0 : (c.mix[ch] === undefined ? 1 : c.mix[ch]) * Math.pow(10, (luG[ch] || 0) / 20), t, 0.05);
+      { const tl = idOf().tl || {}; for (const ch of CHN) if (CHT[ch]) { const d = tl[ch] || 0; CHT[ch].up.gain.setTargetAtTime(d > 0 ? d : 0, t, 0.2); CHT[ch].dn.gain.setTargetAtTime(d < 0 ? d : 0, t, 0.2); } }
       // reverb size per genre: one of three rooms, crossfaded (5.5.7: the old code gave a convolver a new impulse on every song change,
       // the heaviest thing the audio engine does, because it compared against the new piece's own empty key)
       if (newGenre) selectRoom(roomFor(Math.max(0.5, M.revS || 2)), t);
@@ -11232,7 +11483,7 @@ const SFX = (() => {
       const wantGate = (KITS[P.S.kit] || {}).S && KITS[P.S.kit].S.gated; if (!!wantGate !== gateOn) { gateOn = !!wantGate; try { if (gateOn) gateConv.connect(gateCv); else gateConv.disconnect(gateCv); } catch (e) {} }
       crushMix.gain.setTargetAtTime(Math.max(0, tape - 0.75) * 0.6, t, 0.2); cleanMix.gain.setTargetAtTime(1 - Math.max(0, tape - 0.75) * 0.35, t, 0.2);
       vinylG.gain.setTargetAtTime(crk * 0.28, t, 0.2); hissG.gain.setTargetAtTime(crk * 0.012, t, 0.2);
-      trimG.gain.setTargetAtTime(P.boss ? BOSS_THEMES[P.boss].trim || 1 : (GENRES[P.g].trim || 1) * (GENRES[P.g].flavours[P.f].ftrim || 1), t, 0.3);
+      trimG.gain.setTargetAtTime(P.boss ? BOSS_THEMES[P.boss].trim || 1 : (GENRES[P.g].trim || 1) * (GENRES[P.g].flavours[P.f].ftrim || 1) * Math.pow(10, idOf().db / 20), t, 0.3); // (version 6: the character's level trim, measured Nov 28)
     }
     // a voice's density from effective energy and the phrase: fires when the step's level >= 10 - density*10
     function density(vk) {
@@ -11259,7 +11510,7 @@ const SFX = (() => {
       const E = effE();
       // ---- chord change: pads and sustained keys ----
       if (s16 === 0 && ch.first) {
-        const v = voice(ch.deg, ch.q), bars = P.loop.bars, len = bars * 16 * sp16;
+        const v = voice(ch.deg, ch.q), bars = ch.bars || P.loop.bars, len = bars * 16 * sp16;
         P.cur = { deg: ch.deg, q: ch.q, v, root: chordRoot(ch.deg) };
         if (S.pad && ph.pad && lvl(S.pad.lv || 0) > 0) pad(v, t, len, 0.9 * (ph.brk ? 1.25 : 1), S.pad.kind);
         if (S.keys && S.keys.rhythm === 'gate' && ph.keys && lvl(S.keys.lv || 0) > 0) gateChord(v, t, sp16, bars, lvl(S.keys.lv || 0));
@@ -11342,13 +11593,14 @@ const SFX = (() => {
         const every = 16 / (P.arpRate || A0.rate);
         if (s16 % every === 0) { const ns = []; for (let o = 0; o < (A0.oct || 1); o++) for (const n of C0.v) ns.push(n + 12 * o); const k = (s16 / every + bar * 3) % (ns.length * 2 - 2); let idx = k < ns.length ? k : ns.length * 2 - 2 - k;
           if (P.v2 && P.arpShape !== 'updown') { const j = s16 / every + bar * 4, Ln = ns.length; idx = P.arpShape === 'up' ? j % Ln : P.arpShape === 'down' ? Ln - 1 - j % Ln : P.arpShape === 'pinky' ? (j % 2 ? 1 + (j >> 1) % (Ln - 1) : 0) : (j * 2) % Ln + (Ln % 2 ? 0 : (Math.floor(j * 2 / Ln) % 2)); idx = Math.min(Ln - 1, idx); } // 6.3 v2 arp shapes
-          if (A0.kind === 'glass') lead(ns[idx] + 12, tt, 1.2, 0.5 * lvl(A0.lv), 'glass'); else pluck(ns[idx] + (A0.kind === 'juno' ? 0 : 12), tt, 0.55 * lvl(A0.lv)); }
+          /* Nov 28: in version 4 songs the glass shimmer goes up an octave only while it stays at or under G5; it rings shorter in every song (Ambient Glass was a wash of 700 Hz to 1 kHz tones) */
+          if (A0.kind === 'glass') { const gn = P.v >= 4 && !P.comp && !P.boss && ns[idx] + 12 > 79 ? ns[idx] : ns[idx] + 12; /* (version 4 songs only: saved songs keep their notes) */ lead(gn, tt, 1.2, 0.5 * lvl(A0.lv), 'glass', 'arp'); } else pluck(ns[idx] + (A0.kind === 'juno' ? 0 : 12), tt, 0.55 * lvl(A0.lv)); }
       }
       // ---- lead (motif-based phrases) ----
       const Ld = S.lead, ll = Ld ? lvl(P.v2 && Ld.lv2 != null ? Ld.lv2 : Ld.lv) * (ph.lead === 0.5 ? (barInPh >= 4 ? 1 : 0) : ph.lead) : 0;
       if (P.boss) bossLead(tt, ph, barInPh, ll); // 6.3: the theme's own hook, exact notes
       else if (Ld && ll > 0 && !(P.dropouts && P.dropouts.lead)) {
-        let mot = (ph.motif || (barInPh >= 6 && phIdx % 2 === 1)) ? P.motifs[1] : P.motifs[0], up = 0; const st = (barInPh % 2) * 16 + s16;
+        let mot = (ph.motif || (barInPh >= 6 && phIdx % 2 === 1)) ? P.motifs[1] : P.motifs[0], up = 0; const st = (barInPh % (P.mel4 ? 4 : 2)) * 16 + s16; // version 7: a 4-bar theme
         if (P.v2 && mot === P.motifs[0]) { // 6.3 v2: verses play only the call (space for the answer later), drops and hooks go up an octave in their second half
           if (ph.d <= 0 && !ph.drop && /Verse|Intro|Riddim|Drift|Groove/.test(ph.n) && barInPh % 2 === 1 && barInPh !== 7) mot = [];
           if ((ph.drop || /Hook|Drop/.test(ph.n)) && barInPh >= 4 && barInPh < 6 && Ld.oct <= 74) up = 12;
@@ -11359,7 +11611,7 @@ const SFX = (() => {
         // first. The Composer, fixed notes, boss themes and old v1 tracks are untouched
         let shift = 0;
         if (P.v2 && !P.comp && !P.fixedMel && mot.length) {
-          const sc0 = Ld.scale === 'pent' || Ld.scale === 'pentmajor' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : P.scale, off0 = sc0.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg;
+          const sc0 = Ld.scale === 'pent' || Ld.scale === 'pentmajor' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : P.scale, off0 = P.melAbs ? 0 : P.v >= 8 ? Math.max(...P.loop.degs.concat(P.loopB ? P.loopB.degs : []).map(d => off8(d, sc0.length))) : sc0.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg; // (version 8: one octave for the whole song, taken from its highest chord; it used to be chosen bar by bar, so a line could flip an octave between two bars)
           let hiD = -99; for (const nn of mot) if (nn.d > hiD) hiD = nn.d;
           let top = degTo(P.root + 12 * Math.round((Ld.oct - P.root) / 12), off0 + hiD, sc0) + up;
           while (top > ceilNow() && shift > -36) { if (up) up = 0; else shift -= 12; top -= 12; }
@@ -11368,9 +11620,15 @@ const SFX = (() => {
           if (tail && s16 >= 8 && !P.fixedMel && !P.v2 && chance(0.5)) continue;
           const abs = P.fixedMel && P.comp && P.comp.melAbs; // 5.5.8 'Fixed notes': degrees of the key, not of each chord
           const scaleTones = abs ? P.scale : Ld.scale === 'pent' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : Ld.scale === 'pentmajor' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : P.scale;
-          const strong = s16 % 4 === 0, off = abs ? 0 : scaleTones.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg;
+          const strong = s16 % 4 === 0, off = abs || P.melAbs ? 0 : P.v >= 8 && !P.comp ? off8(C0.deg, scaleTones.length) : scaleTones.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg; // (melAbs, version 7: the theme stays on the key's notes while the chords move)
           let n = degTo(P.root + 12 * Math.round((Ld.oct - P.root) / 12), off + nn.d, scaleTones);
-          if (!P.fixedMel) { if (strong) n = nearestChordTone(n, C0); if (barInPh === 7 && s16 >= 8) n = nearestPc(n, C0.root % 12); if (Ld.grammar === 'drone' && !strong) continue; }
+          if (!P.fixedMel && P.mel4) { // version 7: only the notes that carry weight (beats 1 and 3, long notes) are pulled onto chord tones, and a pull never
+            // flattens the line: if it would repeat the last note where the theme moves, it takes the next chord tone in the theme's direction
+            if (strong && (s16 % 8 === 0 || nn.len >= 4)) { let m = nearestChordTone(n, C0); const pv = P._mel;
+              if (pv && m === pv.n && nn.d !== pv.d) { const dir = nn.d > pv.d ? 1 : -1; for (let k = 1; k <= 7; k++) { const c = nearestChordTone(m + dir * k, C0); if ((c - m) * dir > 0) { m = c; break; } } }
+              n = m; }
+            if (barInPh === 7 && s16 >= 8) n = nearestPc(n, C0.root % 12); if (Ld.grammar === 'drone' && !strong) continue; P._mel = { n, d: nn.d };
+          } else if (!P.fixedMel) { if (strong) n = nearestChordTone(n, C0); if (barInPh === 7 && s16 >= 8) n = nearestPc(n, C0.root % 12); if (Ld.grammar === 'drone' && !strong) continue; }
           lead(n + up + shift, tt + hum(), Math.max(sp16, nn.len * sp16), (Ld.kind === 'chip' ? 0.6 : 0.85) * ll, Ld.kind, Ld.duty);
         }
       }
@@ -11410,6 +11668,8 @@ const SFX = (() => {
     const AMB_LOOPS = [{ per: 19.7, d: 0 }, { per: 23.5, d: 2 }, { per: 25.9, d: 4 }, { per: 29.9, d: 7 }, { per: 31.3, d: 9 }];
     function drumTom(t, s) { tom(t, 0.8, [196, 165, 131, 98][s - 12] || 110); }
     function degTo(base, d, scale) { const n = scale.length, o = Math.floor(d / n), i = ((d % n) + n) % n; return base + scale[i] + 12 * o; }
+    // version 8: a melody that follows the chords moves to the nearer side (the sixth chord is two steps down, not five steps up)
+    function off8(deg, len) { let o = len === 5 ? Math.round(deg * 5 / 7) : deg; if (o > (len === 5 ? 2 : 3)) o -= len; return o; }
     function nearestChordTone(n, C0) { let best = n, bd = 99; for (const v of C0.v.concat([C0.root])) for (let o = -24; o <= 24; o += 12) { const x = v + o, d = Math.abs(x - n); if (d < bd) { bd = d; best = x; } } return best; }
     function nearestPc(n, pc) { let best = n, bd = 99; for (let x = n - 6; x <= n + 6; x++) if ((x % 12 + 12) % 12 === pc && Math.abs(x - n) < bd) { bd = Math.abs(x - n); best = x; } return best; }
     function varyMotif(m) { const c = m.map(x => ({ ...x })); const i = Math.floor(R() * c.length); if (chance(0.5)) c[i].d += pick([-1, 1]); else if (c.length > 2) c.splice(i, 1); if (chance(0.3)) for (const x of c) if (x.st >= 24) x.st = x.st; return c; }
@@ -11549,6 +11809,13 @@ const SFX = (() => {
         if (cfg.bpm.chill && !c.calmBpm) cfg.calmBpm = cfg.bpm.chill;
         for (const k of ['warmth', 'vinyl']) delete cfg.fx[k]; delete cfg.bpm.chill;
         cfg.mute = c.mute || {}; cfg.favs = (c.favs || []).filter(f => f.flav && GENRES[f.genre]);
+        // Nov 28 studio cleanup: no hidden "default mix" any more. A profile that never changed the studio gets the studio's own settings
+        // (Journey, every genre's middle tempo scaled by the old Settings › Music tempo), so every control on screen always does something.
+        if (!cfg.custom) { const k = (cfg.calmBpm || 72) / 72; cfg.journey = true; cfg.genres = DEF.genres.slice();
+          for (const g of Object.keys(GENRES)) { const B = GENRES[g].bpm; if (Math.abs(k - 1) > 0.01) cfg.bpm[g] = Math.round(Math.max(B[0], Math.min(B[2], B[1] * k))); }
+          cfg.custom = true; }
+        // Nov 28: Tone left the studio (the EQ shapes brightness now); a Tone moved away from the genre's own goes back to it once
+        if (!c.toneFold) { cfg.fx.tone = 0.5; cfg.toneFold = 1; }
         applyGenreMix(false); if (P) P.bpm = pieceBpm();
       },
       apply() { applyGenreMix(false); if (P) P.bpm = pieceBpm(); },
@@ -11600,10 +11867,10 @@ const SFX = (() => {
       get energyNow() { return effE(); },
       get battle() { return battle; },
       // tests: log every note event while rendering offline
-      set debug(v) { EV = v ? [] : null; }, get events() { return EV; },
+      set debug(v) { EV = v ? [] : null; }, _dbgP() { return P ? { motifs: P.motifs, melAbs: P.melAbs, lead: P.S.lead } : null; }, get events() { return EV; },
       renderAhead(seconds, curve) { start(); const step = 0.1; for (let t = 0; t < seconds; t += step) { if (curve) targetB = curve(t / seconds); battle += (targetB - battle) * 0.3; const h = t + step; while (nextT < h) { const tt = nextT; scheduleStep(tt); nextT += liveSpb() / 4; } } },
       get log() { return pieceLog; },
-      get piece() { if (!P) return null; const ph = phAt(bar); return { name: P.name, genre: P.g, genreName: GENRES[P.g].name, flav: P.f, flavName: flavName(P.g, P.f), mode: P.mode, key: NOTE[P.root % 12] + ' ' + MODE_NAME[P.mode], root: P.root, bpm: Math.round(P.bpm), now: Math.round(tempoNow || P.bpm), bar, bars: pieceBars(), step: s16, loop: P.loop.degs.slice(), loopQ: (P.loop.q || []).slice(), seed: P.seed, comp: !!P.comp, saved: cfg.favs.some(isP), energy: +effE().toFixed(2), section: ph.n || 'Groove', length: cfg.length || 'standard', v: P.v || 1,
+      get piece() { if (!P) return null; const ph = phAt(bar); return { name: P.name, genre: P.g, genreName: GENRES[P.g].name, sound: P.id ? P.id.name : '', mel: P.mel8 || null, lineup: P.lu ? P.lu.k : '', drumMap: P.S && P.S.drums ? Object.assign({}, P.S.drums) : null, flav: P.f, flavName: flavName(P.g, P.f), mode: P.mode, key: NOTE[P.root % 12] + ' ' + MODE_NAME[P.mode], root: P.root, bpm: Math.round(P.bpm), now: Math.round(tempoNow || P.bpm), bar, bars: pieceBars(), step: s16, loop: P.loop.degs.slice(), loopB: P.loopB ? P.loopB.degs.slice() : null, loopGen: P.loop.gen ? 1 : 0, loopQ: (P.loop.q || []).slice(), seed: P.seed, comp: !!P.comp, saved: cfg.favs.some(isP), energy: +effE().toFixed(2), section: ph.n || 'Groove', length: cfg.length || 'standard', v: P.v || 1,
         boss: P.boss || null, ...(P.boss ? { genreName: 'Boss theme', flavName: BOSS_THEMES[P.boss].name } : {}) }; },
     };
     return API;
@@ -11712,7 +11979,7 @@ const SFX = (() => {
       if (!offline) setTimeout(() => { for (const n of ns) { try { n.stop(); } catch (e) {} } try { o.disconnect(); } catch (e) {} }, fade * 1000 + 1500); }
     return { begin, stage, line, hit, stop, pump, get on() { return on; }, get at() { return st; } };
   })();
-  return { health, setLean, kick, set reaper(v) { reapOn = !!v; }, get reaper() { return reapOn; }, get reapStats() { return Object.assign({ compacted: compactN }, RST); }, rawParam: PRAW, set budget(v) { noBudget = !v; }, get budget() { return !noBudget; }, set quiet(v) { benchQuiet = !!v; }, get quiet() { return benchQuiet; }, get lean() { return leanLv; }, clock() { return ctx ? { st: ctx.state, ct: ctx.currentTime, inF: inFlight, played } : null; }, onEvent(f) { onEv = f; }, stats: () => ({ played, inFlight, nodes: ctx ? ctx.state : 'none' }), init, play, muffle, get muffled() { return mufOn; }, beams, flames, hole, proxK: (x, y) => { const P = prox({ x, y }); return P ? P.k : 1; }, proxPan: (x, y) => { const P = prox({ x, y }); return P ? P.pan : 0; }, danger, offlineCtx, setLocator(f) { locate = f; }, setT(t) { tBase = t; }, setVolumes, setTrack, setSoundtrack, music: Music, intro: Intro, setMono(v) { mono = !!v; applyMono(); }, get mono() { return mono; }, wake, get state() { return ctx ? ctx.state : 'none'; }, get lastError() { return lastErr; }, get errors() { return errN; }, report: noteErr, _test: { get ctx() { return ctx; }, fault() { Music._fault = 1; } }, get ready() { return !!ctx; } };
+  return { health, setLean, kick, set reaper(v) { reapOn = !!v; }, get reaper() { return reapOn; }, get reapStats() { return Object.assign({ compacted: compactN }, RST); }, rawParam: PRAW, set budget(v) { noBudget = !v; }, get budget() { return !noBudget; }, set quiet(v) { benchQuiet = !!v; }, get quiet() { return benchQuiet; }, get lean() { return leanLv; }, clock() { return ctx ? { st: ctx.state, ct: ctx.currentTime, inF: inFlight, played } : null; }, onEvent(f) { onEv = f; }, stats: () => ({ played, inFlight, nodes: ctx ? ctx.state : 'none' }), init, play, muffle, get muffled() { return mufOn; }, beams, flames, hole, proxK: (x, y) => { const P = prox({ x, y }); return P ? P.k : 1; }, proxPan: (x, y) => { const P = prox({ x, y }); return P ? P.pan : 0; }, danger, offlineCtx, setLocator(f) { locate = f; }, setT(t) { tBase = t; }, setVolumes, setTrack, setSoundtrack, music: Music, intro: Intro, setMono(v) { mono = !!v; applyMono(); }, setEQ, get eq() { return eqB.slice(); }, EQ_BANDS, get mono() { return mono; }, wake, get state() { return ctx ? ctx.state : 'none'; }, get lastError() { return lastErr; }, get errors() { return errN; }, report: noteErr, _test: { get ctx() { return ctx; }, fault() { Music._fault = 1; } }, get ready() { return !!ctx; } };
 })();
 
 // ---------- v4.7 haptics: a buzz when the core takes a hit ----------
@@ -13957,7 +14224,9 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     }
     return C;
   }
+  let mapGen = 0, miniCv = null, miniKey = '';
   function drawMap() {
+    mapGen++;
     if (mapLayer.width !== BW * RES || mapLayer.height !== BH * RES) { mapLayer.width = BW * RES; mapLayer.height = BH * RES; }
     const m = mapLayer.getContext('2d'), zid = zoneId(), B = { tiles: G.map.tiles, deco: G.map.deco, lanes: G.map.lanes, cols: COLS, rows: ROWS, seed: G.seed };
     // 6.3: a new zone washes over the board from the core (the old board is kept for the wipe). On a run's first frame the plain
@@ -14433,7 +14702,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     const sp = UNITS.SPIN[t.type], ang = UNITS.ROT[t.type] ? (t.angle === undefined ? -1.57 : t.angle) : sp ? frame / 60 * sp * (t.disabled > 0 ? 0 : 1) + t.id : 0;
     if (t._wk !== el + (t.spec || 0)) { t._wk = el + (t.spec || 0); UNITS.warmTower(t.type, el, t.spec || 0); }
     const top = UNITS.top(t.type, el, t.spec || 0, ang, anim);
-    if (!onCore) { b.fillStyle = 'rgba(2,3,10,0.3)'; b.beginPath(); b.ellipse(cx + 1.5, cy + 2, 12, 11, 0, 0, 6.283); b.fill(); }
+    if (!onCore) shadowAt(shadowSpr(false, 12, 11, 'rgba(2,3,10,0.3)'), cx + 1.5, cy + 2); // Nov 27: one blit, not a path fill
     // v5.8 tower character: a shot is seen when the sim stamps t.aimT; the turret kicks back along its heading and eases home
     if (t.aimT !== t._pa) { if (t._pa !== undefined && t.aimT !== undefined) towerFired(t, cx, cy, c); t._pa = t.aimT; }
     const age = t._ft === undefined ? 9 : rt - t._ft, rot = UNITS.ROT[t.type], ca = Math.cos(t.angle || 0), sa = Math.sin(t.angle || 0);
@@ -14469,7 +14738,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       case 'flashover': if (t.flash > 0 || (t.aimT !== undefined && G.time - t.aimT < 0.2)) D(b, cx, cy, 3, 'rgba(255,240,190,0.85)'); break;
     }
     if (t.asc) { b.strokeStyle = hexA(lvTier(towerLevel(t)).col, 0.55 + 0.3 * Math.sin(frame / 8)); b.lineWidth = 1; b.strokeRect(X + 0.5, Y + 0.5, 23, 23); }
-    if (G.mastery && G.mastery[t.type] >= 3) { const g = '#ffd84a'; R(b, X + 1, Y + 21, 4, 1, g); R(b, X + 1, Y + 18, 1, 3, g); R(b, X + 19, Y + 21, 4, 1, g); R(b, X + 22, Y + 18, 1, 3, g); } // v5.8 Mastery 3: gold trim on the base corners
+    if (G.mastery && G.mastery[t.type] >= 3) b.drawImage(trimSpr(), X, Y + 18, 24, 4); // v5.8 Mastery 3: gold trim on the base corners (Nov 27: one blit)
     // v4.7: the level now reads as a numbered badge in the overlay (drawn crisp at any zoom), see the v4.8 badge pass
     let best = -1; for (const a of t.affixes) if (a.tier < 4 && a.tier > best) best = a.tier;
     if (best >= 1) { R(b, X + 18, Y + 2, 4, 4, '#090b16'); R(b, X + 19, Y + 3, 2, 2, RARITY[best].col); }
@@ -14530,6 +14799,36 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     }
   }
   // wormhole: swirling portal at a lane's origin. Forming portals are small and unstable; open ones are full size.
+  // Nov 27 (drawing cost): the turning portal was about 180 canvas calls a frame per wormhole. It is now drawn once per angle
+  // (WORM_STEPS a turn, close to the old one-step-a-frame motion) into a small canvas and blitted: one call. The picture is the same.
+  const WORM_STEPS = 112, wormC = new Map();
+  function wormSprite(rO, rC, pending, rq) {
+    const key = rO + ':' + rC + (pending ? 'p' : 'o') + rq; let c = wormC.get(key); if (c) return c;
+    if (wormC.size > 240) { for (const o of wormC.values()) o.width = o.height = 0; wormC.clear(); }
+    const H = rO + 3; c = document.createElement('canvas'); c.width = c.height = (H * 2 + 1) * RES;
+    const g = c.getContext('2d'); g.setTransform(RES, 0, 0, RES, 0, 0); g.imageSmoothingEnabled = false;
+    const rot = rq * 6.2832 / WORM_STEPS, X = H, Y = H;
+    D(g, X, Y, rO + 2, 'rgba(5,3,12,0.55)');
+    for (let a = 0; a < 3; a++) for (let k = 0; k < 18; k++) {
+      const rr = rO * (1 - k / 20), an = rot * (a % 2 ? -1 : 1) + a * 2.094 + k * 0.32;
+      const col = k < 6 ? '#ff4d6a' : k < 12 ? '#b86cff' : '#e9d8ff';
+      R(g, X + Math.cos(an) * rr - 1, Y + Math.sin(an) * rr - 1, 2, 2, hexA(col, 0.25 + 0.6 * k / 18));
+    }
+    for (let k = 0; k < 16; k++) { const an = -rot * 1.6 + k * 0.3927; if (k % 2) P(g, X + Math.cos(an) * rO, Y + Math.sin(an) * rO, pending ? '#b86cff' : '#ff4d6a'); }
+    D(g, X, Y, rC, '#05030a');
+    wormC.set(key, c); return c;
+  }
+  let trimC = null;
+  function trimSpr() { if (trimC) return trimC; const c = document.createElement('canvas'); c.width = 24 * RES; c.height = 4 * RES; const g = c.getContext('2d'); g.setTransform(RES, 0, 0, RES, 0, 0); const q = '#ffd84a';
+    R(g, 1, 3, 4, 1, q); R(g, 1, 0, 1, 3, q); R(g, 19, 3, 4, 1, q); R(g, 22, 0, 1, 3, q); return trimC = c; }
+  const nodeC = [];
+  function nodeSpr(q) { // a free Power Node's diamond, its centre at brightness q/50 (hexA's own steps, so the picture is the same)
+    if (nodeC[q]) return nodeC[q];
+    const c = document.createElement('canvas'); c.width = c.height = 15 * RES; const g = c.getContext('2d'); g.setTransform(RES, 0, 0, RES, 0, 0);
+    for (let k = -7; k <= 7; k++) { const h = 7 - Math.abs(k); R(g, 7 + k, 7 - h, 1, 1, hexA('#6ae2ff', 0.75)); R(g, 7 + k, 7 + h, 1, 1, hexA('#6ae2ff', 0.75)); }
+    for (let k = -3; k <= 3; k++) { const h = 3 - Math.abs(k); R(g, 7 + k, 7 - h, 1, h * 2 + 1, hexA('#bff4ff', q / 50)); }
+    return nodeC[q] = c;
+  }
   function drawWormhole(L) {
     const p0 = L.tiles[0], X = (p0.x + 0.5) * TILE, Y = (p0.y + 0.5) * TILE;
     const pending = !!L.openWave, waves = pending ? L.openWave - G.wave : 0;
@@ -14541,15 +14840,9 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       const n = L.branch || L.tiles.length;
       for (let j = (frame >> 2) % 4; j < n; j += 4) { const q = L.tiles[j]; R(b, q.x * TILE + 10, q.y * TILE + 10, 4, 4, hexA('#b86cff', 0.55)); }
     }
-    const rO = Math.round(12 * sc);
-    D(b, X, Y, rO + 2, 'rgba(5,3,12,0.55)');
-    for (let a = 0; a < 3; a++) for (let k = 0; k < 18; k++) {
-      const rr = rO * (1 - k / 20), an = rot * (a % 2 ? -1 : 1) + a * 2.094 + k * 0.32;
-      const col = k < 6 ? '#ff4d6a' : k < 12 ? '#b86cff' : '#e9d8ff';
-      R(b, X + Math.cos(an) * rr - 1, Y + Math.sin(an) * rr - 1, 2, 2, hexA(col, 0.25 + 0.6 * k / 18));
-    }
-    for (let k = 0; k < 16; k++) { const an = -rot * 1.6 + k * 0.3927; if (k % 2) P(b, X + Math.cos(an) * rO, Y + Math.sin(an) * rO, pending ? '#b86cff' : '#ff4d6a'); }
-    D(b, X, Y, Math.max(2, Math.round(4 * sc)), '#05030a');
+    const rO = Math.round(12 * sc), rC = Math.max(2, Math.round(4 * sc)), rq = Math.round(rot / 6.2832 * WORM_STEPS) % WORM_STEPS;
+    const ws0 = wormSprite(rO, rC, pending, rq), H = (ws0.width / RES - 1) / 2;
+    b.drawImage(ws0, Math.round(X) - H, Math.round(Y) - H, H * 2 + 1, H * 2 + 1);
     if (frame % 9 < 2) P(b, X, Y, '#ffffff');
     if (frame % (pending ? 6 : 3) === 0) {
       const an = Math.random() * 6.283, rr = rO * 1.6;
@@ -14641,11 +14934,29 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     }
   }
   // 6.14 rules 13: enemies near a landed Black Hole stretch toward it as they fall in (drawing only)
+  // Nov 27 (drawing cost): an enemy's soft shadow as a cached sprite at its exact pixel size (one call instead of a path fill)
+  const shC = new Map();
+  function shadowSpr(fly, rx, ry, col) {
+    const w = Math.max(2, Math.round(rx * 2 * RES)), h = Math.max(2, Math.round(ry * 2 * RES)), key = (col || (fly ? 'f' : 'g')) + w + 'x' + h; let c = shC.get(key); if (c) return c;
+    if (shC.size > 200) { for (const o of shC.values()) o.width = o.height = 0; shC.clear(); }
+    c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const g = c.getContext('2d');
+    g.fillStyle = col || (fly ? 'rgba(0,0,0,0.3)' : 'rgba(2,3,10,0.4)'); g.beginPath(); g.ellipse(c.width / 2, c.height / 2, w / 2, h / 2, 0, 0, 6.283); g.fill();
+    shC.set(key, c); return c;
+  }
+  function shadowAt(sd, x, y) { b.drawImage(sd, Math.round((x - sd.width / RES / 2) * RES) / RES, Math.round((y - sd.height / RES / 2) * RES) / RES, sd.width / RES, sd.height / RES); }
+  // Nov 27 (drawing cost): health bars are gathered per colour while a pass of enemies is drawn, then filled in one path per colour
+  // (in the bars' own layer order), so they sit over the crowd instead of under the next enemy. Under a Black Hole's squash they
+  // are drawn at once, inside the squash.
+  const HB_ORDER = ['#ffd84a', '#2a0010', '#fff2f5', '#ff7c9c', '#ff3355', '#8ab6ff'], hbQ = {}; let hbDefer = false;
+  function HB(x, y, w, h, col) { if (!hbDefer) return R(b, x, y, w, h, col); (hbQ[col] || (hbQ[col] = [])).push(Math.round(x), Math.round(y), w, h); }
+  function hbFlush() { for (const col of HB_ORDER) { const a = hbQ[col]; if (!a || !a.length) continue; b.fillStyle = col; b.beginPath(); for (let i = 0; i < a.length; i += 4) b.rect(a[i], a[i + 1], a[i + 2], a[i + 3]); b.fill(); a.length = 0; } hbDefer = false; }
   function drawEnemyH(e) {
     const h = G.hole; if (!h || !(h.v >= 13) || h.ph !== 1 || e.boss) return drawEnemy(e);
     const v2 = h.v === 22, dx = h.x - e.x, dy = h.y - e.y, d = Math.hypot(dx, dy), near = v2 ? HOLE22.catchR : HOLE.horizon * 1.6; if (d >= near || d < 0.05) return drawEnemy(e);
     const f = 1 - d / near, ex = e.x * TILE, ey = e.y * TILE, a = Math.atan2(dy, dx), sc = v2 && e.fall ? Math.max(0.15, d / near) : 1; // rules 22: one that is falling in shrinks and spins
+    const dfr = hbDefer; hbDefer = false;
     b.save(); b.translate(ex, ey); b.rotate(a); b.scale((1 + 0.6 * f) * sc, (1 - 0.35 * f) * sc); b.rotate(-a + (1 - sc) * 4); b.translate(-ex, -ey); drawEnemy(e); b.restore();
+    hbDefer = dfr;
   }
   function drawEnemy(e) {
     const X = e.x * TILE, Y = e.y * TILE, st = e.st;
@@ -14687,8 +14998,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     const elite = e.elite.length && !e.boss && !e.pirate, eCols = e.elite.length ? e.elite.map(id => ELITE_AFFIXES.find(a => a.id === id).col) : null;
     if (elite) k *= 1.22; // v4.7: elites stand a size up from their kin
     const su = (s.u || 1) * k, sw = s.width * su, hw = sw / 2, hh = s.height * su / 2;
-    b.fillStyle = e.fly ? 'rgba(0,0,0,0.3)' : 'rgba(2,3,10,0.4)';
-    b.beginPath(); b.ellipse(X + 1, e.fly ? Y + 4 : y + hh * 0.55, hw * 0.75, Math.max(1.5, hh * (e.fly ? 0.25 : 0.4)), 0, 0, 6.283); b.fill();
+    shadowAt(shadowSpr(!!e.fly, hw * 0.75, Math.max(1.5, hh * (e.fly ? 0.25 : 0.4))), X + 1, e.fly ? Y + 4 : y + hh * 0.55); // Nov 27: one blit, not a path fill
     if (elite && !cloaked) {
       // 6.16.1: the ground sigil is gone (elites are Overgrown now); a faint rim in the first affix colour keeps them findable in a crowd
       const rim = tintOf(s, eCols[0]), gw = sw * 1.08, gh = hh * 2 * 1.08;
@@ -14747,12 +15057,12 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     for (let i = 0; i < Math.min(st.mark, 6); i++) R(b, X - 7 + i * 3, y + hh + 2, 2, 2, EL.V.col);
     if (!cloaked && (e.hp < e.maxHp || e.shield > 0) && !e.boss) {
       const w = Math.max(12, Math.round(sw)), hr = Math.max(0, e.hp / e.maxHp);
-      if (elite) R(b, X - w / 2 - 1, y - hh - 5, w + 2, 4, '#ffd84a');
+      if (elite) HB(X - w / 2 - 1, y - hh - 5, w + 2, 4, '#ffd84a');
       // 6.8: the chunk just lost stays white for a moment, then drains to the new value
       if (e._hl === undefined || e._hl < hr) e._hl = hr; else if (e._hl > hr) e._hl = Math.max(hr, e._hl - Math.max(0.6, (e._hl - hr) * 6) * fdt);
-      R(b, X - w / 2, y - hh - 4, w, 2, '#2a0010'); if (e._hl > hr + 0.02) R(b, X - w / 2, y - hh - 4, Math.max(1, Math.round(w * e._hl)), 2, '#fff2f5');
-      R(b, X - w / 2, y - hh - 4, Math.max(1, Math.round(w * hr)), 2, hr > 0.5 ? '#ff7c9c' : '#ff3355');
-      if (e.shield > 0) R(b, X - w / 2, y - hh - 6, Math.max(1, Math.round(w * Math.min(1, e.shield / e.maxHp))), 1, '#8ab6ff');
+      HB(X - w / 2, y - hh - 4, w, 2, '#2a0010'); if (e._hl > hr + 0.02) HB(X - w / 2, y - hh - 4, Math.max(1, Math.round(w * e._hl)), 2, '#fff2f5');
+      HB(X - w / 2, y - hh - 4, Math.max(1, Math.round(w * hr)), 2, hr > 0.5 ? '#ff7c9c' : '#ff3355');
+      if (e.shield > 0) HB(X - w / 2, y - hh - 6, Math.max(1, Math.round(w * Math.min(1, e.shield / e.maxHp))), 1, '#8ab6ff');
     }
   }
   function strokeRing(x, y, r, col, a, w, dash) {
@@ -14764,7 +15074,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
   }
   function fillRing(x, y, r, col, a) { if (r <= 0) return; b.fillStyle = hexA(col, a); b.beginPath(); b.arc(x, y, r, 0, 6.283); b.fill(); }
   // dithered discs (storms, ranges) cached per radius/colour/phase
-  const discCache = new Map();
+  const discCache = new Map(), pGrp = new Map();
   // 6.2 the Nuke: chunky pixel puffs, pre-rendered once per colour stage (white-hot, yellow, orange, dark red, hot smoke, ash).
   // Lit from the top-left like the rest of the art, with a dithered rim; scaled with smoothing off so they stay blocky.
   const NUKE_RAMP = [['#ffffff', '#fffbe8', '#fff0b8'], ['#fff6b0', '#ffd84a', '#f0a428'], ['#ffc04a', '#ff8a2a', '#c8501a'], ['#e0602a', '#a8361a', '#6a2014'],
@@ -14830,21 +15140,28 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       if (Math.random() < 0.6) parts.push({ x: ax, y: top + (Math.random() - 0.3) * TL * 0.6, vx: 6 + Math.random() * 10, vy: 6 + Math.random() * 10, life: 1.6, max: 1.6, col: Math.random() < 0.5 ? '#8a8486' : '#5e585c', s: 2 });
       else parts.push({ x: X + (Math.random() - 0.5) * TL * 0.6, y: Y - Math.random() * (Y - top), vx: (Math.random() - 0.5) * 14, vy: -18 - Math.random() * 16, life: 0.9, max: 0.9, col: Math.random() < 0.5 ? '#ffb03a' : '#ff7b29', s: 1.5 }); } }
   }
-  function ditherDisc(cx, cy, r, col, dither, phase) {
+  // Nov 27 (drawing cost): the colour's alpha is applied when the disc is drawn, not baked in. Callers that fade (squalls, fields,
+  // the Frontier zone) used to make a new disc every frame (each built from up to thousands of 1 px rects) and flush the cache.
+  function ditherDisc(cx, cy, r, col, a, dither, phase) {
     const R0 = Math.max(1, Math.round(r)), key = R0 + col + dither + ':' + (phase % dither);
     let c = discCache.get(key);
-    if (!c) {
-      if (discCache.size > 120) { for (const o of discCache.values()) o.width = o.height = 0; discCache.clear(); } // (6.16.1: 0 x 0 gives the canvas memory back at once on iOS; every disc is drawn in the frame it is asked for)
+    if (c) { discCache.delete(key); discCache.set(key, c); } // (most recently used last)
+    else {
+      // Nov 27: the oldest disc goes, not all of them (6.16.1: 0 x 0 gives the canvas memory back at once on iOS), and a disc is
+      // built in one pixel write instead of one 1 px rect per dot (a storm's disc was about 5,000 calls)
+      if (discCache.size > 120) { const k0 = discCache.keys().next().value, o = discCache.get(k0); o.width = o.height = 0; discCache.delete(k0); }
       c = document.createElement('canvas'); c.width = c.height = R0 * 2 + 1;
-      const g = c.getContext('2d'); g.fillStyle = col;
-      for (let y = 0; y <= R0 * 2; y++) for (let x = 0; x <= R0 * 2; x++) {
+      const g = c.getContext('2d'), n = parseInt(col.slice(1), 16), cr = n >> 16 & 255, cg = n >> 8 & 255, cb = n & 255, W2 = R0 * 2 + 1, im = g.createImageData(W2, W2), d = im.data;
+      for (let y = 0; y < W2; y++) for (let x = 0; x < W2; x++) {
         if ((x - R0) * (x - R0) + (y - R0) * (y - R0) > R0 * R0) continue;
         if (((x >> 1) + (y >> 1) + phase) % dither !== 0) continue;
-        g.fillRect(x, y, 1, 1);
+        const i = (y * W2 + x) * 4; d[i] = cr; d[i + 1] = cg; d[i + 2] = cb; d[i + 3] = 255;
       }
+      g.putImageData(im, 0, 0);
       discCache.set(key, c);
     }
-    b.drawImage(c, Math.round(cx) - R0, Math.round(cy) - R0);
+    if (!(a > 0)) return;
+    const a0 = b.globalAlpha; b.globalAlpha = a0 * Math.round(Math.min(1, a) * 50) / 50; b.drawImage(c, Math.round(cx) - R0, Math.round(cy) - R0); b.globalAlpha = a0;
   }
 
   // ---------- camera ----------
@@ -14987,7 +15304,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     for (const s of G.storms) {
       if (FOGON && !fogSeeR(s.x, s.y, s.r)) continue; // 6.5: a storm out in the fog is hidden
       const col = s.mael ? '#ff4d6a' : STORMS[s.types[(frame >> 5) % s.types.length]].col;
-      ditherDisc(s.x * TILE, s.y * TILE, s.r * TILE, hexA(col, s.mael ? 0.2 : 0.14), s.mael ? 2 : 3, (frame >> 3) % 3);
+      ditherDisc(s.x * TILE, s.y * TILE, s.r * TILE, col, s.mael ? 0.2 : 0.14, s.mael ? 2 : 3, (frame >> 3) % 3);
       const arms = s.mael ? 5 : 3;
       for (let a = 0; a < arms; a++) for (let k = 0; k < 26; k++) {
         const rr = s.r * TILE * k / 26, an = s.rot + a * 6.283 / arms + k * 0.22;
@@ -15000,15 +15317,15 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         if (left > 0 && (secs > 6 || (frame >> 3) & 1)) { b.strokeStyle = hexA(secs > 6 ? col : '#ffffff', 0.9); b.lineWidth = 2; b.beginPath(); b.arc(s.x * TILE, s.y * TILE, s.r * TILE + 2, -Math.PI / 2, -Math.PI / 2 + 6.2832 * left); b.stroke();
           const ex = s.x * TILE + Math.cos(-Math.PI / 2 + 6.2832 * left) * (s.r * TILE + 2), ey = s.y * TILE + Math.sin(-Math.PI / 2 + 6.2832 * left) * (s.r * TILE + 2); R(b, ex - 1.5, ey - 1.5, 3, 3, '#ffffff'); } }
     }
-    for (const z of G.zones) { ditherDisc(z.x * TILE, z.y * TILE, z.r * TILE, hexA('#ff7b39', 0.4), 2, frame % 2);
+    for (const z of G.zones) { ditherDisc(z.x * TILE, z.y * TILE, z.r * TILE, '#ff7b39', 0.4, 2, frame % 2);
       // v5.8 Napalm Payload: flame tongues lick up out of the burning ground
       if (z.k === 'napalm' && !LITE && frame % 5 === 0) parts.push({ x: z.x * TILE + (Math.random() - 0.5) * z.r * TILE * 1.4, y: z.y * TILE + (Math.random() - 0.5) * z.r * TILE, vx: (Math.random() - 0.5) * 4, vy: -16 - Math.random() * 10, life: 0.4, max: 0.4, fl: 2, s: 1.5 }); }
     // rules 26: the Squall Array's blizzards. A frosted disc on the ground with a turning dashed rim, and snow blown across it
     // (Hailstorm: fast white hail straight down; Whiteout: a paler, denser disc). It fades in over 0.3 s and out over its last 0.5 s.
     for (const q of G.squalls || []) { if (FOGON && !fogSeeR(q.x, q.y, q.r)) continue;
       const X = q.x * TILE, Y = q.y * TILE, R0 = q.r * TILE, k = Math.max(0, Math.min(1, q.life / 0.5, (q.life0 - q.life) / 0.3 + 0.15)), sp = q.src ? q.src.spec || 0 : 0;
-      ditherDisc(X, Y, R0, hexA(sp === 1 ? '#d8f6ff' : '#6ae2ff', (sp === 1 ? 0.3 : 0.22) * k), 2, frame % 2);
-      ditherDisc(X, Y, R0 * 0.55, hexA('#eafcff', 0.14 * k), 3, (frame + 1) % 2);
+      ditherDisc(X, Y, R0, sp === 1 ? '#d8f6ff' : '#6ae2ff', (sp === 1 ? 0.3 : 0.22) * k, 2, frame % 2);
+      ditherDisc(X, Y, R0 * 0.55, '#eafcff', 0.14 * k, 3, (frame + 1) % 2);
       strokeRing(X, Y, R0, sp === 2 ? '#ffffff' : '#9fefff', 0.55 * k, 1, [5, 4]);
       if (parts.length < 500 && frame % (LITE ? 4 : 2) === 0) for (let i = 0, n = sp === 1 ? 3 : 2; i < n; i++) { const an = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * R0;
         parts.push(sp === 2 ? { x: X + Math.cos(an) * rr, y: Y + Math.sin(an) * rr - 10, vx: 0, vy: 95, life: 0.16, max: 0.16, col: '#ffffff', s: 2 }
@@ -15018,7 +15335,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     if (G.stars || G.scars) drawStars22(); // rules 22: Newborn Stars and Void Scars
     if (G.hole && (holeVisible() || (G.hole.v >= 13 && G.hole.ph === 0))) drawHole(vxI, vyI, vwI, vhI, dt); // 6.5 Black Hole (under the enemies it drags); 6.14: its landing marker even through fog
     const wfA = G.fr && wormFlashAt ? Math.max(0, Math.min(1, (2.5 - (performance.now() - wormFlashAt) / 1000) / 0.8)) : 0; // shown for 2.5 s after a refused build, fading over the last 0.8 s
-    if (wfA > 0) for (const L of G.map.lanes) { const p0 = L.tiles[0]; const X = (p0.x + 0.5) * TILE, Y = (p0.y + 0.5) * TILE, r = (frWormR() - 0.5) * TILE; ditherDisc(X, Y, r, hexA('#ff4d6a', (L.openWave ? 0.1 : 0.16) * wfA), 3, 0); strokeRing(X, Y, r, '#ff4d6a', (L.openWave ? 0.4 : 0.7) * wfA, 2, [4, 4]); } // Frontier: the no-build zone
+    if (wfA > 0) for (const L of G.map.lanes) { const p0 = L.tiles[0]; const X = (p0.x + 0.5) * TILE, Y = (p0.y + 0.5) * TILE, r = (frWormR() - 0.5) * TILE; ditherDisc(X, Y, r, '#ff4d6a', (L.openWave ? 0.1 : 0.16) * wfA, 3, 0); strokeRing(X, Y, r, '#ff4d6a', (L.openWave ? 0.4 : 0.7) * wfA, 2, [4, 4]); } // Frontier: the no-build zone
     // snare nets and tethers
     for (const t of G.snares || []) {
       if (!t.s) continue;
@@ -15046,8 +15363,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         for (const [sx2, sy2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { R(b, cx + sx2 * 12 - (sx2 > 0 ? 4 : 0), cy + sy2 * 12 - (sy2 > 0 ? 1 : 0), 4, 1, col); R(b, cx + sx2 * 12 - (sx2 > 0 ? 1 : 0), cy + sy2 * 12 - (sy2 > 0 ? 4 : 0), 1, 4, col); }
         continue;
       }
-      for (let k = -7; k <= 7; k++) { const h = 7 - Math.abs(k); R(b, cx + k, cy - h, 1, 1, hexA('#6ae2ff', 0.75)); R(b, cx + k, cy + h, 1, 1, hexA('#6ae2ff', 0.75)); }
-      for (let k = -3; k <= 3; k++) { const h = 3 - Math.abs(k); R(b, cx + k, cy - h, 1, h * 2 + 1, hexA('#bff4ff', 0.35 + 0.5 * ph)); }
+      b.drawImage(nodeSpr(Math.round((0.35 + 0.5 * ph) * 50)), cx - 7, cy - 7, 15, 15); // Nov 27: one blit (was 37 rects)
     }
     // salvage caches: a crate with a beacon that blinks faster as it decays
     for (const cc of G.caches || []) {
@@ -15076,7 +15392,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       }
     }
     // v5.8 Techniques and play styles on the field: Arc Fences, Gravity Garden lines, Pulse Mines, Blackout static and Hoarfrost ice
-    for (const f of G.fields || []) ditherDisc(f.x * TILE, f.y * TILE, f.r * TILE, hexA(f.k === 'ice' ? '#bff4ff' : '#ffe14d', 0.18 + 0.22 * Math.min(1, f.t / 1.5)), 2, frame % 2);
+    for (const f of G.fields || []) ditherDisc(f.x * TILE, f.y * TILE, f.r * TILE, f.k === 'ice' ? '#bff4ff' : '#ffe14d', 0.18 + 0.22 * Math.min(1, f.t / 1.5), 2, frame % 2);
     for (const m of G.mines || []) { const X = m.x * TILE, Y = m.y * TILE, on = (frame + (m.x * 7 | 0)) % 30 < 15; R(b, X - 3, Y - 1, 6, 2, '#2a2f52'); R(b, X - 1, Y - 3, 2, 6, '#2a2f52'); R(b, X - 1, Y - 1, 2, 2, on ? '#ffe14d' : '#7a6a10'); }
     if (G.mods.ks.garden) for (const [a, c] of G.gardens || []) {
       if (a.disabled > 0 || c.disabled > 0) continue;
@@ -15150,9 +15466,9 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     if (G.slime && G.slime.length) for (const p of G.slime) { const a2 = Math.min(1, p.t / 3) * 0.5; b.fillStyle = `rgba(154,216,106,${a2})`; b.beginPath(); b.ellipse(p.x * TILE, p.y * TILE + 3, 7, 4, 0, 0, 6.283); b.fill(); if ((frame + (p.d * 10 | 0)) % 40 < 3) P(b, p.x * TILE + 2, p.y * TILE + 1, '#e8ffd0'); }
     geneRanks();
     if (G.scrap && G.scrap.length) drawScrap(); // 6.16 Husk scrap piles (under the units)
-    for (const e of G.enemies) if (!e.fly && !e._fogH && !e._fogB) drawEnemyH(e);
+    hbDefer = true; for (const e of G.enemies) if (!e.fly && !e._fogH && !e._fogB) drawEnemyH(e); hbFlush();
     if (G.capT && G.capT.length) drawCapField(); // 6.4 Rimewall walls (in front of the ground enemies they hold) and Entangler links
-    for (const e of G.enemies) if (e.fly && !e._fogH && !e._fogB) drawEnemyH(e);
+    hbDefer = true; for (const e of G.enemies) if (e.fly && !e._fogH && !e._fogB) drawEnemyH(e); hbFlush();
     if (G.frV >= 16) drawRemnantTells(); // 6.16 the Remnant's tells (front plate, siege laser, magnet field, adapted element, Warden links)
     for (const q of pops) { q.life -= dt; const k = 1 - Math.max(0, q.life / q.max), z = 1 + 0.45 * k, w = q.w * z, h = q.h * z; b.globalAlpha = (1 - k) * 0.9; b.drawImage(tintOf(q.s, '#ffffff'), Math.round((q.x - w / 2) * RES) / RES, Math.round((q.y - h / 2) * RES) / RES, w, h); }
     if (pops.length) { b.globalAlpha = 1; pops = pops.filter(q => q.life > 0); }
@@ -15252,9 +15568,11 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         const i = Math.min(5, Math.floor((1 - k) * 6)), s = (p.s || 2) * (1 + (1 - k) * 2.2), sp = Math.hypot(p.vx, p.vy) || 1;
         b.fillStyle = hexA(FLAME_RAMP[p.fl][i], i === 5 ? k * 0.9 : Math.min(1, k * 1.6));
         b.fillRect(p.x - s / 2, p.y - s / 2, s, s); const s3 = s * 0.55; b.fillRect(p.x - p.vx / sp * s * 0.8 - s3 / 2, p.y - p.vy / sp * s * 0.8 - s3 / 2, s3, s3); continue; }
-      b.fillStyle = hexA(p.col, k);
-      const s = (p.s || 2) * (k > 0.5 ? 1 : 0.75); b.fillRect(Math.round((p.x - s / 2) * RES) / RES, Math.round((p.y - s / 2) * RES) / RES, s, s);
+      const s = (p.s || 2) * (k > 0.5 ? 1 : 0.75), fs = hexA(p.col, k); // Nov 27 (drawing cost): gathered by colour, one fill per colour below
+      let pq = pGrp.get(fs); if (!pq) pGrp.set(fs, pq = []); pq.push(Math.round((p.x - s / 2) * RES) / RES, Math.round((p.y - s / 2) * RES) / RES, s);
     }
+    for (const [fs, pq] of pGrp) { b.fillStyle = fs; if (pq.length === 3) { b.fillRect(pq[0], pq[1], pq[2], pq[2]); continue; } b.beginPath(); for (let i = 0; i < pq.length; i += 3) b.rect(pq[i], pq[i + 1], pq[i + 2], pq[i + 2]); b.fill(); }
+    pGrp.clear();
     parts = parts.filter(p => p.life > 0);
     if (parts.length > 800) parts.splice(0, parts.length - 800);
     if (FOGON) { // 6.5: the fog over everything on the board, then any boss under it (a boss at the core ends the run, so it always shows)
@@ -15304,8 +15622,8 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     let src = buf;
     if (k > 1) {
       if (mid.width !== bw * k || mid.height !== bh * k) { mid.width = bw * k; mid.height = bh * k; }
-      mctx.imageSmoothingEnabled = false; mctx.clearRect(0, 0, mid.width, mid.height);
-      mctx.drawImage(buf, 0, 0, bw, bh, 0, 0, bw * k, bh * k); src = mid;
+      mctx.imageSmoothingEnabled = false; mctx.globalCompositeOperation = 'copy'; // Nov 27: 'copy' replaces the old picture, so no separate full clear
+      mctx.drawImage(buf, 0, 0, bw, bh, 0, 0, bw * k, bh * k); mctx.globalCompositeOperation = 'source-over'; src = mid;
     }
     // 6.3: past the map edge, the zone's backdrop (only drawn when the view reaches past the map)
     if (v.vx < 0 || v.vy < 0 || v.vx + v.vw > BW || v.vy + v.vh > BH) { const t0 = performance.now(), bd = backdrop(mapZone);
@@ -15680,11 +15998,17 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       const sup = t => !!(t.s && (supKind(t.s.kind) || t.s.kind === 'eco'));
       if (!G.over) for (const pass of [0, 1]) { if (best) break;
         for (const t of G.towers) { if (sup(t) !== !!pass) continue; const c0 = upgradeCost(t); if (cr < c0 || t.ascPend > 0) continue; const n = towerLevel(t), key = t.lvl < MAX_LV ? n : 100 + n; if (key < bl || (key === bl && c0 < bc)) { best = t; bl = key; bc = c0; } } }
-      for (const t of G.towers) {
-        const n = towerLevel(t), col = lvTier(n).col, x0 = bx2s(t.x * TILE), x1 = bx2s(t.x * TILE + TILE), y = Math.round(by2s(t.y * TILE + TILE)), w = x1 - x0, lw = Math.max(2, Math.round(tpx / 12));
-        c.fillStyle = 'rgba(9,11,22,0.85)'; c.fillRect(Math.round(x0 + w * 0.18) - 1, y - lw - 1, Math.round(w * 0.64) + 2, lw + 2);
-        c.fillStyle = col; c.fillRect(Math.round(x0 + w * 0.18), y - lw, Math.round(w * 0.64), lw);
-        if (t.spec) { c.fillStyle = PAL.amber; c.fillRect(Math.round(x0 + w * 0.18), y - lw, Math.max(2, Math.round(w * 0.1)), lw); }
+      { // Nov 27 (drawing cost): the plates, the tier lines and the specialisation ticks each in one path per colour (was 4 calls a tower)
+        const plate = new Path2D(), tiers = new Map(), spec = new Path2D(); let nSpec = 0;
+        for (const t of G.towers) {
+          const n = towerLevel(t), col = lvTier(n).col, x0 = bx2s(t.x * TILE), x1 = bx2s(t.x * TILE + TILE), y = Math.round(by2s(t.y * TILE + TILE)), w = x1 - x0, lw = Math.max(2, Math.round(tpx / 12));
+          plate.rect(Math.round(x0 + w * 0.18) - 1, y - lw - 1, Math.round(w * 0.64) + 2, lw + 2);
+          let tp = tiers.get(col); if (!tp) tiers.set(col, tp = []); tp.push(Math.round(x0 + w * 0.18), y - lw, Math.round(w * 0.64), lw);
+          if (t.spec) { spec.rect(Math.round(x0 + w * 0.18), y - lw, Math.max(2, Math.round(w * 0.1)), lw); nSpec++; }
+        }
+        if (G.towers.length) { c.fillStyle = 'rgba(9,11,22,0.85)'; c.fill(plate); }
+        for (const [col, a] of tiers) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < a.length; i += 4) c.rect(a[i], a[i + 1], a[i + 2], a[i + 3]); c.fill(); }
+        if (nSpec) { c.fillStyle = PAL.amber; c.fill(spec); }
       }
       if (selTower && G.towers.includes(selTower) && big) {
         const t = selTower, n = towerLevel(t), bs = Math.round(clamp(tpx * 0.42, 12, 18)), pw = Math.round(bs * (n >= 10 ? 1.9 : 1.55)), x = Math.round(bx2s(t.cx * TILE)) - pw / 2, y = Math.round(by2s(t.y * TILE + TILE)) + 3;
@@ -15721,7 +16045,11 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         // Nov 25 16:37 (Nic, two phone shots: "Something still seems odd about the upgrade arrow scaling"): the arrow was capped at 17 px, so it looked small on a
         // zoomed-in tower (a quarter of the tile), and its growth and glow made it wider than the whole tile on a far map. Now it is a fixed share of
         // the tile at every zoom: 40%, up to 62% after five waves of neglect, never under 6 px.
-        const aw = Math.round(Math.max(6, Math.min(tpx * 0.62, clamp(tpx * 0.40, 6, 30) * (1 + 0.12 * wait)))), ax = Math.round(bx2s(t.cx * TILE)) - aw / 2, ay = top - aw - 4 - (frame % 30 < 15 ? 0 : 2) - (t.pending > 0 ? 16 : 0);
+        const aw = Math.round(Math.max(6, Math.min(tpx * 0.62, clamp(tpx * 0.40, 6, 30) * (1 + 0.12 * wait)))), ax = Math.round(bx2s(t.cx * TILE)) - aw / 2,
+          su = Math.max(1, Math.min(3, Math.round(tpx / 12))), star = t.pending > 0 || t.ascPend > 0 || t.grow > 0, // the gold star's unit (drawn above)
+          ay = top - aw - Math.max(2, Math.round(tpx * 0.1)) - (frame % 30 < 15 ? 0 : Math.max(1, Math.round(tpx * 0.04))) - (star ? 4 * su + 2 : 0);
+        // Nov 27 (Nic, two phone shots: with a veteran badge, "when zoomed out, it moves way away from the tower"): the lift over the star was a fixed 16 px,
+        // and the gap and bob fixed 4 and 2 px. All three now follow the tile size: on a far map the arrow sits just over the star, not 16 px away.
         const arrow = (o, k) => { c.beginPath(); c.moveTo(ax + aw / 2, ay - o); c.lineTo(ax + aw + o, ay + aw * 0.55 + o * k); c.lineTo(ax + aw * 0.68 + o * k, ay + aw * 0.55 + o * k); c.lineTo(ax + aw * 0.68 + o * k, ay + aw + o); c.lineTo(ax + aw * 0.32 - o * k, ay + aw + o); c.lineTo(ax + aw * 0.32 - o * k, ay + aw * 0.55 + o * k); c.lineTo(ax - o, ay + aw * 0.55 + o * k); c.closePath(); c.fill(); };
         if (wait >= 4) { c.globalAlpha = 0.2; c.fillStyle = nc; c.beginPath(); c.arc(ax + aw / 2, ay + aw * 0.55, Math.min(aw * 0.9, Math.max(5, tpx * 0.5)), 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; }
         c.fillStyle = '#090b16'; arrow(1.5 + 0.2 * wait, 0.5); c.fillStyle = frame % 30 < 20 ? nc : '#ffffff'; arrow(0, 0);
@@ -15782,7 +16110,10 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     if (cam.z > 1.01) {
       const mw = 64, mh = mw * reg.h / reg.w, mx = W - mw - 8, my = H - mh - 8;
       c.fillStyle = 'rgba(7,8,15,0.7)'; c.fillRect(mx - 2, my - 2, mw + 4, mh + 4);
-      c.drawImage(mapLayer, reg.x * RES, reg.y * RES, reg.w * RES, reg.h * RES, mx, my, mw, mh);
+      { // Nov 27 (drawing cost): the board shrunk to 64 px once, not every frame (it was a downscale of the whole board each frame)
+        const pw = Math.round(mw * dpr), ph = Math.round(mh * dpr), key = mapGen + ':' + reg.x + ',' + reg.y + ',' + reg.w + ',' + reg.h + ':' + pw + 'x' + ph;
+        if (key !== miniKey) { miniKey = key; if (!miniCv) miniCv = document.createElement('canvas'); miniCv.width = pw; miniCv.height = ph; const g = miniCv.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(mapLayer, reg.x * RES, reg.y * RES, reg.w * RES, reg.h * RES, 0, 0, pw, ph); }
+        c.drawImage(miniCv, mx, my, mw, mh); }
       if (fogLive) { const q = 2 / TILE; c.drawImage(fogCv, reg.x * q, reg.y * q, reg.w * q, reg.h * q, mx, my, mw, mh); } // 6.5 the fog on the minimap too
       for (const cc of G.caches || []) if (!fogLive || fogSee(cc.x + 0.5, cc.y + 0.5)) { c.fillStyle = (frame >> 3) % 2 ? CACHE_PAL[cc.kind || 'normal'][3] : '#3a3020'; c.fillRect(Math.round(mx + ((cc.x + 0.5) * TILE - reg.x) / reg.w * mw) - 1, Math.round(my + ((cc.y + 0.5) * TILE - reg.y) / reg.h * mh) - 1, 3, 3); }
       c.strokeStyle = PAL.amber; c.lineWidth = 1; c.strokeRect(mx + (v.vx - reg.x) / reg.w * mw, my + (v.vy - reg.y) / reg.h * mh, v.vw / reg.w * mw, v.vh / reg.h * mh);
@@ -18690,8 +19021,15 @@ const UI = (() => {
     // desk: the same real Wave 40 again and again, 30 windows of 60 s, safeguards off in the odd minutes and on in the even ones
     // (the phone's state is shared, so a slip that shows only in the "off" minutes proves the cause and the fix in one sitting).
     const RSOAK = Array.from({ length: 30 }, (_, i) => ({ id: 'q' + i, name: `${i + 1}:00 ${i % 2 ? 'on' : 'off'}`, real: 1, safe: i % 2, secs: 60, settle: 2, spd: 3 }));
-    const isReal = () => MODE === 'real' || MODE === 'rsoak';
+    // the late-game test (Nov 27; Nic: "I'm having a hard time playing hour plus games testing the performance issues"). His slowdown
+    // starts about Wave 53 at 3x (85 to 145 enemies, effects at the cap). One normal run from Wave 55 on a 46-tower field (all level
+    // 5), the game's own waves at 3x, run on for 30 windows of 60 s (no restart between windows, so the waves climb as in a real game).
+    // Safeguards on: the game as shipped. Each window keeps where the time went (game rules vs drawing), the crowd, and the phone's
+    // battery and heat (the app's native plugin), so a desk run shows what an hour of play shows.
+    const LATE = Array.from({ length: 30 }, (_, i) => ({ id: 'l' + i, name: `${i + 1}:00`, real: 1, safe: 1, cont: 1, secs: 60, settle: i ? 0 : 3, spd: 3 }));
+    const isReal = () => MODE === 'real' || MODE === 'rsoak' || MODE === 'late';
     const RT = ['cryo', 'pulse', 'rail', 'lens', 'lens', 'emp', 'rail', 'pylon', 'rail', 'lens', 'emp', 'pylon', 'pylon', 'pulse', 'lens', 'coil', 'missile', 'missile', 'pylon', 'pulse', 'missile', 'emp', 'coil', 'emp', 'rail', 'rail', 'cryo', 'lens', 'rail', 'snare', 'pulse', 'cryo', 'rail', 'lens', 'emp', 'flame'];
+    const LT = ['grav', 'squall', 'lens', 'emp', 'coil', 'rail', 'squall', 'flame', 'grav', 'pylon']; // the late field: 10 more towers (46)
     const RAB = ['strike', 'stasis', 'scan', 'overclock', 'nova'];
     const TT = ['emp', 'lens', 'flame', 'coil', 'pulse', 'rail', 'grav', 'missile', 'cryo', 'pulse', 'lens', 'emp', 'flame', 'coil'], ET = ['drone', 'swarmer', 'tank', 'flyer', 'splitter', 'medic', 'shielder', 'phantom', 'reflector', 'carrier', 'husk', 'bulwark', 'swarmer', 'drone'];
     let B = null;
@@ -18699,14 +19037,15 @@ const UI = (() => {
     const hist = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
     function start(mode) {
       if (G && !G.over) return;
-      MODE = mode === 'soak' ? 'soak' : mode === 'auto' ? 'auto' : mode === 'real' ? 'real' : mode === 'rsoak' ? 'rsoak' : 'short'; PLAN = MODE === 'soak' ? SOAK : MODE === 'auto' ? AUTO : MODE === 'real' ? REAL : MODE === 'rsoak' ? RSOAK : STAGES;
+      MODE = ['soak', 'auto', 'real', 'rsoak', 'late'].includes(mode) ? mode : 'short'; PLAN = MODE === 'soak' ? SOAK : MODE === 'auto' ? AUTO : MODE === 'real' ? REAL : MODE === 'rsoak' ? RSOAK : MODE === 'late' ? LATE : STAGES;
+      window.__BS = null;
       const keep = { seed: setup.seed, mode: setup.mode, sw: setup.startWave, ch: setup.chaos, last: PROF.lastSetup, snap: PROF.runSnap, runs: PROF.runs, reap: SFX.reaper };
       B = { keep, i: -1, t: 0, phase: 'settle', spots: boot(keep), si: 0, k: 0, feed: 0, res: [], t0: performance.now(), tw: 0, ti: 0, ab: 6, an: 0 };
       AW.gov = false; next();
     }
     // a fresh ghost run for the plan: the fixed field's empty Wave 45 board, or (real-wave test) a normal run that starts at Wave 40
     function boot(keep) {
-      setRows(frRows(1)); setCols(frCols(ROWS)); setup.mode = 'std'; setup.seed = 616161; setup.startWave = isReal() ? 40 : 1; setup.chaos = 1;
+      setRows(frRows(1)); setCols(frCols(ROWS)); setup.mode = 'std'; setup.seed = 616161; setup.startWave = MODE === 'late' ? 55 : isReal() ? 40 : 1; setup.chaos = 1;
       launch(); G.bench = 1;
       setup.seed = keep.seed; setup.mode = keep.mode; setup.startWave = keep.sw; setup.chaos = keep.ch; PROF.lastSetup = keep.last; PROF.runSnap = keep.snap; PROF.runs = keep.runs;
       G.credits = 1e9; G.gridBonus = 500; G.core.max = G.core.hp = 1e12; G.paused = false; G.speed = 1;
@@ -18718,16 +19057,27 @@ const UI = (() => {
     }
     function field(S) {
       if (S.real) { // Nic's Wave 40 field: 36 towers, each to level 5 through a specialisation (a type this profile cannot build is skipped)
-        while (B.ti < RT.length && B.si < B.spots.length) { const sp = B.spots[B.si]; B.si += 2; if (!TOWERS[RT[B.ti]] || !canBuildAt(sp[0], sp[1])) { if (!TOWERS[RT[B.ti]]) B.ti++; continue; }
-          const t = buildTower(RT[B.ti], sp[0], sp[1]); B.ti++; if (t) { B.tw++; upgradeTower(t); upgradeTower(t); upgradeTower(t, 1 + B.tw % 2); upgradeTower(t); } }
+        const L = MODE === 'late' ? RT.concat(LT) : RT;
+        while (B.ti < L.length && B.si < B.spots.length) { const sp = B.spots[B.si]; B.si += 2; if (!TOWERS[L[B.ti]] || !canBuildAt(sp[0], sp[1])) { if (!TOWERS[L[B.ti]]) B.ti++; continue; }
+          const t = buildTower(L[B.ti], sp[0], sp[1]); B.ti++; if (t) { B.tw++; upgradeTower(t); upgradeTower(t); upgradeTower(t, 1 + B.tw % 2); upgradeTower(t); } }
         return;
       }
       while (B.tw < S.tw && B.si < B.spots.length) { const s = B.spots[B.si]; B.si += 2; const t = TOWERS[TT[B.tw % TT.length]] ? buildTower(TT[B.tw % TT.length], s[0], s[1]) : null; if (t) { B.tw++; for (let l = 1; l < 4; l++) upgradeTower(t); } }
       B.pot = Math.max(1, G.towers.reduce((a, t) => a + (t.dps || 0), 0));
     }
+    // Nov 27: Nic's first late-game run lost 43 of its 46 towers to the Black Hole and the Worm by Wave 70, so the later minutes measured
+    // an empty field. Every 5 s the test builds back what is missing (same types, level 5), as a player would.
+    function refill() {
+      const want = {}; for (const k of RT.concat(LT)) if (TOWERS[k]) want[k] = (want[k] || 0) + 1;
+      for (const t of G.towers) if (want[t.type]) want[t.type]--;
+      const miss = Object.keys(want).filter(k => want[k] > 0); if (!miss.length) return;
+      const q = SFX.quiet; SFX.quiet = true; let n = 0;
+      try { for (const k of miss) for (let c = want[k]; c > 0; c--) { let t = null; for (let i = 0; i < B.spots.length && !t; i++) { const sp = B.spots[(B.si + i) % B.spots.length]; if (canBuildAt(sp[0], sp[1])) { t = buildTower(k, sp[0], sp[1]); if (t) B.si = (B.si + i + 2) % B.spots.length; } }
+          if (!t) return; n++; upgradeTower(t); upgradeTower(t); upgradeTower(t, 1 + n % 2); upgradeTower(t); } } finally { SFX.quiet = q; B.rb = (B.rb || 0) + n; }
+    }
     function next() {
       B.i++; const S = PLAN[B.i]; if (!S) { B.done = 1; setTimeout(finish, 0); return; } // not inside the frame: the frame still reads G
-      if (S.real && B.i > 0) { B.phase = 'boot'; setTimeout(() => { if (!B || B.done) return; B.spots = boot(B.keep); B.si = B.k = B.tw = B.ti = B.an = 0; B.ab = 6; stage(S); }, 0); return; } // the same run again from Wave 40 (a new run is not started inside the frame)
+      if (S.real && B.i > 0 && !S.cont) { B.phase = 'boot'; setTimeout(() => { if (!B || B.done) return; B.spots = boot(B.keep); B.si = B.k = B.tw = B.ti = B.an = 0; B.ab = 6; stage(S); }, 0); return; } // the same run again from Wave 40 (a new run is not started inside the frame)
       stage(S);
     }
     function stage(S) {
@@ -18739,10 +19089,12 @@ const UI = (() => {
     function tick(dt) {
       if (!B || B.done || !G || !G.bench) return;
       const S = PLAN[B.i]; if (B.phase === 'boot') return;
+      if (G.over) { B.ended = { w: G.wave, n: B.res.length, why: G.stats.bossBreach || G.stats.lastLeak || '' }; B.done = 1; setTimeout(finish, 0); return; } // Nov 27: a run that ends stops the test with its results (Nic's late-game run froze here: the test kept closing the run-end card)
       if (S.real) { // the game runs its own waves: the test only answers what would stop them, keeps the core alive and uses an ability every 6 s
         G.core.hp = G.core.max = 1e12; G.credits = 1e9;
         if (G.draft) act('boon', 0); if (G.huntChoice) act('push'); if (G.anomOffers) act('stab'); if (G.checkpoint && !G.enemies.length) act('cpResume', 5);
         if (modalOpen) closeModal(); G.paused = false; G.speed = S.spd;
+        if (MODE === 'late') { B.rf = (B.rf || 0) - dt; if (B.rf <= 0) { B.rf = 5; refill(); } } // the Black Hole and the Worm take towers; a player rebuilds them
         B.ab -= dt; if (B.ab <= 0) { B.ab = 6; const al = G.enemies.filter(e => !e.dead), e = al[al.length >> 1]; if (e) act('abil', RAB[B.an++ % RAB.length], e.x, e.y); }
       } else { if (modalOpen) closeModal(); G.paused = false; G.next = 1e9; G.core.hp = G.core.max = 1e12; G.checkpoint = 0; }
       B.t += dt; B.feed -= dt;
@@ -18751,35 +19103,43 @@ const UI = (() => {
           e.d = (B.k * 1.7) % Math.max(4, L.len * 0.6); e.maxHp = e.hp = B.pot * 22 / S.en * (0.5 + (B.k % 5) * 0.25); if (B.k % 7 === 0) e.elite = [ELITE_AFFIXES[B.k % ELITE_AFFIXES.length].id]; } }
       const secs = (S.secs || SECS) * (window.__benchK || 1), settle = S.settle !== undefined ? S.settle : SETTLE; // __benchK: the test shortens the stages
       if (B.phase === 'load') { const el = performance.now() - B.lt0; if (autoLoad(S.auto) || el > 40000 * (window.__benchK || 1)) { B.loadMs = Math.round(el); B.phase = 'settle'; B.t = 0; } return; }
-      if (B.phase === 'settle' && B.t >= settle) { B.phase = 'run'; B.t = 0; AW.take(); }
-      else if (B.phase === 'run' && B.t >= secs) { const r = AW.take(), q = SFX.reapStats; r.id = S.id; r.name = S.name; r.secs = secs; r.cut = q.reaped - B.rs.reaped; r.grp = q.open; r.comp = q.compacted - B.rs.compacted; if (S.auto !== undefined) { r.ev = B.au ? B.au.n : 0; r.loadMs = B.loadMs; } r.en = G.enemies.filter(e => !e.dead).length; r.tw = G.towers.length; if (S.real) r.wv = [B.w0, G.wave]; B.res.push(r); next(); }
+      if (window.__BS && B.phase === 'run') { const bs = window.__BS, fc = Render.fxCounts ? Render.fxCounts.parts : 0; if (fc > bs.fx) bs.fx = fc; const ne = G.enemies.length; if (ne > bs.enMax) bs.enMax = ne; }
+      if (B.phase === 'settle' && B.t >= settle) { B.phase = 'run'; B.t = 0; AW.take(); window.__BS = MODE === 'late' ? { s: [], d: [], fx: 0, enMax: 0 } : null; }
+      else if (B.phase === 'run' && B.t >= secs) { const r = AW.take(), q = SFX.reapStats; r.id = S.id; r.name = S.name; r.secs = secs; r.cut = q.reaped - B.rs.reaped; r.grp = q.open; r.comp = q.compacted - B.rs.compacted; if (S.auto !== undefined) { r.ev = B.au ? B.au.n : 0; r.loadMs = B.loadMs; } r.en = G.enemies.filter(e => !e.dead).length; r.tw = G.towers.length; if (S.real) r.wv = [B.w0, G.wave];
+        if (window.__BS) { const q = (a, k) => { const v = a.slice().sort((x, y) => x - y); return v.length ? Math.round(v[Math.min(v.length - 1, Math.floor(v.length * k))] * 10) / 10 : 0; }, bs = window.__BS;
+          r.sim = [q(bs.s, 0.5), q(bs.s, 0.95)]; r.drw = [q(bs.d, 0.5), q(bs.d, 0.95)]; r.fx = bs.fx; r.enMax = bs.enMax; window.__BS = { s: [], d: [], fx: 0, enMax: 0 };
+          try { window.LGPhone.poll(); r.ph = window.LGPhone.now(); } catch (e) { r.ph = null; } }
+        B.res.push(r); next(); }
     }
     function finish() {
       SFX.budget = true; SFX.reaper = B.keep.reap;
-      const res = { at: new Date().toISOString(), mode: MODE, reap: SFX.reaper ? 1 : 0, build: label(), fine: FINE, ua: navigator.userAgent.slice(0, 120), px: [innerWidth, innerHeight, window.devicePixelRatio || 1], stages: B.res };
-      autoEnd(); const keep = B.keep; B = null; SFX.quiet = false; SFX.music.setHold(false); AW.gov = true; SFX.setLean(0);
+      const res = { at: new Date().toISOString(), mode: MODE, ended: B.ended || null, rebuilt: B.rb || 0, reap: SFX.reaper ? 1 : 0, build: label(), fine: FINE, ua: navigator.userAgent.slice(0, 120), px: [innerWidth, innerHeight, window.devicePixelRatio || 1], stages: B.res };
+      autoEnd(); window.__BS = null; const keep = B.keep; B = null; SFX.quiet = false; SFX.music.setHold(false); AW.gov = true; SFX.setLean(0);
       Render.glow = PROF.settings.glow !== false; Render.bloom = PROF.settings.bloom !== false; Render.zfx = zfxOn();
       const h = hist(); h.unshift(res); try { localStorage.setItem(KEY, JSON.stringify(h.slice(0, 4))); } catch (e) {}
       G = null; closePanel(); PROF.lastSetup = keep.last; PROF.runSnap = keep.snap; PROF.runs = keep.runs; Save.save(); show('hangar'); renderHangar(); SFX.music.setIntensity(0.15); open();
     }
-    const head = r => `${r.mode === 'soak' ? '10 minute soak' : r.mode === 'auto' ? 'Event-list test' : r.mode === 'real' ? 'Real-wave test' : r.mode === 'rsoak' ? '30 minute real-wave test' : '2 minute run'}${r.mode === 'real' || r.mode === 'rsoak' ? '' : ` · Sound clean-up ${r.reap === 0 ? 'off' : 'on'}`} · Fine sprites ${r.fine > 1 ? 'on' : 'off'}`;
+    const head = r => `${r.mode === 'soak' ? '10 minute soak' : r.mode === 'auto' ? 'Event-list test' : r.mode === 'real' ? 'Real-wave test' : r.mode === 'rsoak' ? '30 minute real-wave test' : r.mode === 'late' ? '30 minute late-game test (Wave 55, 3x)' : '2 minute run'}${r.mode === 'real' || r.mode === 'rsoak' || r.mode === 'late' ? '' : ` · Sound clean-up ${r.reap === 0 ? 'off' : 'on'}`} · Fine sprites ${r.fine > 1 ? 'on' : 'off'}`;
     const rsum = r => { const f = k => { const v = r.stages.filter((s, i) => i % 2 === k); return `${Math.round(v.reduce((a, s) => a + s.lost, 0) * 10) / 10} s of ${v.reduce((a, s) => a + s.secs, 0)}`; }; return `TOTAL sound lost, safeguards off: ${f(0)} · safeguards on: ${f(1)}`; };
+    const lsum = r => (r.ended ? `ENDED EARLY after ${r.ended.n} of 30 minutes: the run ended at Wave ${r.ended.w}${r.ended.why ? ' (' + r.ended.why + ')' : ''}. ` : '') + (r.rebuilt ? `Towers rebuilt: ${r.rebuilt}. ` : '') + lsumB(r);
+    const lsumB = r => { const a = r.stages.slice(0, 5), b = r.stages.slice(-5), av = (v, k) => v.length ? Math.round(v.reduce((x, s) => x + (s[k] || 0), 0) / v.length * 10) / 10 : 0; return `FIRST 5 MINUTES: frame ${av(a, 'fms')}/${av(a, 'f95')} ms · LAST 5 MINUTES: frame ${av(b, 'fms')}/${av(b, 'f95')} ms · sound lost in all ${Math.round(r.stages.reduce((x, s) => x + s.lost, 0) * 10) / 10} s`; };
     const text = r => `LAST GRADIENT BENCHMARK · ${r.build} · ${head(r)} · ${r.at}\n${r.ua}\nscreen ${r.px.join(' x ')}\n`
       + (r.mode === 'soak' ? r.stages.map(s => `${s.name}  lost ${s.lost} s (${s.slips} slips)  frame ${s.fms}/${s.f95} ms  inF ${s.inF}  started ${s.sfx}  cut ${s.cut}  groups ${s.grp}  compacted ${s.comp}`).join('\n') + `\nTOTAL sound lost ${Math.round(r.stages.reduce((a, s) => a + s.lost, 0) * 10) / 10} s of ${r.stages.reduce((a, s) => a + s.secs, 0)}` : '')
       + (r.mode === 'auto' ? r.stages.map(s => `${s.ev.toLocaleString('en-US')} events x 12 params (asked ${s.name.split(' ')[0]}, loaded in ${s.loadMs} ms): sound lost ${s.lost} s of ${s.secs} (${s.slips} slips), frame ${s.fms}/${s.f95} ms`).join('\n') : '')
       + (r.mode === 'rsoak' ? r.stages.map(s => `${s.name}  lost ${s.lost} s (${s.slips} slips)  frame ${s.fms}/${s.f95} ms  inF ${s.inF}  started ${s.sfx}  lean ${s.lean || 0}`).join('\n') + '\n' + rsum(r) : '')
+      + (r.mode === 'late' ? r.stages.map(s => `${s.name}  Waves ${s.wv ? s.wv.join(' to ') : '?'}  frame ${s.fms}/${s.f95} ms  rules ${s.sim ? s.sim.join('/') : '?'} ms  drawing ${s.drw ? s.drw.join('/') : '?'} ms  enemies ${s.en} (most ${s.enMax})  effects ${s.fx}  towers ${s.tw}  sound lost ${s.lost} s  phone ${s.ph ? `battery ${s.ph[0]}% ${s.ph[1] ? 'charging' : 'on battery'}${s.ph[2] ? ' low power' : ''} heat ${['normal', 'fair', 'serious', 'critical'][s.ph[3]] || s.ph[3]}` : 'not reported'}`).join('\n') + '\n' + lsum(r) : '')
       + (r.mode === 'real' ? r.stages.map(s => `${s.name}: sound lost ${s.lost} s of ${s.secs} (${s.slips} slips), frame ${s.fms} ms (95th ${s.f95}), Waves ${s.wv ? s.wv.join(' to ') : '?'}, ${s.inF} sounds in flight, ${s.sfx} sounds started, ${s.tw} towers, ${s.en} enemies at the end, lean ${s.lean || 0}`).join('\n') : '')
       + (r.mode !== 'short' && r.mode ? '' : r.stages.map(s => `${s.name}: sound lost ${s.lost} s of ${s.secs} (${s.slips} slips), frame ${s.fms} ms (95th ${s.f95}), ${s.frames} frames, ${s.inF} sounds in flight, ${s.sfx} sounds started, ${s.tw} towers, ${s.en} enemies${s.lean ? ', lean ' + s.lean : ''}`).join('\n'));
     function open() {
       const h = hist(); if (!h.length) return;
-      const tbl = r => `<div class="lbl">${esc(head(r))}</div>${r.mode === 'rsoak' ? `<p class="note">${esc(rsum(r))}</p>` : ''}${r.mode === 'soak' ? `<p class="note">Total sound lost: ${Math.round(r.stages.reduce((a, s) => a + s.lost, 0) * 10) / 10} s of ${r.stages.reduce((a, s) => a + s.secs, 0)}</p>` : ''}<table class="bench"><tr><th>${r.mode === 'soak' || r.mode === 'rsoak' ? 'Time' : 'Stage'}</th><th>Sound lost</th><th>Frame</th></tr>`
+      const tbl = r => `<div class="lbl">${esc(head(r))}</div>${r.mode === 'rsoak' ? `<p class="note">${esc(rsum(r))}</p>` : ''}${r.mode === 'late' ? `<p class="note">${esc(lsum(r))}</p>` : ''}${r.mode === 'soak' ? `<p class="note">Total sound lost: ${Math.round(r.stages.reduce((a, s) => a + s.lost, 0) * 10) / 10} s of ${r.stages.reduce((a, s) => a + s.secs, 0)}</p>` : ''}<table class="bench"><tr><th>${r.mode === 'soak' || r.mode === 'rsoak' || r.mode === 'late' ? 'Time' : 'Stage'}</th><th>Sound lost</th><th>Frame</th></tr>`
         + r.stages.map(s => `<tr><td>${esc(s.name)}</td><td class="${s.lost >= 1 ? 'bad' : s.lost >= 0.3 ? 'warn' : ''}">${s.lost} s</td><td class="${s.f95 > 50 ? 'bad' : s.f95 > 34 ? 'warn' : ''}">${s.fms} ms <small>(${s.f95})</small></td></tr>`).join('') + '</table>';
       modal(`<div class="card narrow benchc"><div class="ch"><h2>Benchmark</h2><button class="x" data-act="close" aria-label="Close">✕</button></div>
         <p class="note">Sound lost: seconds the phone's sound fell behind in each stage. Frame: typical time to draw one frame, and the slow ones in brackets. 17 ms is smooth.</p>
         ${tbl(h[0])}${h[1] ? '<p class="note">The run before:</p>' + tbl(h[1]) : ''}
         <div class="row2"><button class="btn" data-act="benchCopy">Copy results</button><button class="btn" data-act="close">Close</button></div></div>`);
     }
-    return { start, tick, open, get on() { return !!B; }, copy() { const h = hist(); if (h.length) copyText(h.map(text).join('\n\n')); }, has: () => hist().length > 0 };
+    return { start, tick, open, get on() { return !!B; }, get state() { return B ? { i: B.i, phase: B.phase, t: Math.round(B.t * 10) / 10, n: B.res.length } : null; }, /* (state: tests) */ copy() { const h = hist(); if (h.length) copyText(h.map(text).join('\n\n')); }, has: () => hist().length > 0 };
   })();
   // 6.16.1: how much of the stage the interface covers on each side, in the camera's units. Each visible piece counts toward the
   // edge it hugs (the nearest edge to its far side). render.js lets the camera pan that much further (Render.setInsets).
@@ -18869,6 +19229,17 @@ const UI = (() => {
   };
   // 6.4: the tree whose capstone tier unlocks a tower, for the build menu and the codex
   const capTreeOf = k => TALENTS.find(tr => tr.top && tr.top.unlockT === k);
+  // Nov 27 (Nic, on the "1" on some build cards: "I wasn't even aware it was a thing"; option 1: keep Mastery and make it visible). The
+  // tapped card's info says what the badge is, how far the next rank is and what it gives. DRAFT text for the Game Text page.
+  const MAST_NEXT = ['a badge on this card', '+5% damage', 'gold trim on the tower', 'Ascend offers 4 perks', 'its own legendary affix can roll'];
+  function mastLine(k, cls) {
+    cls = cls || 'bst'; // (the build card's info: 'bst'; a built tower's Details tab: 'sts', under the stats)
+    try {
+      const xp = Math.floor(masteryXp(k)), r = masteryRankOf(xp);
+      if (r >= 5) return `<p class="${cls} mastline">${tipify('Mastery')} 5/5 · every reward unlocked</p>`;
+      return `<p class="${cls} mastline">${tipify('Mastery')} ${r}/5 · ${fmt(xp)}/${fmt(MASTERY.xp[r + 1])} XP · next: ${esc(MAST_NEXT[r])}</p>`;
+    } catch (e) { return ''; }
+  }
   function buildPanelHTML() {
     const order = G.tut ? G.tutS.towers.slice() : TOWER_ORDER.filter(towerUnlocked).concat(TOWER_ORDER.filter(k => !towerUnlocked(k) && !TOWERS[k].capT)); // 6.4: locked tier towers sit in their own strip
     const tiles = order.map(k => {
@@ -18894,7 +19265,7 @@ const UI = (() => {
         : D.kind === 'wall' ? `Wall strength ${D.hold} · regrows every ${Math.round(1 / D.rate)}s · Range ${num1(D.range * G.mods.range)}`
         : D.kind === 'aegis' ? `Stops ${D.guards} leaks per wave · Damage ${num1(D.dmg * G.mods.dmg)} · Range ${num1(D.range * G.mods.range)}`
         : `Damage ${num1(D.dmg * G.mods.dmg * G.mods.el[D.el])} · ${num1(D.rate)}/s · Range ${num1(D.range * G.mods.range)}`;
-      info = `<div class="binfo"><b>${esc(D.name)} <span style="color:${EL[D.el].col}">${EL[D.el].name}</span></b><p class="role">${tipify(TOWER_ROLE[pick] || '')}</p><p>${esc(D.blurb)}</p><p class="bst">${stat}</p></div>`;
+      info = `<div class="binfo"><b>${esc(D.name)} <span style="color:${EL[D.el].col}">${EL[D.el].name}</span></b><p class="role">${tipify(TOWER_ROLE[pick] || '')}</p><p>${esc(D.blurb)}</p><p class="bst">${stat}</p>${mastLine(pick)}</div>`;
       const full = gridFree() < 1 && !isNode(panel.x, panel.y);
       foot = full ? `<button class="btn primary wide" data-act="reactor" ${costBtn(reactorCost())}>Expand reactor · ${fmt(reactorCost())}<small>Grid full (${gridUsed()}/${gridCap()}): +1 power. Or upgrade, Overcharge or sell; Power Nodes are free</small></button>`
         : `<button class="btn primary wide" data-act="build" ${costBtn(cost)}>Build · ${fmt(cost)}<small>Uses 1 power · grid ${gridUsed()}/${gridCap()}</small></button>`;
@@ -19055,6 +19426,7 @@ const UI = (() => {
     if ((panel.tab || 'act') === 'info') return `${head}
       ${vbar}
       ${stats}
+      ${mastLine(t.type, 'sts')}
       ${condHTML(t)}
       ${idle}
       ${growHTML(t)}
@@ -20200,12 +20572,13 @@ const UI = (() => {
     try {
       if (!window.LG_APP || G.revAsked || G.tut || G.lesson || (G.wave | 0) < 20) return;
       const n = PROF.revAsk | 0; if (n >= REVIEW_AT.length || (PROF.realTime || 0) < REVIEW_AT[n]) return;
-      const C = window.Capacitor, P = C && C.Plugins && C.Plugins.LGDevice; if (!P || !P.review) return;
+      const PH = window.LGPhone; if (!PH || !PH.route()) return;
       G.revAsked = 1; PROF.revAsk = n + 1; Save.save();
-      setTimeout(() => { try { P.review().then(r => { try { rlog('review', { n: n + 1, ok: r && r.ok ? 1 : 0 }); } catch (e) {} }, () => {}); } catch (e) {} }, 1500); // (after the card has landed)
+      setTimeout(() => { try { PH.call('review').then(r => { try { rlog('review', { n: n + 1, ok: r && r.ok ? 1 : 0 }); } catch (e) {} }, () => {}); } catch (e) {} }, 1500); // (after the card has landed)
     } catch (e) {}
   }
   function openGameOver() {
+    if (!G || G.bench) return; // Nov 27: a benchmark run never opens the run-end card (it added a Hall of Fame entry and saved)
     if (!G.vpLog && UI.vpDiag) { G.vpLog = 1; try { rlog('vp', UI.vpDiag()); } catch (e) {} } // 6.16.9: the screen sizes at the end of every run, for the next sizing report
     if (G.tut) return openTutDone(); // 5.8 Training: no records, Hall of Fame or recap
     const L = profLevel(), gained = L.level - G.lvlStart;
@@ -20256,7 +20629,8 @@ const UI = (() => {
   function masteryGainHTML(L) {
     if (!L || !L.length) return '';
     const up = L.filter(g => g.r1 > g.r0), rest = L.filter(g => g.r1 === g.r0).sort((a, b) => b.xp - a.xp).slice(0, Math.max(0, 4 - up.length));
-    return `<p class="note mgain">${up.map(g => `<b>${esc(TOWERS[g.k].name)} Mastery ${g.r0} → ${g.r1}</b>`).concat(rest.map(g => `${esc(TOWERS[g.k].name)} +${g.xp}`)).join(' · ')}${up.length ? '' : ' Mastery XP'}</p>`;
+    // Nov 27: the line names the system and says what a rank-up gave ("Rail Mastery 1 → 2: +5% damage")
+    return `<p class="note mgain">${up.length ? '' : 'Tower Mastery XP: '}${up.map(g => `<b>${esc(TOWERS[g.k].name)} Mastery ${g.r0} → ${g.r1}</b>: ${esc(MAST_NEXT[g.r1 - 1] === 'a badge on this card' ? 'a badge on its build card' : MAST_NEXT[g.r1 - 1])}`).concat(rest.map(g => `${esc(TOWERS[g.k].name)} +${g.xp}`)).join(' · ')}</p>`;
   }
   const masteryPips = r => `<span class="mpip">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= r ? 'on' : ''}"></i>`).join('')}</span>`;
   const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -20318,6 +20692,7 @@ const UI = (() => {
         + row('Keep screen awake', wakeState(), '')
         + (inRun ? '' : row('Benchmark', 'A heavy late-game field, measured for sound and speed. 2 minutes, or a 10 minute soak', `<button class="btn small" data-act="benchRun">2 min</button><button class="btn small" data-act="benchSoak">10 min</button><button class="btn small" data-act="benchAuto">Events</button>${Bench.has() ? '<button class="btn small" data-act="benchOpen">Results</button>' : ''}`))
         + (inRun ? '' : row('Real-wave test', 'Real waves from Wave 40, safeguards off and on. 4 minutes, or 30 minutes with the phone left alone', `<button class="btn small" data-act="benchReal">Wave 40</button><button class="btn small" data-act="benchRSoak">30 min</button>`)) // 6.16.1 test tools (DRAFT text)
+        + (inRun ? '' : row('Late-game test', 'Real waves from Wave 55 at 3x for 30 minutes. Leave the phone alone. Shows where the time goes and how warm the phone gets', `<button class="btn small" data-act="benchLate">Wave 55</button>`)) // Nov 27 (DRAFT text)
         + row('Sound clean-up', SFX.reaper ? 'On: finished sounds are unplugged at once (test)' : 'Off: the old way', `<button class="btn small" data-act="reapSet">${SFX.reaper ? 'Turn off' : 'Turn on'}</button>`) // 6.16.1 test switch (DRAFT text)
         + sec('About')
         + row('Legal', '© 2026 Nic Carter (Nigel Industries)', '<button class="btn small" data-act="legal">Read</button>'),
@@ -20325,9 +20700,7 @@ const UI = (() => {
         + row('Sound effects', 'Weapons, impacts and alerts', rng('setSfx', S.sfx, 0, 1, 0.05, pctV(S.sfx), 'sfxV'))
         + row('Music', 'The score that follows the battle', rng('setMus', S.music, 0, 1, 0.05, pctV(S.music), 'musV'))
         + sec('Music')
-        + row('Music Studio', 'Genres, mixer, your tracks and the composer', '<button class="btn small" data-act="studioS">Open</button>')
-        + row('Music tempo', 'Average tempo of the default mix. Each genre in the Studio has its own', rng('setBpm', S.bpm || 72, 56, 100, 2, (S.bpm || 72) + ' BPM', 'bpmV'))
-        + row('Boss music', 'Each boss plays its own theme. Off: your song keeps playing', sw(SFX.music.config.bossThemes !== false, 'bossMus'))
+        + row('Music Studio', 'Genres, tempo, boss themes, EQ, your tracks and the composer', '<button class="btn small" data-act="studioS">Open</button>') // Nov 28: Music tempo and Boss music live in the Studio only
         + row('Mono audio', 'One earbud or one speaker', sw(!!S.mono, 'mono'))
         + (silentOK() ? row('Play on silent', S.silent === true ? 'Sound plays with the silent switch on. Audio from other apps pauses' : 'The silent switch mutes the game. Audio from other apps keeps playing', sw(S.silent === true, 'silent')) : '') // app only (DRAFT text)
         + sec('Troubleshooting')
@@ -20381,7 +20754,7 @@ const UI = (() => {
   // Compose (hidden; tap the visualizer five times): build a track from parts. Everything persists in PROF.settings.studio
   // (it is SFX.music.config): custom genres/mix, favs (each remembers its sound, composed ones carry their comp), draft, composer.
   let studioRaf = 0, studioBack = null, stTab = 'listen', stEdit = -1, stDelArm = -1, stPaste = false, stGrid = 'drums', stTaps = [], stSig = '', stStep = -1, stSnd = -1, stInCompose = false, stRadio = null, stOverArm = false;
-  const ST_FX = [['reverb', 'Reverb'], ['echo', 'Echo'], ['tone', 'Tone'], ['tape', 'Tape & Vinyl'], ['pump', 'Pump']];
+  const ST_FX = [['reverb', 'Reverb'], ['echo', 'Echo'], ['tape', 'Tape & Vinyl'], ['pump', 'Pump']]; // Nov 28: Tone went into the EQ tab
   const ST_CH = [['pads', 'Pads'], ['keys', 'Keys'], ['arp', 'Arps'], ['bass', 'Bass'], ['drums', 'Drums'], ['lead', 'Lead']];
   const ST_VIBES = [['journey', 'Journey', null], ['calm', 'Calm', ['ambient', 'lofi', 'downtempo']], ['club', 'Club', ['house', 'techno', 'trance', 'dnb']], ['retro', 'Retro', ['synthwave', 'chiptune']], ['all', 'Everything', null]];
   const energyWord = v => v < 0.15 ? 'Still' : v < 0.4 ? 'Chill' : v < 0.7 ? 'Groove' : 'Peak';
@@ -20390,7 +20763,7 @@ const UI = (() => {
   function studioTouch() { const c = studioCfg(); if (!c.custom) { const D = JSON.parse(JSON.stringify(SFX.music.DEF)); Object.assign(c, { journey: true, genres: D.genres, energy: D.energy, follow: D.follow, mix: D.mix, mute: {}, fx: D.fx, favOnly: false }); c.custom = true; SFX.music.apply(); } } // 6.19: a first touch keeps Journey on, so moving a slider does not shrink the mix to three genres
   function studioSave() { PROF.settings.studio = studioCfg(); Save.save(); }
   const stJourney = () => { const c = studioCfg(); return c.custom ? !!c.journey : true; }; // 6.19: Journey plays all ten genres, picked by the battle
-  const stGenres = () => { const c = studioCfg(); return stJourney() ? SFX.music.GENRE_IDS : c.custom ? c.genres : SFX.music.DEF.genres; };
+  const stGenres = () => { const c = studioCfg(); return stJourney() ? [] : c.custom ? c.genres : SFX.music.DEF.genres; }; // Nov 28: with Journey on, no single genre is lit (Journey is)
   const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
   // ---- track share codes: TRACK1 (deflate-raw) or TRACK0 (plain), base64 JSON of the track ----
   async function trackCode(f) {
@@ -20414,7 +20787,7 @@ const UI = (() => {
     const M = SFX.music, p = M.piece || {};
     return `<div class="stnow">
       <canvas id="stViz" width="160" height="48" data-act="stViz" aria-label="Visualizer"></canvas>
-      <div class="stinfo"><b id="stName">${esc(p.name || '…')}</b><span class="lbl" id="stGen">${esc((p.genreName || '') + (p.flavName ? ' · ' + p.flavName : ''))}${p.comp ? ' · composed' : ''}</span>
+      <div class="stinfo"><b id="stName">${esc(p.name || '…')}</b><span class="lbl" id="stGen">${esc((p.genreName || '') + (p.flavName ? ' · ' + p.flavName : '') + (p.sound ? ' · ' + p.sound : ''))}${p.comp ? ' · composed' : ''}</span>
         <span class="stmeta"><span id="stKey">${esc(p.key || '')} · ${p.now || p.bpm || ''} BPM</span><em id="stSec">${esc(p.section || '')}</em></span><div class="stbar"><i id="stBar"></i></div></div>
       <div class="sttr">
         <button class="stb" id="stBackB" data-act="stBack" aria-label="Previous piece" data-svg="prev"></button>
@@ -20428,7 +20801,6 @@ const UI = (() => {
   // ---- Listen ----
   function stListenHTML() {
     const M = SFX.music, c = studioCfg(), G5 = M.GENRES, sel = stGenres(), p = M.piece || {}, tg = p.genre && G5[p.genre] ? p.genre : 'lofi';
-    const vibeOn = v => v[0] === 'journey' ? stJourney() : stJourney() ? false : v[2] ? sameSet(sel, v[2]) : M.GENRE_IDS.every(g => sel.includes(g));
     const favs = c.favs.map((f, i) => {
       const G0 = G5[f.genre] || G5.lofi, sub = f.boss && M.BOSS_THEMES[f.boss] ? `Boss theme · ${M.BOSS_THEMES[f.boss].name}` : `${G0.short || G0.name} · ${M.flavName(f.genre, f.flav)}${f.comp ? ' · composed' : ''}`;
       const nm = stEdit === i ? `<input class="stren" id="stRenIn" data-i="${i}" maxlength="24" value="${esc(f.name)}" aria-label="Track name">` : `<button class="stnm" data-act="stRen" data-v="${i}" aria-label="Rename"><b>${esc(f.name)}</b></button>`;
@@ -20440,10 +20812,8 @@ const UI = (() => {
     }).join('');
     return `<div class="stlisten">
       <div class="stcol">
-        <div class="lbl stl">Vibe</div>
-        <div class="stvibe">${ST_VIBES.map(v => `<button class="chip ${vibeOn(v) ? 'on' : ''}" data-act="stVibe" data-v="${v[0]}">${v[1]}</button>`).join('')}</div>
-        <div class="lbl stl">Genres <em class="dim">tap to add or remove · Play plays one now</em></div>
-        <div class="stgen">${M.GENRE_IDS.map(g => `<div class="gw ${sel.includes(g) ? 'on' : ''}" style="--c:${G5[g].col}"><button class="gch" data-act="stGenre" data-v="${g}">${esc(G5[g].short || G5[g].name)}</button><button class="gpl" data-act="stPlayG" data-v="${g}" aria-label="Play ${esc(G5[g].name)} now" data-svg="play"></button></div>`).join('')}</div>
+        <div class="lbl stl">Genres <em class="dim">${stJourney() ? 'Journey: all ten, picked by the battle' : 'tap to add or remove · ▶ plays one now'}</em></div>
+        <div class="stgen"><div class="gw jw ${stJourney() ? 'on' : ''}" style="--c:#ffb23f"><button class="gch" data-act="stVibe" data-v="journey" aria-pressed="${stJourney()}">Journey</button></div>${M.GENRE_IDS.map(g => `<div class="gw ${sel.includes(g) ? 'on' : ''}" style="--c:${G5[g].col}"><button class="gch" data-act="stGenre" data-v="${g}">${esc(G5[g].short || G5[g].name)}</button><button class="gpl" data-act="stPlayG" data-v="${g}" aria-label="Play ${esc(G5[g].name)} now" data-svg="play"></button></div>`).join('')}</div>
         <p class="note stblurb" id="stBlurb"><span style="color:${G5[tg].col}">${esc(G5[tg].name)}</span> ${esc(G5[tg].blurb.toLowerCase())}.</p>
         ${stBossHTML()}
       </div>
@@ -20487,6 +20857,24 @@ const UI = (() => {
       <div class="stcol">
         <div class="lbl stl">Effects <em class="dim">middle = the genre's own</em></div>
         ${ST_FX.map(([k, l]) => slider('stFx_' + k, l, vis.fx[k], 0, 1, 0.01, fxWord(vis.fx[k]), 1)).join('')}
+      </div></div>`;
+  }
+  // ---- EQ (Nov 28) ----
+  const ST_EQ = [['Bass', '60 Hz'], ['Low mids', '250 Hz'], ['Mids', '1 kHz'], ['Presence', '4 kHz'], ['Air', '12 kHz']];
+  const ST_EQP = [['flat', 'Flat', [0, 0, 0, 0, 0]], ['phone', 'Phone speaker', [-4, 2, 1, 2, 0]], ['head', 'Headphones', [2, 0, -1, 1, 2]], ['bass', 'Bass boost', [6, 3, 0, 0, 0]], ['warm', 'Warm', [2, 2, 0, -2, -3]], ['bright', 'Bright', [-1, 0, 0, 3, 4]]];
+  const dbWord = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' dB';
+  const eqPresetOf = a => { const P = ST_EQP.find(x => x[2].every((v, i) => v === ((a || [])[i] || 0))); return P ? P[0] : ''; };
+  function stEqHTML() {
+    const a = SFX.eq, pn = eqPresetOf(a);
+    return `<div class="stshape steq">
+      <div class="stcol">
+        <div class="lbl stl">Presets</div>
+        <div class="strow steqp">${ST_EQP.map(([k, l]) => `<button class="chip ${pn === k ? 'on' : ''}" data-act="stEqP" data-v="${k}">${l}</button>`).join('')}</div>
+        <p class="note sthint">The EQ shapes the music for your speaker or headphones. It changes every song, and it does not change the sound effects. Your setting stays when you reset the sound.</p>
+      </div>
+      <div class="stcol">
+        <div class="lbl stl">Bands <em class="dim">middle = no change</em></div>
+        ${ST_EQ.map(([l, f], i) => `<label class="st2"><span>${l} <em class="dim">${f}</em></span><output id="stEq_${i}V">${dbWord(a[i])}</output><span class="rng mid"><input id="stEq_${i}" type="range" min="-12" max="12" step="1" value="${a[i]}"></span></label>`).join('')}
       </div></div>`;
   }
   // ---- Compose ----
@@ -20603,7 +20991,7 @@ const UI = (() => {
       ['Repeat', 'This song plays again when it ends instead of moving on. Lasts until you close the game.'],
       ['Keep (the heart)', 'Adds the song to My Tracks with your current sound. Tap again to take it out.'],
       ['Share', 'Copies a track code for the song playing.'],
-      ['Vibe', 'Sets the genre list in one tap. Journey: all ten genres, picked to match the battle. A quiet field gets the slow genres, a hard fight the fast ones, and no genre comes back until three others have played. Calm: Ambient, Lo-fi, Trip Hop. Club: House, Techno, Trance, Drum & Bass. Retro: Synthwave, Chiptune. Everything: all ten.'],
+      ['Journey', 'The first chip in Genres. Journey plays all ten genres, picked to match the battle: a quiet field gets the slow genres, a hard fight the fast ones, and no genre comes back until three others have played. Tap a genre to pick it alone; tap more to add them. Tap Journey again to go back.'],
       ['Genres', 'Tap one to add it to the rotation or take it out (one always stays on). A genre you add plays at once. Its play button plays one song of that genre now without changing the list.'],
       ['My Tracks', 'Every song you keep. The play button plays it, the pencil opens a composed song in Compose, share copies its code, ✕ deletes it (tap twice). Tap a name to rename it.'],
       ['Only my tracks', 'The radio plays your kept songs in turn instead of new ones.'],
@@ -20612,11 +21000,12 @@ const UI = (() => {
       ['Play in boss fights', 'On: a boss theme plays while that boss is on the field. A short sting plays when you kill it. Then your music comes back. Off: the radio keeps playing.'],
     ], adv: [
       ['Seeds', 'Every song grows from a seed. The same seed, genre and style always give the same chords, melody and drums, on any device. A kept song or a code is that seed plus a name, so it plays back exactly.'],
-      ['Variety', 'Each genre has 4 styles. Each new song also picks its own drums, instruments, tempo, key and arrangement. Its melody grows from a short hook that repeats. Songs kept before version 6.3 play exactly as before.'],
+      ['Variety', 'Each genre has 4 styles. Every new song writes its own chord progression in its style, with a second one for the breakdown, its own bassline and groove around the genre’s kick and snare, its own tempo and key, and its own four-bar theme: an idea, the idea again with an open ending, a contrast, and the way home. Songs kept before version 6.3 play exactly as before.'],
+      ['Sound', 'Each new song also has a sound of its own, named next to the genre: Velvet (soft, dark, roomy), Crisp (quick and clear), Wide (thick and spacious), Close (dry and up front) or Tape (warm and a little worn). No name: the style’s own sound. Some songs also change the line-up: no pads, keys or arp up front, the lead featured, or drums cut back to kick and snare.'],
       ['Likes keep the sound', 'Keeping a song also stores your sound: Energy, Follow, the mixer, mutes, effects and that genre’s tempo. Playing it brings that sound back, so your Shape sliders move to match.'],
       ['Likes on the battlefield', 'The heart on the Music deck (tap the Music tile at the top of the left rail) keeps the song playing into the same My Tracks list.'],
       ['Build a playlist', 'Keep songs as they come up, rename and delete to taste, then turn on Only my tracks. My Tracks holds 80; past that the oldest drops off.'],
-      ['Default mix', 'Until you change something, the Studio plays the default mix: the Journey vibe, all ten genres steered by the battle, at the tempo in Settings › Sound. Your first change switches to your own settings. Shape › Reset sound goes back.'],
+      ['Starting sound', 'The Studio starts on Journey with every genre at its own tempo and every effect at the genre’s own amount. Shape › Reset sound goes back to that.'],
       ['Boss fights', 'With Play in boss fights on, the theme of the first boss on the field plays. A new boss phase moves the theme to its Final section, 1 semitone higher. After the kill, your song continues from the section it was in. If it was near its end, a new song starts.'],
       ['Boss fights, switch off', 'During a boss, new songs avoid major keys. The default mix also switches to Trip Hop.'],
       ['Keep a boss theme', 'The heart works on a boss theme too. The theme then plays in My Tracks like any song. In Compose, boss themes do not stop your song.'],
@@ -20628,19 +21017,26 @@ const UI = (() => {
       ['Song length', 'Short changes song about every minute. Standard is a radio edit (intro, build, drop, outro), about 3 minutes. Long is an extended mix, about 5. The song playing takes the new shape at once.'],
       ['Reset sound', 'Back to the default mix. Keeps My Tracks, your Compose song, the song length and the boss theme switch.'],
       ['Mixer', 'Pads, Keys, Arps, Bass, Drums and Lead, up to 125%. Drag a fader; double-tap it for 100%. Tap a name to mute that part. The thin bar inside a fader is its live level.'],
-      ['Effects', 'Reverb, Echo, Tone, Tape & Vinyl and Pump. The middle is the genre’s own amount; left takes it down to off, right adds up to double. Tone is darker to the left, brighter to the right. Pump makes the music duck on each kick.'],
+      ['Effects', 'Reverb, Echo, Tape & Vinyl and Pump. The middle is the genre’s own amount; left takes it down to off, right adds up to double. Pump makes the music duck on each kick. For darker or brighter music, use the EQ tab.'],
     ], adv: [
       ['Energy plus Follow', 'The music runs at Energy, plus Follow times how hard the battle is. The menu reads as calm, so with Follow high the hangar sounds thinner than the slider says, and a boss wave fuller.'],
       ['Composed songs', 'A composed song always plays every part you wrote. Energy and Follow shape the radio’s songs, not yours.'],
       ['Boss themes', 'A boss theme never plays below Groove. Energy and Follow push it higher. Each boss phase adds more.'],
       ['Mute to compare', 'A muted part comes back at its old level, so muting is quicker than dragging a fader down and back.'],
       ['Keep after shaping', 'A kept song saves this whole panel. Set the sound first, then press the heart.'],
-      ['Settings tempo', 'Settings › Sound › Music tempo moves only the default mix. After your first change here, each genre uses its own Tempo slider.'],
     ], recipes: [
       ['Focus', 'Calm vibe, Energy at Chill, Follow 0%, Reverb and Tape & Vinyl right of middle, Pump off.'],
       ['Tension', 'Club vibe, Follow 100%, Pump up, Echo down. Boss waves hit hardest.'],
       ['Night drive', 'Synthwave only, Energy at Groove, Echo and Reverb right of middle.'],
       ['Console', 'Chiptune only, Reverb and Tape & Vinyl off for a dry 8-bit sound.'],
+    ] },
+    eq: { rows: [
+      ['Presets', 'Flat changes nothing. Phone speaker cuts the deep bass a phone cannot play and lifts the parts it can. Headphones adds a little bass and air. Bass boost, Warm and Bright do what they say.'],
+      ['Bands', 'Five sliders, from deep bass on top to air at the bottom. Right adds up to 12 dB, left takes up to 12 dB away. The middle is no change.'],
+      ['Music only', 'The EQ shapes the music, not the sound effects. It works on every song, and Reset sound keeps it.'],
+    ], adv: [
+      ['Loudness', 'A boost turns the music down a little first, so a big boost does not distort.'],
+      ['Small steps', 'A few dB is usually enough. Cut what is too much before you boost what is missing.'],
     ] },
     compose: { rows: [
       ['Start', 'Pick a style to start a song: you get its beat, bassline and chords, and no melody yet. Or remix the last radio song.'],
@@ -20674,7 +21070,7 @@ const UI = (() => {
     const k = ST_HELP[stHelp] ? stHelp : 'listen', H = ST_HELP[k];
     const dl = L => `<dl class="shdl">${L.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
     return `<div class="sthelp" role="dialog" aria-label="How the Music Studio works"><div class="shh"><b>How it works</b>
-      <div class="chips sttabs">${[['listen', 'Listen'], ['shape', 'Shape'], ['compose', 'Compose']].map(([v, l]) => `<button class="chip ${k === v ? 'on' : ''}" data-act="stHelpTab" data-v="${v}">${l}</button>`).join('')}</div>
+      <div class="chips sttabs">${[['listen', 'Listen'], ['shape', 'Shape'], ['eq', 'EQ'], ['compose', 'Compose']].map(([v, l]) => `<button class="chip ${k === v ? 'on' : ''}" data-act="stHelpTab" data-v="${v}">${l}</button>`).join('')}</div>
       <button class="stb shx" data-act="stHelpX" aria-label="Back to the Studio">✕</button></div>
       <div class="shbody" data-tab="${k}"><div class="shcols"><section><h3 class="ssec">Controls</h3>${dl(H.rows)}</section>
       <section class="shadv"><h3 class="ssec">Advanced</h3>${dl(H.adv)}${H.recipes ? `<h3 class="ssec">Moods to try</h3>${dl(H.recipes)}` : ''}</section></div></div></div>`;
@@ -20685,12 +21081,12 @@ const UI = (() => {
     if (G && !G.over) G.paused = true;
     const M = SFX.music, c = M.config, p = M.piece || {}, G5 = M.GENRES, tg = p.genre && G5[p.genre] ? p.genre : 'lofi';
     if (stTab === 'compose' && !c.composer) stTab = 'listen';
-    const tabs = [['listen', 'Listen'], ['shape', 'Shape']].concat(c.composer ? [['compose', 'Compose']] : []);
+    const tabs = [['listen', 'Listen'], ['shape', 'Shape'], ['eq', 'EQ']].concat(c.composer ? [['compose', 'Compose']] : []);
     const prev = $('#modal .card.studio .cbody'), keep = prev ? prev.scrollTop : 0, wasTab = prev ? prev.dataset.tab : '';
     const hPrev = $('#modal .sthelp .shbody'), hKeep = hPrev && hPrev.dataset.tab === stHelp ? hPrev.scrollTop : 0;
     modal(`<div class="card studio" style="--gc:${G5[tg].col}"><div class="ch"><h2>Music Studio</h2><div class="chips sttabs">${tabs.map(([k, l]) => `<button class="chip ${stTab === k ? 'on' : ''}" data-act="stTab" data-v="${k}">${l}</button>`).join('')}</div><button class="stb sthq" data-act="stHelp" aria-label="How the Music Studio works">?</button><button class="x" data-act="stClose" aria-label="Close">✕</button>
       ${stNowHTML()}</div>
-      ${stTab === 'shape' ? stShapeHTML() : stTab === 'compose' ? stComposeHTML() : stListenHTML()}</div>`, 'studio');
+      ${stTab === 'shape' ? stShapeHTML() : stTab === 'eq' ? stEqHTML() : stTab === 'compose' ? stComposeHTML() : stListenHTML()}</div>`, 'studio');
     if (stHelp) { const cd = $('#modal .card.studio'); if (cd) { cd.insertAdjacentHTML('beforeend', stHelpHTML()); const hb = cd.querySelector('.shbody'); if (hb) hb.scrollTop = hKeep; } }
     const body = $('#modal .card.studio .cbody'); if (body) { body.dataset.tab = stTab; if (wasTab === stTab) body.scrollTop = keep; }
     if (stTab === 'compose' && !stInCompose) { stInCompose = true; enterCompose(); } else if (stTab !== 'compose' && stInCompose) { stInCompose = false; leaveCompose(); }
@@ -20701,10 +21097,18 @@ const UI = (() => {
     bind('stFollow', v => c.follow = v, v => Math.round(v * 100) + '%');
     bind('stTempo', v => { const g = (M.piece || {}).genre; if (g) c.bpm[g] = v; }, v => v + ' BPM');
     for (const [k] of ST_FX) bind('stFx_' + k, v => c.fx[k] = v, fxWord);
+    for (let i = 0; i < ST_EQ.length; i++) { const el = $('#stEq_' + i); if (!el) continue; // Nov 28: the Music EQ is a listening setting, saved apart from the studio's sound
+      el.oninput = () => { const a = SFX.eq; a[i] = +el.value; SFX.setEQ(a); PROF.settings.eq = SFX.eq; const o = $('#stEq_' + i + 'V'); if (o) o.textContent = dbWord(+el.value); const pn = eqPresetOf(PROF.settings.eq); for (const ch of document.querySelectorAll('#modal [data-act=stEqP]')) ch.classList.toggle('on', ch.dataset.v === pn); };
+      el.onchange = () => Save.save(); }
     for (const f of document.querySelectorAll('#modal .fader')) {
-      const k = f.dataset.ch, set = ev => { const r = f.getBoundingClientRect(), v = clamp(1 - (ev.clientY - r.top) / r.height, 0, 1) * 1.25; studioTouch(); c.mix[k] = Math.round(v * 100) / 100; f.querySelector('.ffill').style.height = (v / 1.25 * 100) + '%'; f.querySelector('.fknob').style.bottom = (v / 1.25 * 100) + '%'; SFX.music.apply(); };
-      f.onpointerdown = ev => { ev.preventDefault(); f.setPointerCapture(ev.pointerId); set(ev); f.onpointermove = set; };
-      f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; studioSave(); };
+      // Nov 28 (Nic: songs change but the music goes quiet; the faders were down): a touch used to snap the fader to the finger, so a
+      // tap low on a fader, or a scroll that started on the mixer, pulled a channel to about zero (and the studio saved it). Now a fader
+      // moves only with a drag of 6 px or more, by how far the finger moves from where it went down. Double-tap still sets 100%.
+      const k = f.dataset.ch; let y0 = 0, v0 = 1, moved = false;
+      const set = ev => { const r = f.getBoundingClientRect(), dy = y0 - ev.clientY; if (!moved && Math.abs(dy) < 6) return; moved = true;
+        const v = clamp(v0 + dy / r.height * 1.25, 0, 1.25); studioTouch(); c.mix[k] = Math.round(v * 100) / 100; f.querySelector('.ffill').style.height = (v / 1.25 * 100) + '%'; f.querySelector('.fknob').style.bottom = (v / 1.25 * 100) + '%'; SFX.music.apply(); };
+      f.onpointerdown = ev => { ev.preventDefault(); f.setPointerCapture(ev.pointerId); y0 = ev.clientY; v0 = c.mix[k] === undefined ? 1 : c.mix[k]; moved = false; f.onpointermove = set; };
+      f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; if (moved) studioSave(); };
       f.ondblclick = () => { studioTouch(); c.mix[k] = 1; SFX.music.apply(); studioSave(); openStudio(); };
     }
     const ren = $('#stRenIn'); if (ren) { ren.focus(); ren.select(); const done = () => { if (ren._done) return; ren._done = 1; const i = +ren.dataset.i, f = c.favs[i]; if (f && ren.value.trim()) { f.name = ren.value.trim().slice(0, 24); const p0 = SFX.music.piece; if (p0 && p0.seed === f.seed && !f.comp === !p0.comp) SFX.music.setName(f.name); } stEdit = -1; studioSave(); openStudio(); }; ren.onkeydown = e => { if (e.key === 'Enter') done(); if (e.key === 'Escape') { stEdit = -1; openStudio(); } }; ren.onblur = () => setTimeout(done, 0); }
@@ -20734,7 +21138,7 @@ const UI = (() => {
           $('#stGen').textContent = dr ? `Your song · ${M.held ? 'stopped: press play' : 'playing'}` : 'Pick a style to begin';
           $('#stKey').textContent = dr ? `${(G1.short || G1.name)} · ${M.NOTE[dr.key % 12]} ${md} · ${dr.bpm} BPM` : 'The radio is off while you compose';
           const cb = $('#cpPlayB'); if (cb) { cb.textContent = M.held ? 'Play' : 'Stop'; cb.classList.toggle('primary', M.held); }
-        } else { $('#stName').textContent = p.name; $('#stGen').textContent = p.genreName + ' · ' + p.flavName + (p.comp ? ' · composed' : ''); }
+        } else { $('#stName').textContent = p.name; $('#stGen').textContent = p.genreName + ' · ' + p.flavName + (p.sound ? ' · ' + p.sound : '') + (p.comp ? ' · composed' : ''); }
         const kb = $('#stKeepB'); if (kb) { kb.classList.toggle('on', p.saved); kb.innerHTML = svgIcon(p.saved ? 'heart' : 'heartO'); }
         const quiet = stInCompose ? M.held : M.paused;
         const pb = $('#stPauseB'); if (pb) { pb.innerHTML = svgIcon(quiet ? 'play' : 'pause'); pb.setAttribute('aria-label', quiet ? 'Play' : 'Pause'); pb.classList.toggle('on', quiet); pb.style.visibility = stInCompose && !dr ? 'hidden' : ''; }
@@ -20775,13 +21179,13 @@ const UI = (() => {
       case 'stHelpTab': stHelp = b.dataset.v; SFX.play('ui'); openStudio(); return true;
       case 'stHelpX': stHelp = null; SFX.play('ui'); openStudio(); return true;
       case 'stVibe': {
-        studioTouch(); const v = ST_VIBES.find(x => x[0] === b.dataset.v); c.journey = v[0] === 'journey'; if (!c.journey) c.genres = (v[2] || M.GENRE_IDS).slice(); c.favOnly = false;
+        studioTouch(); const v = ST_VIBES.find(x => x[0] === b.dataset.v); c.journey = v[0] === 'journey' ? !c.journey : false; if (!c.journey) c.genres = (v[0] === 'journey' ? M.GENRE_IDS : v[2] || M.GENRE_IDS).slice(); c.favOnly = false; // Nov 28: the Journey chip turns Journey off too (then every genre is on)
         M.apply(); studioSave(); if (!c.journey && M.piece && !c.genres.includes(M.piece.genre)) stPlayNow(); openStudio(); return true;
       }
       case 'stGenre': {
         studioTouch();
-        const g = b.dataset.v; if (c.journey) { c.journey = false; c.genres = M.GENRE_IDS.slice(); } // leaving Journey: start from all ten, then this tap removes one
-        if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); }
+        const g = b.dataset.v; if (c.journey) { c.journey = false; c.genres = [g]; } // Nov 28: with Journey on, tapping a genre picks that genre alone (no genre was lit)
+        else if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); }
         else c.genres = c.genres.concat([g]);
         M.apply(); studioSave();
         // a newly picked genre should be heard right away
@@ -20793,6 +21197,7 @@ const UI = (() => {
       case 'stBossP': { const id = b.dataset.v, T = M.BOSS_THEMES[id]; if (!T || !PROF.codex.bosses[id]) return true; stPlayNow({ boss: id }); toast('NOW PLAYING', `${T.title} · ${T.name}`, '#ff4d6a'); return true; }
       case 'stBossT': { c.bossThemes = c.bossThemes === false; studioSave(); openStudio(); return true; }
       case 'stLen': M.setLength(b.dataset.v); studioSave(); SFX.play('ui'); openStudio(); return true;
+      case 'stEqP': { const P = ST_EQP.find(x => x[0] === b.dataset.v); if (P) { SFX.setEQ(P[2]); PROF.settings.eq = SFX.eq; Save.save(); SFX.play('ui'); openStudio(); } return true; }
       case 'stMute': studioTouch(); c.mute[b.dataset.v] = !c.mute[b.dataset.v]; b.classList.toggle('m', !!c.mute[b.dataset.v]); M.apply(); studioSave(); return true;
       case 'stSkip': stPlayNow(); SFX.play('ui'); return true;
       case 'stBack': { const n = M.back(); if (n) stPlayNow(M.queued); if (n) toast('BACK TO', n, '#ff5fa8'); return true; }
@@ -21287,6 +21692,7 @@ const UI = (() => {
       case 'benchAuto': closeModal(); Bench.start('auto'); break;
       case 'benchReal': closeModal(); Bench.start('real'); break;
       case 'benchRSoak': closeModal(); Bench.start('rsoak'); break;
+      case 'benchLate': closeModal(); Bench.start('late'); break;
       case 'reapSet': { SFX.reaper = !SFX.reaper; try { localStorage.setItem('entropy.reap', SFX.reaper ? '1' : '0'); } catch (e) {} openSettings(); break; }
       case 'benchOpen': Bench.open(); break;
       case 'benchCopy': Bench.copy(); break;
@@ -21306,7 +21712,7 @@ const UI = (() => {
           if (!raw.startsWith('ENT1:')) throw 0;
           const P = Save.merge(JSON.parse(decodeURIComponent(escape(atob(raw.slice(5))))));
           P.runSnap = null; PROF = P; tidyCaps(); { const mw = migrateWeb(); if (mw) UI.toast(...talentsToast(mw)); } Save.save(); closeModal(); renderHangar(); Tree.refresh(); // 6.0: an old save code gets the talents migration now, not on next launch
-          SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.setMono(!!PROF.settings.mono); silentApply();
+          SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.setMono(!!PROF.settings.mono); SFX.setEQ(PROF.settings.eq); silentApply();
   SFX.setSoundtrack(PROF.settings.soundtrack || 'ec'); SFX.music.setConfig(PROF.settings.studio); PROF.settings.studio = SFX.music.config; SFX.music.setBaseBpm(PROF.settings.bpm || 72);
           toast('SAVE IMPORTED', `Level ${profLevel().level} · Best Wave ${PROF.bestWave || 0}`, '#59f0b4');
         } catch (e) { toast('INVALID CODE', 'Make sure the full code was pasted', '#ff4d6a', 1); }
@@ -21647,7 +22053,7 @@ const UI = (() => {
     fbFlush, openFeedback, // 6.9 Send Feedback
     get screen() { return screen; }, get modalOpen() { return modalOpen; }, get coachHold() { return Coach.hold; }, get coachFF() { return Coach.ff; }, hudNow: () => updateHud(true), coach: Coach,
     // test hooks (test/uiaudit.py opens every screen through these)
-    _dbg: { keepOutRects, zoneBanner, startLesson: id => startTut(id), askReview: () => askReview(), openManual, openLegal, benchOpen: () => Bench.open(), startMove, openSetup, openHelp, openSettings, openArchive, openHall, openPause, openReport, openAssault, openEvo, openThreat, updateHud, openHunt, watchRun, endWatch, huntCode, readHuntCode, renderSetup, setup: () => setup, openNews, openGameOver, openStudio, openNova, openTransfer, openTower, openCore, openBuild, openEnemy, enemyCard, introCard, wantedPoster, closeModal, modal, selectProbe, probeEnd, probeCmd: () => prCmd },
+    _dbg: { keepOutRects, zoneBanner, startLesson: id => startTut(id), askReview: () => askReview(), openManual, openLegal, benchOpen: () => Bench.open(), benchState: () => Bench.state, startMove, openSetup, openHelp, openSettings, openArchive, openHall, openPause, openReport, openAssault, openEvo, openThreat, updateHud, openHunt, watchRun, endWatch, huntCode, readHuntCode, renderSetup, setup: () => setup, openNews, openGameOver, openStudio, openNova, openTransfer, openTower, openCore, openBuild, openEnemy, enemyCard, introCard, wantedPoster, closeModal, modal, selectProbe, probeEnd, probeCmd: () => prCmd },
   };
 })();
 
@@ -22041,7 +22447,9 @@ function talentsToast(kind) {
   // returning players see what changed once per version; brand-new players skip it
   if (!PROF.runs) { PROF.seenVer = VERSION; }
   else if (PROF.seenVer !== VERSION && PROF.seenVer !== WHATS_NEW.ver) setTimeout(function news() { if (UI.storyOn) return setTimeout(news, 700); if (UI.screen === 'hangar' && !UI.modalOpen && WHATS_NEW.items.length) UI.openNews(); }, 900 + spT); // 6.0.1: a patch with no new What's New doesn't show the last one again
-  SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.setMono(!!PROF.settings.mono); silentApply();
+  SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.setMono(!!PROF.settings.mono); SFX.setEQ(PROF.settings.eq); silentApply();
+  // Nov 27: the first late-game test ended at a boss leak and opened the run-end card, which saved a Wave 55 start into the Hall of Fame. Once: take it out.
+  try { if (!PROF.hallFix1) { PROF.hallFix1 = 1; if (PROF.hall) PROF.hall = PROF.hall.filter(R => !(R && R.startWave === 55 && R.ts >= Date.UTC(2026, 10, 27, 19))); } } catch (e) {}
   SFX.setSoundtrack(PROF.settings.soundtrack || 'ec'); SFX.music.setConfig(studioMig(PROF.settings.studio)); PROF.settings.studio = SFX.music.config; SFX.music.setBaseBpm(PROF.settings.bpm || 72);
   Save.initRemote();
   setTimeout(() => { try { UI.fbFlush(); } catch (e) {} }, 3000); // 6.9: feedback written with no connection goes out now
@@ -22085,8 +22493,19 @@ const PFT = { s: [], d: [], n: 0, q: a => { if (!a.length) return null; const f 
 // own state: model, iOS, battery, charging, Low Power Mode and heat. The phone state comes from a small native plugin, LGDevice
 // (app/ios/App/App/GameViewController.swift); the web game cannot read any of it. Nothing leaves the phone: the log is only ever copied by hand.
 const PHONE = { v: null, told: 0, busy: 0,
-  poll() { try { const C = window.Capacitor; if (!window.LG_APP || !C || this.busy) return; const P = C.Plugins && C.Plugins.LGDevice; const pr = P && P.info ? P.info() : C.nativePromise ? C.nativePromise('LGDevice', 'info', {}) : null; if (!pr || !pr.then) return;
-      this.busy = 1; pr.then(r => { this.busy = 0; if (!r) return; this.v = r; if (this.told !== G) { this.told = G; try { rlog('phone', { model: r.model, os: r.os, hz: r.hz, bat: PHONE.bat(), chg: r.charging ? 1 : 0, lp: r.lowPower ? 1 : 0, th: r.thermal }); } catch (e) {} } }, () => { this.busy = 0; }); } catch (e) { this.busy = 0; } },
+  // Nov 27 (second fix): Nic's late-game log had neither a 'phone' nor a 'phoneErr' line, so the plugin's promise never settled (Capacitor
+  // drops a call to a plugin it cannot find). The app now has a plain WebKit channel too (GameViewController.swift, LGDeviceChannel),
+  // asked first; the plugin is the second way. Every ask gives up after 5 s, and the first failure of a run is logged with why.
+  route() { const W = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lgDevice; if (W && W.postMessage) return 'wk';
+    const C = window.Capacitor, P = C && C.Plugins && C.Plugins.LGDevice; if (P && P.info) return 'plug'; return C && C.nativePromise ? 'np' : ''; },
+  call(m) { const R = this.route(); let pr = null;
+    try { if (R === 'wk') pr = window.webkit.messageHandlers.lgDevice.postMessage(m); else if (R === 'plug') pr = window.Capacitor.Plugins.LGDevice[m] ? window.Capacitor.Plugins.LGDevice[m]() : null; else if (R === 'np') pr = window.Capacitor.nativePromise('LGDevice', m, {}); } catch (e) { return Promise.reject(new Error(R + ': ' + (e && e.message || e))); }
+    if (!pr || !pr.then) return Promise.reject(new Error(R ? R + ': no promise' : 'no way to reach the app'));
+    return new Promise((ok, no) => { const t = setTimeout(() => no(new Error(R + ': no answer in 5 s')), 5000); pr.then(r => { clearTimeout(t); ok(r); }, e => { clearTimeout(t); no(new Error(R + ': ' + (e && (e.message || e.code) || e))); }); }); },
+  poll() { try { if (!window.LG_APP || this.busy) return; this.busy = 1;
+      this.call('info').then(r => { this.busy = 0; if (!r) return; this.v = r; if (this.told !== G) { this.told = G; try { rlog('phone', { model: r.model, os: r.os, hz: r.hz, bat: PHONE.bat(), chg: r.charging ? 1 : 0, lp: r.lowPower ? 1 : 0, th: r.thermal, via: this.route() }); } catch (e) {} } }, e => { this.busy = 0; this.why(e && e.message || String(e)); }); } catch (e) { this.busy = 0; this.why('threw: ' + (e && e.message)); } },
+  // Nov 27: Nic's Wave 41 app log had no 'phone' line, so the native plugin never answered. Once per run, say why (the run log only).
+  why(m) { if (this.whyG === G) return; this.whyG = G; try { const C = window.Capacitor || {}, P = C.Plugins && C.Plugins.LGDevice; rlog('phoneErr', { m: String(m).slice(0, 140), wk: window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lgDevice ? 1 : 0, cap: window.Capacitor ? 1 : 0, proxy: P ? 1 : 0, review: P && P.review ? 1 : 0, hdr: (C.PluginHeaders || []).map(h => h.name).join(',').slice(0, 200), np: C.nativePromise ? 1 : 0 }); } catch (e) {} },
   bat() { const b = this.v && this.v.battery; return b >= 0 ? Math.round(b * 100) : -1; },
   now() { const r = this.v; return r ? [this.bat(), r.charging ? 1 : 0, r.lowPower ? 1 : 0, r.thermal] : null; } }; // [battery %, charging, Low Power Mode, heat 0 nominal .. 3 critical]
 window.LGPhone = PHONE; // tests
@@ -22176,7 +22595,7 @@ window.__errN = 0;
         let n = 0;
         const tS0 = performance.now();
         while (acc >= STEP && n < 10) { snapMotion(); simStep(STEP); acc -= STEP; n++; }
-        if (PFT.s.length < 4000) { PFT.s.push(performance.now() - tS0); if (n > PFT.n) PFT.n = n; } // rules of the frame: how long the simulation took (run log 'perf' line)
+        { const ms = performance.now() - tS0; if (PFT.s.length < 4000) { PFT.s.push(ms); if (n > PFT.n) PFT.n = n; } if (window.__BS && window.__BS.s.length < 8000) window.__BS.s.push(ms); } // rules of the frame: how long the simulation took (run log 'perf' line)
         if (ff) UI.ffSec = (UI.ffSec || 0) + n * STEP; // game seconds spent in Training's fast-forward (tut66.py: time saved)
         if (n >= 10) acc = 0;
         Render.lerp = n >= 10 ? 1 : Math.min(1, acc / STEP); // 6.18: how far this frame is into the next sim step (render.js lerpIn)
@@ -22185,7 +22604,7 @@ window.__errN = 0;
       // card pick, a briefing) the halted field sits behind an 80% veil and is drawn every other frame, two animation steps at a time
       if (Tree.isOpen) { ART.frameStart(); ART.idle(1.5); }
       else if (halted && UI.modalOpen && !modalEl.classList.contains('side')) { veilOdd = !veilOdd; if (veilOdd) Render.draw(0, 2); else { ART.frameStart(); ART.idle(1.5); } }
-      else { const tD0 = performance.now(); Render.draw(halted && !(UI.beat > 0 && !G.paused && !UI.modalOpen) ? 0 : dt); if (!halted && PFT.d.length < 4000) PFT.d.push(performance.now() - tD0); } // 6.8: during a beat the effects keep moving over the frozen field
+      else { const tD0 = performance.now(); Render.draw(halted && !(UI.beat > 0 && !G.paused && !UI.modalOpen) ? 0 : dt); if (!halted) { const ms = performance.now() - tD0; if (PFT.d.length < 4000) PFT.d.push(ms); if (window.__BS && window.__BS.d.length < 8000) window.__BS.d.push(ms); } } // 6.8: during a beat the effects keep moving over the frozen field
     } else { if (UI.screen === 'hangar') { drawBg(dt); TitleFX.draw(dt); } ART.idle(4); } // menus: pre-render unit art in the background
     if (Tree.isOpen) Tree.draw();
     wakeT -= dt; if (wakeT <= 0) { wakeT = 2; if (!document.hidden) SFX.wake(); try { AudWatch.check(); } catch (e) {} } // iOS can leave the sound 'interrupted'; 6.5.5 the sound watchdog
