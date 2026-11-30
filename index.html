@@ -1804,7 +1804,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 // Last Gradient. Copyright (c) 2026 Nic Carter (Nigel Industries). All rights reserved. Not open source: see LICENSE.
 // ===================== ENTROPY — DATA =====================
 'use strict';
-const VERSION = '6.21.2';
+const VERSION = '6.21.3';
 // 6.9 feedback: the web address reports are sent to (Nic's Google Sheet script, tools/feedback/Code.gs). Empty = the Send Feedback
 // buttons are hidden. It only accepts reports; it never returns data.
 const FEEDBACK_URL = 'https://script.google.com/macros/s/AKfycby80NZ6Bha7fXQfycaMoAs-SDpmcekOb6pGQkDgvMTEd14D_4Et3CJvKfeLSV9YU-ub/exec'; // Nov 11 2026: the web app of the sheet "Last Gradient Feedback" in Nic's lastgradient.com Workspace
@@ -2302,7 +2302,8 @@ const STORY = [
 ];
 const STORY_MC = 'Mission Control to pilot. The core is yours. Good luck.';
 const storyEnd = w => `The gradient held for ${w} wave${w === 1 ? '' : 's'}. Then the dark came in.`; // the end screen, when the core falls
-const WHATS_NEW = { ver: '6.21.2', title: 'Last Gradient 6.21 · Music', items: [ // draft text (Nic edits it on the Game Text page)
+const WHATS_NEW = { ver: '6.21.3', title: 'Last Gradient 6.21 · Music', items: [ // draft text (Nic edits it on the Game Text page)
+  ['Battery', 'The Hangar sky now uses about half the power. It slows down more under a full card and after 60 seconds with no touch. A tap wakes it.'],
   ['Headphones', 'When your headphones switch to another device and back, the sound returns in about 1 second. Before, it took 2 to 5 seconds and stayed thin for up to a minute.'],
   ['Interface sounds', 'Settings › Sound has a new Interface slider for taps, tabs, cards and switches. You can also pick their sound: Classic, Soft or Tick.'],
   ['New songs', 'Songs in one genre now differ more. Each song picks its own melody instrument, pace and shape, a second set of chords for its middle part, and its own bass and drums. The radio also picks a next song that is not like the last three.'],
@@ -22621,6 +22622,18 @@ window.__errN = 0;
   // Render-only fields (_px, _py); the sim never reads them.
   function snapMotion() { for (const e of G.enemies) { e._px = e.x; e._py = e.y; } for (const p of G.projs) { p._px = p.x; p._py = p.y; }
     if (G.probe) { G.probe._px = G.probe.x; G.probe._py = G.probe.y; } if (G.core) { G.core._px = G.core.x; G.core._py = G.core.y; } }
+  // Nov 30 (Nic: 30 to 45 minutes of music on the Hangar made the phone hot and drained the battery). The sky was a quarter of a
+  // core at 60 frames a second, also under a full card. Now: 30 a second; 10 a second under a full card (Music Studio, Settings,
+  // Archive) or after 60 s with no touch or key. Any input brings 30 back on the next frame. Drawing only. test/skyrest.py.
+  const SKY = { fps: 30, rest: 10, after: 60 }; let skyAcc = 0, skyIn = performance.now(), skyFps = SKY.fps, skyN = 0;
+  for (const ev of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, () => { skyIn = performance.now(); }, { capture: true, passive: true });
+  function skyTick(dt) {
+    const covered = UI.modalOpen && !modalEl.classList.contains('side'), idle = performance.now() - skyIn > SKY.after * 1000;
+    skyFps = covered || idle ? SKY.rest : SKY.fps; skyAcc += dt;
+    if (skyAcc + 0.004 < 1 / skyFps) return;
+    const d = Math.min(skyAcc, 0.25); skyAcc = 0; skyN++; drawBg(d); TitleFX.draw(d);
+  }
+  window.LGSky = { get fps() { return skyFps; }, get n() { return skyN; }, idle(sec) { skyIn = performance.now() - sec * 1000; } }; // (tests)
   function frame(ts) {
     requestAnimationFrame(frame);
     const rawMs = ts - last, dt = Math.min(0.1, Math.max(0, rawMs / 1000)); last = ts;
@@ -22651,7 +22664,7 @@ window.__errN = 0;
       if (Tree.isOpen) { ART.frameStart(); ART.idle(1.5); }
       else if (halted && UI.modalOpen && !modalEl.classList.contains('side')) { veilOdd = !veilOdd; if (veilOdd) Render.draw(0, 2); else { ART.frameStart(); ART.idle(1.5); } }
       else { const tD0 = performance.now(); Render.draw(halted && !(UI.beat > 0 && !G.paused && !UI.modalOpen) ? 0 : dt); if (!halted) { const ms = performance.now() - tD0; if (PFT.d.length < 4000) PFT.d.push(ms); if (window.__BS && window.__BS.d.length < 8000) window.__BS.d.push(ms); } } // 6.8: during a beat the effects keep moving over the frozen field
-    } else { if (UI.screen === 'hangar') { drawBg(dt); TitleFX.draw(dt); } ART.idle(4); } // menus: pre-render unit art in the background
+    } else { if (UI.screen === 'hangar') skyTick(dt); ART.idle(4); } // menus: pre-render unit art in the background
     if (Tree.isOpen) Tree.draw();
     wakeT -= dt; if (wakeT <= 0) { wakeT = 2; if (!document.hidden) SFX.wake(); try { AudWatch.check(); } catch (e) {} } // iOS can leave the sound 'interrupted'; 6.5.5 the sound watchdog
     UI.tick(dt);
