@@ -863,6 +863,8 @@ body.rdy #tutlist { bottom: 6px; }
 .fbcard .chips { margin-top: 2px; } .fbcard .foot .btn[disabled] { opacity: 0.45; }
 .stack .pair { display: flex; gap: 8px; } .stack .pair .btn { flex: 1 1 0; min-width: 0; min-height: 44px; }
 .card.over .foot .fbb { margin-right: auto; }
+.card.over .ch .shr { margin: -6px -30px -6px auto; align-self: center; min-height: 36px; padding: 8px 14px; } /* Dec 1: the share card (36 px tall, a 44 px hit box with the ::after; -30 px: this card has no close button, so it takes that place) */
+.card.over .ch .shr { position: relative; } .card.over .ch .shr::after { content: ''; position: absolute; inset: -4px; }
 /* 6.9: a fold for background text on a card (the Strain Assault card) */
 details.more { margin: 6px 0 0; } details.more > summary { font-family: var(--f-pix); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); cursor: pointer; list-style: none; padding: 9px 0; min-height: 26px; } details.more > summary::-webkit-details-marker { display: none; } details.more > summary::before { content: '+ '; color: var(--core); } details.more[open] > summary::before { content: '− '; }
 .entg b { font-family: var(--f-term); font-weight: 400; font-size: 17px; line-height: 1; position: relative; }
@@ -1717,7 +1719,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING: 15 LESSONS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING: 15 LESSONS + SHARE CARD';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -20398,6 +20400,150 @@ const UI = (() => {
     } catch (e) {}
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  // ---------- Dec 1 2026: the share card (Nic: "Let's do it"). One 1200x675 image of the run, then the share sheet ----------
+  // Web Share with a file works in Safari and in the app's WKWebView (iOS 14+). The file goes alone: WebKit drops the files
+  // when text rides along. The image is built when the run-end card opens, so a tap opens the sheet at once (iOS wants the
+  // share call inside the tap). The card's text and look are DRAFTS for Nic.
+  const SHARE = { w: 1200, h: 675 };
+  let shareCache = null, lorenzPts = null;
+  function shareData() {
+    const d = { ext: !!G.extracted, wave: G.wave | 0, score: Math.round(G.score || 0), bounties: G.bounties.length, best: !G.daily && G.wave > (G.bestAtStart || 0),
+      seed: ((G.seed >>> 0) ^ Math.imul(G.wave | 0, 2654435761)) >>> 0, daily: null, chaos: CHAOS_LEVELS[G.chaos] ? CHAOS_LEVELS[G.chaos].name : '' };
+    if (G.daily) {
+      const sp = dailySpec(G.daily), S = SECTOR_BY[sp.sector];
+      d.daily = { date: G.daily, nem: nemesisName(Object.assign({}, sp.nemesis)), zone: S ? S.name : '', zcol: S ? S.col : '#b86cff', caps: sp.build ? sp.build.caps.filter(c => TAL[c]).map(c => TAL[c].name) : [], ranked: !!G.rankedRun };
+    }
+    return d;
+  }
+  function lorenz() { // the title screen's attractor, as dots
+    if (lorenzPts) return lorenzPts;
+    const P = []; let x = 0.1, y = 0, z = 0;
+    for (let i = 0; i < 17000; i++) { const dx = 10 * (y - x), dy = x * (28 - z) - y, dz = x * y - 8 / 3 * z; x += dx * 0.002; y += dy * 0.002; z += dz * 0.002; if (i > 1000) P.push(x, z); }
+    return (lorenzPts = P);
+  }
+  function drawShareCard(c, d) {
+    const W = SHARE.w, H = SHARE.h, r = mulberry32(d.seed || 1), rs = getComputedStyle(document.documentElement);
+    const cv = n => rs.getPropertyValue(n).trim(), LOGO = cv('--f-logo') || 'monospace', HEAD = cv('--f-pix') || 'sans-serif', TERM = cv('--f-term') || 'sans-serif';
+    const INK = '#f0ebdc', DIM = '#9d9cbc', CRYO = '#6ae2ff', VOID = '#b86cff', AMBER = '#ffb03a', GOOD = '#59f0b4', BAD = '#ff4d6a';
+    const hash = (a, b) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    const sstep = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const spaced = (txt, x, y, sp, align) => { // canvas letterSpacing is not in every WebKit: one letter at a time
+      let w = 0; for (const ch of txt) w += c.measureText(ch).width + sp; w -= sp;
+      let px = align === 'right' ? x - w : x; for (const ch of txt) { c.fillText(ch, px, y); px += c.measureText(ch).width + sp; } return w;
+    };
+    const fit = (txt, wt, fam, size, maxW) => { let s = size; c.font = `${wt} ${s}px ${fam}`; while (s > 12 && c.measureText(txt).width > maxW) { s -= 2; c.font = `${wt} ${s}px ${fam}`; } return s; };
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    // the sky: the hangar's dark, a nebula behind the attractor, dust and stars
+    c.fillStyle = '#07080f'; c.fillRect(0, 0, W, H);
+    const AX = 900 + (r() - 0.5) * 30, AY = 300 + (r() - 0.5) * 20;
+    for (const [col, a, rad, ox, oy] of [[VOID, 0.2, 420, 40, -20], [CRYO, 0.08, 300, -160, 80], [BAD, 0.06, 260, 120, -170], [VOID, 0.1, 360, -420, 260]]) {
+      const x = AX + ox + (r() - 0.5) * 120, y = AY + oy + (r() - 0.5) * 80, g = c.createRadialGradient(x, y, 0, x, y, rad);
+      const rgb = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)).join(',');
+      g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    }
+    for (let i = 0; i < 2600; i++) { const x = (r() * W / 3 | 0) * 3, y = (r() * H / 3 | 0) * 3; c.fillStyle = `rgba(150,120,220,${(0.02 + r() * 0.05).toFixed(3)})`; c.fillRect(x, y, 3, 3); }
+    for (let i = 0; i < 150; i++) {
+      const x = r() * W | 0, y = r() * H | 0, big = r() < 0.08, col = [INK, CRYO, VOID, AMBER][r() < 0.7 ? 0 : 1 + (r() * 3 | 0)];
+      c.globalAlpha = 0.25 + r() * 0.55; c.fillStyle = col; c.fillRect(x, y, big ? 2 : 1, big ? 2 : 1);
+      if (big) { c.globalAlpha *= 0.5; c.fillRect(x - 3, y, 8, 1); c.fillRect(x + 1, y - 3, 1, 8); }
+    }
+    c.globalAlpha = 1;
+    // the attractor: cyan lobe left, violet lobe right, as on the title screen
+    { const P = lorenz(), an = -0.3 + (r() - 0.5) * 0.08, ca = Math.cos(an), sa = Math.sin(an), n = P.length / 2;
+      for (let i = 0; i < n; i++) {
+        if (hash(i >> 4, 7) < 0.3) continue; // dashes, so the rings read as dotted lines
+        const u = P[i * 2] * 10.5, v = (P[i * 2 + 1] - 25) * 8, x = AX + u * ca - v * sa, y = AY - (u * sa + v * ca), f = sstep(-150, 150, P[i * 2] * 10.5);
+        const R = 106 + (184 - 106) * f | 0, Gc = 226 + (108 - 226) * f | 0, hot = Math.abs(P[i * 2]) < 2.5 && hash(i, 3) < 0.25, big = hash(i, 13) < 0.12;
+        c.fillStyle = hot ? 'rgba(240,235,220,0.75)' : `rgba(${R},${Gc},255,${(0.45 + 0.4 * hash(i >> 2, 11)).toFixed(2)})`; c.fillRect(Math.round(x), Math.round(y), big ? 2 : 1, big ? 2 : 1);
+      }
+    }
+    // the title: LAST, then GRADIENT shading cream to cyan to violet and breaking into pixels toward the attractor
+    const TX = 64, fs = 88;
+    c.font = `700 ${Math.round(fs * 0.42)}px ${LOGO}`; c.fillStyle = INK; spaced('LAST', TX + 3, 86, Math.round(fs * 0.42 * 0.5));
+    { const word = 'GRADIENT'; c.font = `700 ${fs}px ${LOGO}`;
+      const mt = c.measureText(word), wd = Math.ceil(mt.width), asc = Math.ceil(mt.actualBoundingBoxAscent || fs * 0.62), off = 4, hc = 5, BY = 176;
+      const src = document.createElement('canvas'); src.width = wd + off * 2; src.height = asc; const sc = src.getContext('2d');
+      const fr = document.createElement('canvas'); fr.width = src.width; fr.height = asc; const fc = fr.getContext('2d');
+      fc.font = c.font; fc.fillStyle = BAD; fc.fillText(word, off * 2, asc); fc.fillStyle = CRYO; fc.fillText(word, 0, asc);
+      fc.globalCompositeOperation = 'destination-in'; const fm = fc.createLinearGradient(off, 0, off + wd, 0); fm.addColorStop(0.4, '#000'); fm.addColorStop(0.8, 'rgba(0,0,0,0.12)'); fc.fillStyle = fm; fc.fillRect(0, 0, fr.width, asc);
+      const mn = document.createElement('canvas'); mn.width = wd; mn.height = asc; const mc = mn.getContext('2d');
+      mc.font = c.font; mc.fillStyle = '#fff'; mc.fillText(word, 0, asc); mc.globalCompositeOperation = 'source-atop';
+      const g = mc.createLinearGradient(0, 0, wd, 0); g.addColorStop(0, INK); g.addColorStop(0.36, INK); g.addColorStop(0.62, CRYO); g.addColorStop(0.86, VOID); g.addColorStop(1, VOID); mc.fillStyle = g; mc.fillRect(0, 0, wd, asc);
+      sc.drawImage(fr, 0, 0); sc.drawImage(mn, off, 0);
+      // amber glow under the solid part of the word
+      const gl = document.createElement('canvas'); gl.width = W; gl.height = H; const gc = gl.getContext('2d');
+      gc.font = c.font; gc.shadowColor = 'rgba(255, 176, 58, 0.34)'; gc.shadowBlur = 28; gc.shadowOffsetX = 10000; gc.fillText(word, TX - 10000, BY); gc.shadowColor = 'transparent';
+      gc.globalCompositeOperation = 'destination-in'; const gm = gc.createLinearGradient(TX, 0, TX + wd, 0); gm.addColorStop(0.3, '#000'); gm.addColorStop(0.85, 'rgba(0,0,0,0)'); gc.fillStyle = gm; gc.fillRect(0, 0, W, H);
+      c.drawImage(gl, 0, 0);
+      const px = sc.getImageData(0, 0, src.width, src.height).data, cols = Math.ceil(src.width / hc), rows = Math.ceil(asc / hc);
+      const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], ox = TX - off, oy = BY - asc;
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        let lit = false;
+        for (let yy = y * hc; yy < Math.min(asc, y * hc + hc) && !lit; yy++) for (let xx = x * hc; xx < Math.min(src.width, x * hc + hc); xx++) if (px[(yy * src.width + xx) * 4 + 3] > 40) { lit = true; break; }
+        if (!lit) continue;
+        const u = (x * hc + hc / 2 - off) / wd, f = sstep(0.6, 1.22, u), th = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 * 0.62 + hash(x, y) * 0.38, sx = x * hc, sy = y * hc;
+        if (th >= f) { c.globalAlpha = 1 - 0.4 * f; c.drawImage(src, sx, sy, hc, hc, ox + sx, oy + sy, hc, hc); continue; }
+        if (f > 0.8 && hash(y, x) < 0.4) continue;
+        const p = 0.12 + 0.8 * hash(x + 91, y + 7) * f, ja = hash(x + 41, y + 3) * 6.283, jr = 30 + 160 * hash(x + 17, y + 71);
+        const tx = AX + Math.cos(ja) * jr, ty = AY + Math.sin(ja) * jr * 0.7, qx = ox + sx + (tx - ox - sx) * p, qy = oy + sy + (ty - oy - sy) * p * 0.6;
+        const sz = Math.max(2, Math.round(hc * (1 - 0.65 * p))); c.globalAlpha = (1 - 0.35 * f) * (1 - 0.6 * p);
+        c.drawImage(src, sx, sy, hc, hc, Math.round(qx), Math.round(qy), sz, sz);
+      }
+      c.globalAlpha = 1;
+    }
+    // the result: how it ended and where
+    const head = d.ext ? 'EXTRACTED' : 'CORE DESTROYED', where = d.daily ? 'DAILY HUNT · ' + d.daily.date : (d.chaos || '').toUpperCase();
+    c.font = `700 26px ${HEAD}`; c.fillStyle = d.ext ? GOOD : BAD; const hw = spaced(head, TX, 246, 3);
+    if (where) { c.fillStyle = d.daily ? VOID : AMBER; c.font = `600 22px ${HEAD}`; spaced('·  ' + where, TX + hw + 14, 246, 2); }
+    // the numbers: Wave is the hero, Score beside it
+    const NY = d.daily ? 300 : 330; // with no Daily rows below, the numbers sit lower and larger
+    c.font = `600 20px ${HEAD}`; c.fillStyle = DIM; spaced('WAVE', TX + 2, NY, 5);
+    const ws = String(d.wave), wsz = fit(ws, 700, TERM, d.daily ? 168 : 210, d.daily ? 330 : 380);
+    c.font = `700 ${wsz}px ${TERM}`; c.fillStyle = INK; c.fillText(ws, TX - 4, NY + wsz * 0.78);
+    const wW = c.measureText(ws).width, SX = Math.max(TX + 230, TX + wW + 44);
+    c.font = `600 20px ${HEAD}`; c.fillStyle = DIM; spaced('SCORE', SX + 2, NY, 5);
+    const ss = fmt(d.score); const ssz = fit(ss, 700, TERM, 72, Math.max(160, 640 - SX)); c.font = `700 ${ssz}px ${TERM}`; c.fillStyle = AMBER; c.fillText(ss, SX, NY + ssz * 0.82);
+    const tag = d.daily ? (d.daily.ranked ? 'RANKED RUN' : 'PRACTICE RUN') : d.best ? 'NEW BEST WAVE' : '', bt = d.bounties ? `${d.bounties} ${d.bounties === 1 ? 'BOUNTY' : 'BOUNTIES'}` : '';
+    let ty = NY + ssz * 0.82 + 44;
+    if (bt) { c.font = `600 20px ${HEAD}`; c.fillStyle = INK; spaced(bt, SX + 2, ty, 3); ty += 32; }
+    if (tag) { c.font = `700 18px ${HEAD}`; const tw = (() => { let w = 0; for (const ch of tag) w += c.measureText(ch).width + 3; return w + 13; })(); c.fillStyle = d.daily ? VOID : AMBER; c.fillRect(SX, ty - 20, tw, 28); c.fillStyle = '#0b0b12'; spaced(tag, SX + 8, ty + 1, 3); }
+    // the Daily Hunt's day: Nemesis, zone and build, so a friend knows which hunt to race
+    if (d.daily) {
+      const rowsD = [['NEMESIS', d.daily.nem, INK], ['ZONE', d.daily.zone, d.daily.zcol], ['BUILD', d.daily.caps.join(' + '), INK]].filter(x => x[1]);
+      let y = 548 - (rowsD.length - 2) * 30;
+      for (const [k, v, col] of rowsD) {
+        c.font = `600 17px ${HEAD}`; c.fillStyle = DIM; spaced(k, TX + 2, y, 3);
+        const vs = fit(v.toUpperCase(), 600, HEAD, 22, 520); c.font = `600 ${vs}px ${HEAD}`; c.fillStyle = col; spaced(v.toUpperCase(), TX + 112, y, 1); y += 30;
+      }
+    }
+    // the gradient bar, breaking up at its end like the title, and the address
+    for (let x = 0; x < 132; x++) {
+      const u = x / 131, f = sstep(0.72, 1.05, u); if (hash(x, 5) < f) continue;
+      const col = u < 0.36 ? INK : u < 0.62 ? CRYO : VOID; c.globalAlpha = 0.85 - 0.5 * f; c.fillStyle = col; c.fillRect(TX + x * 8, 616, 6, 4);
+    }
+    c.globalAlpha = 1; c.font = `600 18px ${HEAD}`; c.fillStyle = DIM; spaced('LASTGRADIENT.COM', W - 64, 652, 3, 'right');
+    // a light CRT finish: scan lines and a vignette
+    c.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < H; y += 3) c.fillRect(0, y, W, 1);
+    const vg = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  }
+  function shareCanvas(d) { const cv = document.createElement('canvas'); cv.width = SHARE.w; cv.height = SHARE.h; drawShareCard(cv.getContext('2d'), d); return cv; }
+  function shareFile(d) { // built in one go (no toBlob wait), so it also works inside the tap
+    const s = atob(shareCanvas(d).toDataURL('image/png').split(',')[1]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return new File([u], `last-gradient-wave-${d.wave}.png`, { type: 'image/png' });
+  }
+  function prepShare() {
+    shareCache = null; const g = G, d = shareData(), F = document.fonts, go = () => { try { if (G === g) shareCache = { g, file: shareFile(d) }; } catch (e) {} };
+    const wait = F && F.load ? Promise.all(['700 40px Silkscreen', "600 20px 'Oxanium Head'", "700 20px 'Oxanium Head'", '700 40px Oxanium'].map(f => F.load(f))).catch(() => {}) : Promise.resolve();
+    wait.then(() => setTimeout(go, 400)); // after the card has landed and counted up
+  }
+  function shareRun() {
+    if (!G) return;
+    let f = shareCache && shareCache.g === G ? shareCache.file : null;
+    try { if (!f) f = shareFile(shareData()); } catch (e) { toast('SHARE', 'The image could not be made on this device', '#ff4d6a', true, 'tip'); return; }
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(() => {}); return; } } catch (e) {}
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('SHARE CARD SAVED', 'The image is in your downloads', '#59f0b4', true, 'tip');
+  }
   function openNews() {
     const N = WHATS_NEW;
     modal(`<div class="card news"><div class="ch"><h2>${esc(N.title)}</h2><span class="note">Version ${esc(N.ver)}</span><button class="x" data-act="newsDone" aria-label="Close">✕</button></div>
@@ -20561,7 +20707,8 @@ const UI = (() => {
     askReview();
     const N = G.newNemesis, ranked = !!G.rankedRun;
     if (G.daily) prepHuntCode();
-    modal(`<div class="card over"><div class="ch">${G.extracted ? '<h2 class="good">Extracted</h2>' : '<h2 class="bad">Core Destroyed</h2>'}<span class="note">${G.daily ? 'Daily Hunt · ' + esc(G.daily) : CHAOS_LEVELS[G.chaos] ? CHAOS_LEVELS[G.chaos].name : ''}</span></div>
+    prepShare();
+    modal(`<div class="card over"><div class="ch">${G.extracted ? '<h2 class="good">Extracted</h2>' : '<h2 class="bad">Core Destroyed</h2>'}<span class="note">${G.daily ? 'Daily Hunt · ' + esc(G.daily) : CHAOS_LEVELS[G.chaos] ? CHAOS_LEVELS[G.chaos].name : ''}</span><button class="btn small shr" data-act="shareRun" aria-label="Share this run as an image">Share</button></div>
       ${G.extracted ? '' : `<p class="storyend">${esc(storyEnd(G.wave))}</p>`}
       <div class="bigstats"><span>Wave<b>${G.wave}</b></span><span>Score<b>${fmt(G.score)}</b></span><span>XP<b>+${fmt(G.xpEarned)}</b></span><span>${G.daily ? 'Bounties' : 'Levels'}<b>${G.daily ? G.bounties.length : '+' + gained}</b></span></div>
       ${G.rankUp ? `<div class="rankup reveal"><img src="${rankImgURL('r', G.rankUp.step)}" alt=""><div><b>RANK UP</b><span>${esc(G.rankUp.name)}</span></div></div>` : ''}
@@ -21674,6 +21821,7 @@ const UI = (() => {
       case 'fineSet': { try { localStorage.setItem('entropy.fine', FINE > 1 ? '1' : '1.5'); } catch (e) {} location.reload(); break; }
       case 'logsCopy': { const t = earlierLogs().join('\n\n==== EARLIER RUN ====\n'); if (t) copyText(t); break; }
       case 'logSave': { const t = lastLogText(); if (t) saveText(t); break; }
+      case 'shareRun': shareRun(); break;
       case 'assaultDone': PROF.seenAssault = true; Save.save(); closeModal(); if (G && !G.over) G.paused = false; break;
       case 'evoDone': PROF.seenEvo = true; Save.save(); closeModal(); if (G && !G.over) G.paused = false; break;
       case 'news': openNews(); break;
@@ -22029,7 +22177,7 @@ const UI = (() => {
     fbFlush, openFeedback, // 6.9 Send Feedback
     get screen() { return screen; }, get modalOpen() { return modalOpen; }, get coachHold() { return Coach.hold; }, get coachFF() { return Coach.ff; }, hudNow: () => updateHud(true), coach: Coach,
     // test hooks (test/uiaudit.py opens every screen through these)
-    _dbg: { keepOutRects, zoneBanner, startLesson: id => startTut(id), askReview: () => askReview(), openManual, openLegal, benchOpen: () => Bench.open(), benchState: () => Bench.state, startMove, openSetup, openHelp, openSettings, openArchive, openHall, openPause, openReport, openAssault, openEvo, openThreat, updateHud, openHunt, watchRun, endWatch, huntCode, readHuntCode, renderSetup, setup: () => setup, openNews, openGameOver, openStudio, openNova, openTransfer, openTower, openCore, openBuild, openEnemy, enemyCard, introCard, wantedPoster, closeModal, modal, selectProbe, probeEnd, probeCmd: () => prCmd },
+    _dbg: { keepOutRects, zoneBanner, startLesson: id => startTut(id), askReview: () => askReview(), openManual, openLegal, benchOpen: () => Bench.open(), benchState: () => Bench.state, startMove, openSetup, openHelp, openSettings, openArchive, openHall, openPause, openReport, openAssault, openEvo, openThreat, updateHud, openHunt, watchRun, endWatch, huntCode, readHuntCode, shareData, shareCard: d => shareCanvas(d).toDataURL('image/png'), shareRun, shareReady: () => !!(shareCache && shareCache.g === G), renderSetup, setup: () => setup, openNews, openGameOver, openStudio, openNova, openTransfer, openTower, openCore, openBuild, openEnemy, enemyCard, introCard, wantedPoster, closeModal, modal, selectProbe, probeEnd, probeCmd: () => prCmd },
   };
 })();
 
