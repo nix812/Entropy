@@ -1717,7 +1717,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 · SAME AS LIVE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING: 15 LESSONS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -1850,6 +1850,13 @@ if(a==='fill'&&pick.length){done(function(){fill(pick.slice());});}});
 // ===================== ENTROPY — DATA =====================
 'use strict';
 const VERSION = '6.21.3';
+// Nov 29 (Nic, after the first TestFlight upload: "I want to do whatever is cleanest and what most professional developers do").
+// Two numbers, as most games have. STORE_VERSION is the public version: the one on the App Store page (MARKETING_VERSION in
+// Xcode). It changes only with a store release (1.0, 1.0.1, 1.1) and must be set to the same value in both places. VERSION above
+// is the build: it counts every release of the game's code and is what the run logs, the Changelog and the Wiki use. Players see
+// both, as "1.0 (6.21.2)".
+const STORE_VERSION = '1.0';
+const VERLABEL = STORE_VERSION + ' (' + VERSION + ')';
 // 6.9 feedback: the web address reports are sent to (Nic's Google Sheet script, tools/feedback/Code.gs). Empty = the Send Feedback
 // buttons are hidden. It only accepts reports; it never returns data.
 const FEEDBACK_URL = 'https://script.google.com/macros/s/AKfycby80NZ6Bha7fXQfycaMoAs-SDpmcekOb6pGQkDgvMTEd14D_4Et3CJvKfeLSV9YU-ub/exec'; // Nov 11 2026: the web app of the sheet "Last Gradient Feedback" in Nic's lastgradient.com Workspace
@@ -2562,64 +2569,47 @@ const DAILY_WAVE = 40;
 const STORE_URL = '';
 const LG_DEMO = typeof window !== 'undefined' && !window.LG_APP && (!!window.LG_DEMO || /[?&]demo=1\b/.test((window.location && window.location.search) || ''));
 const dailyOpen = () => !LG_DEMO && (typeof PROF === 'undefined' || !PROF || (PROF.bestWave || 0) >= DAILY_WAVE || (PROF.nova || 0) >= 1 || !!(PROF.daily && PROF.daily.date) || !!(PROF.runSnap && PROF.runSnap.rec));
+// Nov 29 Training merge (Nic: "The training seems redundant and I think we can combine some of the lessons"; plan doc approved the
+// same evening): 24 lessons became 15. Basic Training already teaches building, upgrades, specs, power, Lift Off, moving, veterans, the
+// probe, the Entropy gauge, the Most Wanted and Extract, so the lessons that repeated those are gone or folded in. Old id -> new id
+// (LESSON_MERGE, applied once to each save by the UI): upgrades, overcharge -> power; veterans -> towers; probe -> salvage; assault ->
+// swarm; hunt -> bosses; techniques -> mastery; daily -> meta; meta also counts for talents2; lift has no successor.
+const LESSON_MERGE = { upgrades: ['power'], overcharge: ['power'], veterans: ['towers'], probe: ['salvage'], assault: ['swarm'], hunt: ['bosses'], techniques: ['mastery'], daily: ['meta'], meta: ['talents2'], lift: [] };
 const LESSONS = [
   { id: 'towers', track: 'basics', bench: { m: 'Build two towers of different elements', s: ['reach', 0.7] }, title: 'Towers and Elements', blurb: 'What each tower is for, and why element matters.',
-    what: 'Every tower has an element: Kinetic, Thermal, Cryo, Arc or Void. Enemies resist some and are weak to others.', when: 'Every build. The Threat Board says what the next wave is weak to.', todo: 'Read the role line on each card. Build the counter the Threat Board names. Mix elements.',
+    what: 'Every tower has an element: Kinetic, Thermal, Cryo, Arc or Void. Enemies resist some and are weak to others. Towers of different elements side by side resonate: +8% damage each.', when: 'Every build. The Threat Board says what the next wave is weak to.', todo: 'Read the role line on each card. Build the counter the Threat Board names. Mix elements.',
     real: 'In a run: check the Threat Board between waves and build the counter it names.',
     run: { credits: 380, grid: 6, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame'], waves: [[['flyer', 7, 1.3, 0.9], ['drone', 4, 1.2, 0.8]], [['swarmer', 16, 0.2, 1], ['drone', 4, 1, 0.8]]] } },
-  { id: 'upgrades', track: 'basics', bench: { m: 'Specialize the Pulse Blaster and sell the Cryo Emitter', s: null }, title: 'Upgrades, Specs and Selling', blurb: 'Make a tower stronger, pick its spec, and sell towers you do not use.',
-    what: 'Tap a built tower to open its panel. Upgrade raises its level: more damage and a random bonus (an affix). At LV 3 you pick one of two specs permanently. LV 5 is the highest level. After that, a tower can Ascend to gain a perk. A tower in the wrong spot can Move for a small fee and keep its upgrades, or be sold for 70% of what you put in.', when: 'When power is full, or a tower already sits in the right spot.', todo: 'Upgrade the tower doing the most work. The arrow over a tower means you can afford its best upgrade. Sell towers that stay idle.',
-    real: 'In a run: follow the arrow. When power is full, upgrade instead of building.',
-    run: { credits: 1400, grid: 5, towers: ['pulse', 'rail', 'cryo'], pre: [['towers', [['pulse', 3], ['rail', 5, 1], ['cryo', 1]]]], waves: [[['drone', 8, 1, 1.2], ['tank', 2, 2, 1]]] } },
-  { id: 'power', track: 'basics', bench: { m: 'Expand the reactor', s: null }, title: 'Power, Reactor and Core', blurb: 'The power grid, expanding it, and upgrading the core.',
-    what: 'Each tower draws 1 power. Capacity grows by 1 every 3 waves; the reactor adds more for credits. The core has its own upgrades: Battery (its gun, and a docked tower), Shield, Hull and Uplink.', when: 'When the power readout is full and you still have credits.', todo: 'Upgrade towers first. Expand the reactor when you have credits to spare. Hull makes the core sturdier, Uplink recharges abilities faster.',
-    real: 'In a run: when the grid is full, upgrade. Late in the run, spend spare credits on the reactor and the core’s Hull.',
-    run: { credits: 1600, grid: 3, towers: ['pulse', 'rail', 'cryo'], pre: [['towers', [['pulse', 2], ['rail', 1], ['cryo', 1]]]], waves: [[['drone', 10, 1, 1.2]]] } },
-  { id: 'lift', track: 'basics', bench: { m: 'Dock the core on a tower and move a tower', s: null }, title: 'Lift Off and Docking', blurb: 'Fly the core, dock it on a tower, link and move towers.',
-    what: 'Your core can fly. Tap Lift Off, pick a landing spot and read the preview. Land on an attack tower to dock it as a second gun at ×2 damage and +1 range. The core’s own gun keeps firing. The landed core links its 3 nearest attack towers within 4 tiles (+10% damage and attack rate each). Any tower can Move from its panel.', when: 'Whenever the swarm changes: a new road, a strain warded against your main element, a boss on the way. After a landing, Lift Off recharges for 3 waves.', todo: 'Dock on the tower that answers the next wave. Read the road line in the preview: a shorter road means enemies arrive sooner. Move stranded towers instead of selling them.',
-    real: 'In a run: dock where the next wave hurts most, then move towers into link reach.',
-    run: { credits: 260, grid: 6, towers: ['pulse', 'rail', 'cryo'], pre: [['road', [['rail', 3, 0.78, 1], ['pulse', 2, 0.66], ['pulse', 2, 0.42]]]], waves: [[['drone', 6, 1.6, 1.4], ['tank', 2, 3.2, 1.2]]] } },
-  { id: 'overcharge', track: 'basics', bench: { m: 'Overcharge a tower', s: null }, title: 'Overcharge', blurb: 'Put spare power into one tower.',
-    what: 'Overcharge spends spare power on a tower: +35% damage per step, 1 power per step.', when: 'When you have power left over and one tower doing most of the work.', todo: 'Open the tower panel and tap +1, +2 or +3. Tap the power readout to Overcharge your top tower in one go.',
-    real: 'In a run: never leave power unused. Overcharge your best tower.',
-    run: { credits: 300, grid: 5, towers: ['pulse', 'rail', 'cryo'], pre: [['towers', [['rail', 2], ['pulse', 1]]]], waves: [[['drone', 10, 0.9, 1.4], ['tank', 2, 2, 1]]] } },
-  { id: 'abilities', track: 'basics', bench: { m: 'Use all five abilities', s: ['akills', 8] }, title: 'Abilities and Charges', blurb: 'Strike, Stasis, Frenzy, Nova and Scan.',
+  { id: 'power', track: 'basics', bench: { m: 'Expand the reactor and Overcharge a tower', s: null }, title: 'Power, Overcharge and Selling', blurb: 'The power grid, expanding it, Overcharge, and selling towers.',
+    what: 'Each tower draws 1 power. Capacity grows by 1 every 3 waves; the reactor adds more for credits. Overcharge spends spare power on a tower: +35% damage per step, 1 power per step. A tower in the wrong spot can Move for a small fee and keep its upgrades, or be sold for 70% of what you put in.', when: 'When the power readout is full and you still have credits, or when you have power left over.', todo: 'Upgrade towers first. Expand the reactor when you have credits to spare. Open the tower panel and tap +1, +2 or +3. Tap the power readout to Overcharge your top tower in one go. Sell towers that stay idle.',
+    real: 'In a run: when the grid is full, upgrade. Never leave power unused: Overcharge your best tower.',
+    run: { credits: 1600, grid: 3, towers: ['pulse', 'rail', 'cryo'], pre: [['towers', [['rail', 2], ['pulse', 1], ['cryo', 1]]]], waves: [[['drone', 10, 1, 1.2]]] } },
+  { id: 'abilities', track: 'basics', bench: { m: 'Use Stasis, Frenzy, Nova and Scan', s: ['akills', 8] }, title: 'Abilities and Charges', blurb: 'Strike, Stasis, Frenzy, Nova and Scan.',
     what: 'Five abilities on the left rail, each on its own cooldown. Strike hits an area, Stasis freezes everything, Frenzy speeds up your towers, Nova damages every enemy, Scan reveals cloaked enemies and marks the largest threat.', when: 'On a dense pack, a boss, or a wave that is leaking.', todo: 'A full charge slot does not recharge further. Crates and bosses add extra charges that stack.',
     real: 'In a run: use charges on the waves that leak. Charges recharge.',
     run: { start: 12, credits: 200, grid: 6, towers: ['pulse', 'rail', 'cryo'], abil: ['strike', 'nova', 'stasis', 'overclock', 'scan'], pre: [['towers', [['pulse', 3], ['rail', 3], ['cryo', 2]]], ['abil', ['strike', 'nova', 'stasis', 'overclock', 'scan'], 1]],
       waves: [[['swarmer', 16, 0.15, 0.8], ['phantom', 4, 1.4, 0.8], ['drone', 8, 0.7, 0.8]]] } },
-  { id: 'swarm', track: 'advanced', bench: { m: 'Build a Rail Lance against the Plating', s: null }, title: 'The Swarm Adapts', blurb: 'Genes, the Threat Board, Arms Race and DNA.',
-    what: 'The swarm breeds against your defense. Enemies that get furthest pass on their genes (Plating, Shell, Ward, Haste…). Marks on each enemy show its genes.', when: 'From Wave 8 on Normal. The Threat Board shows what it is breeding and why.', todo: 'Open the Threat Board between waves. When a gene climbs, build its counter. Mixed elements give the swarm less to adapt to.',
-    real: 'In a run: when the Threat chip pulses, open it and answer the top gene.',
-    run: { start: 10, credits: 500, grid: 6, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil'], pre: [['towers', [['pulse', 3], ['pulse', 2], ['rail', 2]]]],
-      waves: [[['drone', 12, 0.8, 0.8, { genes: ['plating'], share: 0.6 }], ['swarmer', 8, 0.25, 0.8, { genes: ['haste'], share: 0.5 }]], [['drone', 12, 0.8, 0.8, { genes: ['plating'], share: 0.7 }], ['tank', 2, 2, 0.6]]] } },
-  { id: 'hunt', track: 'advanced', bench: { m: 'Kill the bounty boss and extract', s: null }, title: 'Bounties and the Purse', blurb: 'Most Wanted, the Bounty Purse, Extract or jump.',
-    what: 'Each run posts a Most Wanted boss. Killing it claims the bounty. Some of your XP is held in the Bounty Purse. Extract deposits all of it and ends the run as a win. A jump door takes you to a new zone for a larger purse. If the core falls later, you keep 30%.', when: 'Every 20 waves.', todo: 'Extract when the run is at risk. Jump when your defense is strong: Steady, Hot and Deadly doors multiply the purse more.',
-    real: 'In a run: extract when your last waves were close calls; jump when they were easy.',
-    run: { start: 18, credits: 300, grid: 7, towers: ['pulse', 'rail', 'cryo'], boss: { id: 'behemoth', mod: 'hasted', hp: 4000, w: 2 }, pre: [['towers', [['rail', 4, 1], ['pulse', 4, 1], ['pulse', 3], ['cryo', 3]]]],
-      waves: [[['drone', 10, 0.8, 0.5]], [['drone', 4, 1, 0.5], ['boss', 1, 3, 1]]] } },
-  { id: 'salvage', track: 'basics', bench: { m: 'Claim a crate', s: null }, title: 'Crates and Salvage', blurb: 'Loot on the map, and the pirates who want it.',
-    what: 'Drop ships leave crates on the map: credits, ability charges or tokens. Crates disappear after a while. Golden crates pay more. Cursed crates carry a penalty.', when: 'From Wave 3, between and during waves.', todo: 'Tap a crate to claim it. A tower next to a crate collects it for you. Shoot down pirate skiffs before they fly off with one.',
+  { id: 'salvage', track: 'basics', bench: { m: 'Claim a crate', s: null }, title: 'Crates, Pirates and the Probe', blurb: 'Loot on the map, the pirates who want it, and probe upgrades.',
+    what: 'Drop ships leave crates on the map: credits, ability charges or tokens. Crates disappear after a while. Golden crates pay more. Cursed crates carry a penalty. Your probe loots wrecks, gas clouds and rocks. Upgrades (Armor, Engine, Lance and more) make it tougher and let it fight back.', when: 'From Wave 3, between and during waves.', todo: 'Tap a crate to claim it. A tower next to a crate collects it for you. Shoot down pirate skiffs before they fly off with one. Buy the Lance before you send the probe to a guarded site.',
     real: 'In a run: tap crates as they land, or build next to where they drop.',
-    run: { credits: 200, grid: 4, towers: ['pulse', 'rail', 'cryo'], pre: [['towers', [['pulse', 2]]], ['cache']], waves: [[['drone', 6, 1.2, 1]]] } },
-  { id: 'probe', track: 'basics', bench: { m: 'Loot two sites, one of them guarded, without losing the probe', s: null }, title: 'Probe and Loot Sites', blurb: 'Your free scout: wrecks, gas clouds, rocks and the drones guarding them.',
-    what: 'The probe sits on the core. Select it and tap a site to send it: it salvages a wreck, harvests a gas cloud or mines a rock, then flies home on its own and banks the cargo at the core. Red drones guard some sites and shoot it. Upgrades (Armor, Engine, Lance and more) make it tougher and let it fight back.', when: 'From Wave 2, all run long.', todo: 'Keep it busy between waves. Send it to unguarded sites first. Buy the Lance before you send it to a guarded one.',
-    real: 'In a run: whenever the probe is home and a site is up, send it.',
-    run: { credits: 300, grid: 5, towers: ['pulse', 'rail', 'cryo'], probe: 1, pre: [['towers', [['pulse', 3], ['rail', 2]]]],
-      sites: [{ n: 1, w: 1, k: 'wreck', dx: 6, dy: 5, val: 160, g: 0 }, { n: 2, w: 2, k: 'wreck', dx: -9, dy: -6, val: 240, g: 1 }],
-      waves: [[['drone', 8, 1.6, 1.2]], [['drone', 10, 1.4, 1.2], ['swarmer', 6, 0.4, 1]], [['drone', 8, 1.2, 1.3]]] } },
-  { id: 'veterans', track: 'advanced', bench: { m: 'Pick a veteran mutation', s: null }, title: 'Veterans, Affixes, Resonance', blurb: 'Towers that earn ranks, and where to put them.',
-    what: 'Towers that fight earn veteran ranks; each rank offers a mutation. Affixes are the bonuses a tower rolls on upgrades. Towers of different elements side by side resonate: +8% damage each.', when: 'Whenever the Ready button shows a count; whenever you place a tower.', todo: 'Tap Ready: it walks you through every waiting tower (a gold star marks each). Pick a mutation. Build mixed elements next to each other.',
-    real: 'In a run: clear veteran picks between waves; pair Kinetic with Cryo or Arc side by side.',
-    run: { credits: 300, grid: 5, towers: ['pulse', 'rail', 'cryo'], pre: [['towers', [['pulse', 2], ['cryo', 1]]], ['vet', 0]], waves: [[['drone', 8, 1, 1]]] } },
+    run: { credits: 200, grid: 4, towers: ['pulse', 'rail', 'cryo'], probe: 1, pre: [['towers', [['pulse', 2]]], ['cache']], waves: [[['drone', 6, 1.2, 1]]] } },
+  { id: 'swarm', track: 'advanced', bench: { m: 'Build the counter tower before the strain lands', s: null }, title: 'The Swarm and Strain Assaults', blurb: 'Genes, the Threat Board, and the wave the swarm builds to beat you.',
+    what: 'The swarm breeds against your defense. Enemies that get furthest pass on their genes (Plating, Shell, Ward, Haste…). Marks on each enemy show its genes. Every few waves the swarm reads your defense and sends one strain built to beat it. It is announced a wave ahead, and selling is free (a refit) until it lands. If you hold it, the strain is defeated: +1 power and a bounty.', when: 'From Wave 8 on Normal. Assaults: from Wave 14, every 8 waves.', todo: 'Open the Threat Board between waves. When a gene climbs, build its counter. Mixed elements give the swarm less to adapt to. When the Threat chip turns red, open it, read the strain’s genes, and swap towers for their counters while selling is free.',
+    real: 'In a run: when the Threat chip pulses, open it and answer the top gene. A red Threat chip means refit now, while selling is free.',
+    run: { start: 14, credits: 600, grid: 7, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil'], pre: [['towers', [['pulse', 3], ['pulse', 3], ['rail', 2]]], ['assault']], waves: [[['drone', 14, 0.6, 0.45], ['swarmer', 6, 0.3, 0.5]], [['drone', 6, 1, 0.4]]] } },
+  { id: 'bosses', track: 'advanced', bench: { m: 'Kill the bounty boss and extract', s: null }, title: 'Bosses, Bounties and the Purse', blurb: 'Every tenth wave, what it pays, and how a run ends.',
+    what: 'A boss lands every 10 waves. It has phases and powers, and if it reaches the core the run ends. Killing one pays a boon: one of three permanent bonuses. A boss or strain that ends your run becomes your Nemesis and comes back next run. Each run posts a Most Wanted boss. Killing it claims the bounty. Some of your XP is held in the Bounty Purse. Extract deposits all of it and ends the run as a win. A jump door takes you to a new zone for a larger purse. If the core falls later, you keep 30%.', when: 'Wave 10, 20, 30… The Most Wanted: every 20 waves.', todo: 'Save Strike and Stasis for bosses. Plated bosses need Rail, Lens or Burn. Pick the boon that fits your build. Extract when the run is at risk. Jump when your defense is strong: Steady, Hot and Deadly doors multiply the purse more.',
+    real: 'In a run: hold your abilities for the boss wave. Extract when your last waves were close calls; jump when they were easy.',
+    run: { start: 18, credits: 300, grid: 7, towers: ['pulse', 'rail', 'cryo'], abil: ['strike', 'stasis'], boss: { id: 'behemoth', mod: 'hasted', hp: 4000, w: 2 }, pre: [['towers', [['rail', 4, 1], ['pulse', 4, 1], ['pulse', 3], ['cryo', 3]]], ['abil', ['strike', 'stasis'], 1]],
+      waves: [[['drone', 10, 0.8, 0.5]], [['drone', 4, 1, 0.5], ['boss', 1, 3, 1]]] } },
   { id: 'support', track: 'advanced', bench: { m: 'Build a Relay Pylon and a Credit Forge', s: null }, title: 'Pylon and Forge', blurb: 'Towers that never shoot.',
     what: 'The Relay Pylon boosts damage and attack speed of towers in its range and reveals cloaked enemies. The Credit Forge pays credits every wave.', when: 'Pylon: when towers are clustered. Forge: early in a long run.', todo: 'Build a Pylon in the middle of a cluster. Build Forges early; they pay for themselves in a few waves.',
     real: 'In a run: one Pylon per tower cluster; Forges before Wave 20.',
     run: { start: 12, credits: 500, grid: 6, towers: ['pulse', 'rail', 'cryo', 'pylon', 'forge'], pre: [['towers', [['pulse', 3], ['rail', 3]]]], waves: [[['drone', 10, 0.8, 0.6], ['phantom', 3, 1.5, 0.6]]] } },
-  { id: 'storms', track: 'advanced', bench: { m: 'Harvest a storm with the probe and draw an Anomaly', s: null }, title: 'Storms and Anomalies', blurb: 'Weather that boosts an element, and the Entropy gauge.',
-    what: 'Storms drift across the map and boost one element: towers of that element inside a storm glow and hit harder. Each storm also hits the enemies under it (lightning, burns, frost, Marks or a reveal), and your probe can harvest a storm for an ability charge. Kills fill the Entropy gauge; when it is full you draw an Anomaly, a permanent twist with an upside and a downside.', when: 'Storms from Wave 6. Anomalies whenever the gauge fills.', todo: 'Tap a storm chip to see what it boosts. Tap the full gauge and pick the Anomaly that suits your build, or Stabilize for score.',
-    real: 'In a run: build into storms of your element; draw Anomalies that match your towers.',
-    run: { start: 8, credits: 300, grid: 5, towers: ['pulse', 'rail', 'cryo', 'missile'], probe: 1, abil: ['strike', 'overclock'], pre: [['towers', [['missile', 2], ['pulse', 2]]], ['storm', 'solar'], ['entropy', 100], ['abil', ['overclock'], 1]], waves: [[['drone', 10, 0.9, 0.7]], [['drone', 10, 0.9, 0.7]]] } },
+  { id: 'storms', track: 'advanced', bench: { m: 'Harvest a storm with the probe', s: null }, title: 'Storms', blurb: 'Weather that boosts an element and hits the enemies under it.',
+    what: 'Storms drift across the map and boost one element: towers of that element inside a storm glow and hit harder. Each storm also hits the enemies under it (lightning, burns, frost, Marks or a reveal), and your probe can harvest a storm for an ability charge.', when: 'Storms from Wave 6.', todo: 'Tap a storm chip to see what it boosts. Send your probe into a storm to harvest it for an ability charge.',
+    real: 'In a run: build into storms of your element.',
+    run: { start: 8, credits: 300, grid: 5, towers: ['pulse', 'rail', 'cryo', 'missile'], probe: 1, abil: ['strike', 'overclock'], pre: [['towers', [['missile', 2], ['pulse', 2]]], ['storm', 'solar'], ['abil', ['overclock'], 1]], waves: [[['drone', 10, 0.9, 0.7]], [['drone', 10, 0.9, 0.7]]] } },
   { id: 'blackhole', track: 'advanced', bench: { m: 'Feed the Black Hole and hit 3 enemies with one Gravity Bomb', s: null }, title: 'Black Hole', blurb: 'It eats the board.',
     what: 'A marker shows where a Black Hole will land, 8 seconds ahead. It lands on your biggest build and pulls every tower within 12 tiles toward it, faster near the center. A tower that reaches the center is swallowed: 2 at first, more in later waves. A tower on a Power Node, or docked under the core, holds. Every enemy killed within 12 tiles of it adds Mass, and so does every enemy that falls in (within 5 tiles). Fill its Mass in 45 seconds and it becomes a White Hole: a Newborn Star stays on the field and lifts the Damage of towers near it, and every tower it ate comes back one level higher. Starved, it keeps them for 2 to 4 waves, scars the ground and spits voidlings. A Strike aimed inside it becomes a Gravity Bomb that drags enemies in.', when: 'From Wave 20, 3 to 5 times in 100 waves. No set waves.', todo: 'Bring the fight to it: kill enemies inside its field. Move your best towers off its center so it cannot swallow them. Save a Strike for it.',
     real: 'In a run: when the marker appears, decide what it may take. Move your best towers off its center, keep the rest firing into its field, and Strike when a pack is close.',
@@ -2629,14 +2619,6 @@ const LESSONS = [
     what: 'Every so often a wormhole opens a new road and the map grows. Nothing can be built within 4 tiles of a wormhole. The wave before it lands is a checkpoint: the next wave waits 90 s. Full refunds, free tower moves, a free respec and Lift Off with no cooldown until it starts.', when: 'At set waves (Normal: 15, 28, 42…).', todo: 'At a checkpoint, move towers (or sell and rebuild) to cover the new road, then tap Next. Resuming fast pays a bonus.',
     real: 'In a run: at a checkpoint, move towers to cover both roads before you resume.',
     run: { credits: 400, grid: 6, towers: ['pulse', 'rail', 'cryo'], pre: [['towers', [['pulse', 2], ['pulse', 1]]], ['lane', 1]], waves: [[['drone', 6, 1.2, 1]], [['drone', 10, 0.9, 1]]] } },
-  { id: 'assault', track: 'advanced', bench: { m: 'Build the counter tower before the strain lands', s: null }, title: 'Strain Assaults', blurb: 'The swarm commits a whole wave to beat you.',
-    what: 'Every few waves the swarm reads your defense and sends one strain built to beat it. It is announced a wave ahead, and selling is free (a refit) until it lands. If you hold it, the strain is defeated: +1 power and a bounty.', when: 'Normal: from Wave 14, every 8 waves.', todo: 'When the Threat chip turns red, open it, read the strain’s genes, and swap towers for their counters while selling is free.',
-    real: 'In a run: a red Threat chip means refit now, while selling is free.',
-    run: { start: 14, credits: 600, grid: 7, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil'], pre: [['towers', [['pulse', 3], ['pulse', 3], ['rail', 2]]], ['assault']], waves: [[['drone', 14, 0.6, 0.45], ['swarmer', 6, 0.3, 0.5]], [['drone', 6, 1, 0.4]]] } },
-  { id: 'bosses', track: 'advanced', bench: { m: 'Kill the boss and pick a boon', s: ['core', 0.5] }, title: 'Bosses, Boons and Nemesis', blurb: 'Every tenth wave, and what it pays.',
-    what: 'A boss lands every 10 waves. It has phases and powers, and if it reaches the core the run ends. Killing one pays a boon: one of three permanent bonuses. A boss or strain that ends your run becomes your Nemesis and comes back next run.', when: 'Wave 10, 20, 30…', todo: 'Save Strike and Stasis for bosses. Plated bosses need Rail, Lens or Burn. Pick the boon that fits your build.',
-    real: 'In a run: hold your abilities for the boss wave.',
-    run: { start: 10, credits: 300, grid: 6, towers: ['pulse', 'rail', 'cryo'], abil: ['strike', 'stasis'], boss: { id: 'queen', hp: 2600 }, pre: [['towers', [['rail', 3], ['pulse', 3], ['pulse', 2], ['cryo', 2]]], ['abil', ['strike', 'stasis'], 1]], waves: [[['drone', 4, 1, 0.6], ['boss', 1, 3, 1]]] } },
   { id: 'market', track: 'advanced', bench: { m: 'Open the Exchange', s: null }, title: 'Black Market and Cash In', blurb: 'What to do with banked credits.',
     what: 'From Wave 10 the Score button opens the Exchange: the Black Market sells three items (restocked after boss waves), and Cash In turns credits into score.', when: 'When credits build up and the grid is full.', todo: 'Check the Market after each boss wave. Cash In only what you can’t spend on towers.',
     real: 'In a run: spend on towers first, the Market second, Cash In last.',
@@ -2646,25 +2628,17 @@ const LESSONS = [
     real: 'In a run: when a Warden walks in, focus it, then sweep the squad.',
     run: { start: 30, credits: 900, grid: 8, towers: ['pulse', 'rail', 'missile', 'flame', 'coil'], abil: ['strike'], pre: [['towers', [['missile', 3], ['pulse', 3], ['rail', 3], ['coil', 2], ['flame', 2]]], ['abil', ['strike'], 1]],
       waves: [[['husk', 6, 0.7, 0.35], ['bulwark', 2, 1.6, 0.35], ['welder', 1, 1, 0.35], ['husk', 4, 0.6, 0.35]], [['warden', 1, 0.6, 0.3, { sq: 1, lead: 1 }], ['husk', 4, 0.35, 0.3, { sq: 1 }], ['bulwark', 2, 0.6, 0.3, { sq: 1 }], ['crawler', 1, 2, 0.3]]] } },
-  { id: 'techniques', track: 'endgame', bench: { m: 'Switch a tower to its Technique', s: null }, title: 'Techniques', blurb: 'Alternate fire modes from your talents.',
-    what: 'A Technique is an alternate fire mode for one tower type, learned with a one-point talent. Each tower then has a Fire row: Standard or the Technique. It is a different job, not an upgrade.', when: 'After you learn one in Talents.', todo: 'Open a tower and switch its Fire mode. Mix modes: one Suppressor slows the group and the Standard Pulse Blasters finish it.',
-    real: 'In a run: switch one tower of a type to its Technique when the wave calls for that job.',
-    need: () => typeof TOWER_FIRE !== 'undefined',
-    run: { credits: 300, grid: 5, towers: ['pulse', 'rail', 'cryo'], build: { tal: { kSupp: 1 }, caps: [], remnants: [], lvl: 1 }, pre: [['towers', [['pulse', 2], ['pulse', 2]]]], waves: [[['drone', 8, 0.8, 1.2], ['swarmer', 8, 0.25, 1]]] } },
-  { id: 'mastery', track: 'endgame', bench: { m: 'Ascend a tower and pick a perk', s: null }, title: 'Ascend Perks and Mastery', blurb: 'Past LV 5, and what each tower earns across runs.',
-    what: 'Past LV 5 a tower Ascends: ×1.15 damage and a choice of three perks that change how it works (a forking beam, ricochets, shattering freezes). Every tower type also has a Mastery: 5 ranks earned across runs from its share of the damage.', when: 'Late in a run, when your best towers are maxed. Mastery: after every run.', todo: 'Ascend the tower doing the most work and pick the perk that fixes its weakness. Try different towers: Mastery pays most for towers that are not your top one.',
+  { id: 'mastery', track: 'endgame', bench: { m: 'Ascend a tower, pick a perk and switch a tower to its Technique', s: null }, title: 'Ascend, Mastery and Techniques', blurb: 'Past LV 5, what each tower earns across runs, and alternate fire modes.',
+    what: 'Past LV 5 a tower Ascends: ×1.15 damage and a choice of three perks that change how it works (a forking beam, ricochets, shattering freezes). Every tower type also has a Mastery: 5 ranks earned across runs from its share of the damage. A Technique is an alternate fire mode for one tower type, learned with a one-point talent. Each tower then has a Fire row: Standard or the Technique. It is a different job, not an upgrade.', when: 'Late in a run, when your best towers are maxed. Mastery: after every run. Techniques: after you learn one in Talents.', todo: 'Ascend the tower doing the most work and pick the perk that fixes its weakness. Try different towers: Mastery pays most for towers that are not your top one. Open a tower and switch its Fire mode. Mix modes: one Suppressor slows the group and the Standard Pulse Blasters finish it.',
     real: 'In a run: pick a perk the moment the Ascend lands; between runs, check Mastery in the Archive.',
-    need: () => typeof PERKS !== 'undefined',
-    run: { start: 12, credits: 2600, grid: 5, towers: ['pulse', 'rail', 'cryo'], pre: [['towers', [['rail', 5, 1], ['pulse', 3]]]], waves: [[['drone', 10, 0.8, 0.8], ['tank', 2, 2, 0.8]]] } },
-  { id: 'daily', track: 'endgame', bench: { m: "Look at today's build", s: null }, title: 'Daily Hunt', blurb: 'One map, one build, everyone.', tour: 1, need: () => dailyOpen(),
-    what: 'Every day has one Daily Hunt: the same map, zone, bounty, Nemesis, talent build and dice for everyone. The build has two Capstones and their towers. Your first run of the day is ranked: best wave first, then score.', when: 'Once a day, from the hangar. Opens once you reach Wave ' + DAILY_WAVE + ' and stays open after a Supernova.', todo: 'Look at today’s build, then start the ranked run. Extract to lock it in, or Push for more score. Share its code to race friends.',
-    real: 'Every day: check today’s build, then play your ranked run.' },
-  { id: 'meta', track: 'endgame', bench: { m: 'Open Talents and the Archive', s: null }, title: 'Talents and Progression', blurb: 'XP, levels, Talents, Capstones, Supernova, ranks, the Archive.',
-    what: 'Runs pay XP (from score and the Bounty Purse). Each level is a talent point. Seven trees: rows open every 3 points, a Capstone at 12 changes how you play. Supernova resets your level and talents for a permanent bonus, an emblem and a wider core light. Your career rank counts every XP you have ever earned, and a Supernova never lowers it. Each rank also needs days served. The Archive keeps what you have met.', when: 'Between runs.', todo: 'Spend points after each run. Go deep in one tree for its Capstone. Tap your rank in the Hangar to see the next one. Check the Archive’s Swarm Collection.',
-    real: 'Between runs: spend your points, then pick a zone and go.', tour: 1 },
-  { id: 'talents2', track: 'endgame', bench: { m: 'Open the Fusion map', s: null }, title: 'Talents Deep Dive', blurb: 'Signatures, Fusions and Capstones.', tour: 1,
-    what: 'Every point in a tree also raises its Signature, an effect only that tree has; deeper points count more. 8 points in each of two trees opens their Fusion: 21 in all, one active per run. 12 points in a tree opens a Capstone, a new way to play, and 16 its tier tower.', when: 'Between runs, once you have points in two trees.', todo: 'Pick two trees that suit your towers and push both to 8 for their Fusion. Read the Signature line on each tree before you commit.',
+    need: () => typeof PERKS !== 'undefined' && typeof TOWER_FIRE !== 'undefined',
+    run: { start: 12, credits: 2600, grid: 5, towers: ['pulse', 'rail', 'cryo'], build: { tal: { kSupp: 1 }, caps: [], remnants: [], lvl: 1 }, pre: [['towers', [['rail', 5, 1], ['pulse', 3], ['pulse', 2]]]], waves: [[['drone', 10, 0.8, 0.8], ['tank', 2, 2, 0.8]]] } },
+  { id: 'talents2', track: 'endgame', bench: { m: 'Open the Fusion map', s: null }, title: 'Talents', blurb: 'XP, levels, Signatures, Fusions and Capstones.', tour: 1,
+    what: 'Runs pay XP (from score and the Bounty Purse). Each level is a talent point. Seven trees: rows open every 3 points. Every point in a tree also raises its Signature, an effect only that tree has; deeper points count more. 8 points in each of two trees opens their Fusion: 21 in all, one active per run. 12 points in a tree opens a Capstone, a new way to play, and 16 its tier tower.', when: 'Between runs, once you have points in two trees.', todo: 'Spend points after each run. Pick two trees that suit your towers and push both to 8 for their Fusion. Read the Signature line on each tree before you commit.',
     real: 'Between runs: open the Fusion map and plan your next two trees.' },
+  { id: 'meta', track: 'endgame', bench: { m: 'Finish the walk-through', s: null }, title: 'Career and the Daily Hunt', blurb: 'The Archive, your rank, Supernova and the Daily Hunt.',
+    what: 'Supernova resets your level and talents for a permanent bonus, an emblem and a wider core light. Your career rank counts every XP you have ever earned, and a Supernova never lowers it. Each rank also needs days served. The Archive keeps what you have met. Every day has one Daily Hunt: the same map, zone, bounty, Nemesis, talent build and dice for everyone. The build has two Capstones and their towers. Your first run of the day is ranked: best wave first, then score.', when: 'Between runs. The Daily Hunt: ' + 'once a day, from the hangar. Opens once you reach Wave ' + DAILY_WAVE + ' and stays open after a Supernova.', todo: 'Tap your rank in the Hangar to see the next one. Check the Archive’s Swarm Collection. Look at today’s build, then start the ranked run. Extract to lock it in, or Push for more score. Share its code to race friends.',
+    real: 'Between runs: check your rank and the Archive. Every day: check today’s build, then play your ranked run.', tour: 1 },
 ];
 const LESSON_BY = Object.fromEntries(LESSONS.map(L => [L.id, L]));
 // 6.15 Pilot Certification (Nic, Nov 14): three tracks, each lesson a Mechanic check (did the thing it teaches) and a Skill check measured
@@ -2677,11 +2651,13 @@ const LESSON_XP = 0.26;
 // 6.16.1 (Nic, Nov 15: "Scale up the advanced training xp as one progresses ... funny pop culture numbers ... add up to some other funny number"):
 // the 11 Advanced lessons pay a fixed, rising amount in Field Manual order. Pi, lucky 7, unlucky 13, 42 (the Answer), 6-7, 69, 88 (miles per hour),
 // 101 (the class), 1-2-3, 404 (not found), 420. Total 1337.14159: leet, with pi's decimals left over. Basics and Endgame keep the LESSON_XP rule.
-const ADV_XP = [3.1415926, 7, 13, 42, 67, 69, 88, 101, 123, 404, 420];
+// Nov 29: 8 Advanced lessons after the merge, the same total: pi, 42 (the Answer), 69, 88 (miles per hour), 99 (problems), 212 (water boils), 404, 420
+const ADV_XP = [3.1415926, 42, 69, 88, 99, 212, 404, 420];
 const ADV_XP_SUM = 1337.1415926;
 // 6.16.1 (Nic, 21:11: "more math funnies on all the other training sessions"). Basics: the Lost numbers (4 8 15 16 23 42), then the Commodore 64
 // and the Commodore 128. Total 300 (Sparta). Endgame, all science fiction: THX 1138, NCC-1701, 2001, Blade Runner 2049, Rush's 2112. Total 9001 (over 9000).
-const TRACK_XP = { basics: [4, 8, 15, 16, 23, 42, 64, 128], advanced: ADV_XP, endgame: [1138, 1701, 2001, 2049, 2112] };
+// Nov 29, after the merge (totals unchanged: 300, 1337.14159, 9001). Basics: 42, the Commodore 64, Route 66, the Commodore 128. Endgame: 2001, the year 3000, 4000.
+const TRACK_XP = { basics: [42, 64, 66, 128], advanced: ADV_XP, endgame: [2001, 3000, 4000] };
 const TRACK_XP_SUM = { basics: 300, advanced: ADV_XP_SUM, endgame: 9001 };
 const advXp = id => { const L0 = LESSON_BY[id], T = L0 && TRACK_XP[L0.track]; if (!T) return null; const i = LESSONS.filter(L => L.track === L0.track).findIndex(L => L.id === id); return i >= 0 && i < T.length ? T[i] : null; };
 const lessonsOpen = () => LESSONS.filter(L => !L.stub && (!L.need || L.need()));
@@ -17341,7 +17317,7 @@ const UI = (() => {
 
   // ---------- Hangar ----------
   function renderHangar() {
-    const hv = $('#hVer'); if (hv) hv.textContent = 'v' + VERSION;
+    const hv = $('#hVer'); if (hv) hv.textContent = 'v' + VERLABEL;
     a2hsUI(); // 6.9
     const L = profLevel(), free = pointsFree();
     $('#hLevel').textContent = L.level;
@@ -17606,7 +17582,7 @@ const UI = (() => {
     if (!G || G.over || screen !== 'game' || modalOpen || G.tut) return; // 5.8: Training has its coach instead
     if (G.hints &&(G.towers.length || G.wave >= 3)) { G.hints = null; Render.hints = null; }
     if (!PROF.seenHelp && G.time > 1) { if (!teachOK()) return; PROF.seenHelp = true; Save.save(); teachMark(); toast('WELCOME', 'Enemies walk the road to your core. Tap a glowing tile beside it to build a tower. How to Play is in the pause menu', '#59f0b4', true, 'alert'); return; }
-    if (G.fr && G.time > 1 && introCard('frontier', 'Lift Off', `Your core can fly. Tap Lift Off, then a tile to land on: every road swings to follow. Land on a tower to dock it as a second gun at twice the damage. The core's own gun keeps firing. Towers near the landed core link up (+10% Damage and Rate). Towers can Move too (tower panel). The swarm is slow but tough. No building within ${frWormR()} tiles of a wormhole.`, 'lift')) return;
+    if (G.fr && G.time > 1 && introCard('frontier', 'Lift Off', `Your core can fly. Tap Lift Off, then a tile to land on: every road swings to follow. Land on a tower to dock it as a second gun at twice the damage. The core's own gun keeps firing. Towers near the landed core link up (+10% Damage and Rate). Towers can Move too (tower panel). The swarm is slow but tough. No building within ${frWormR()} tiles of a wormhole.`)) return;
     // 6.2: the camera, once, in a first real run (Training teaches it too). The core's edge arrow takes you home (qolA)
     if (!PROF.zoomHint && G.time > 4) { if (!teachOK()) return; PROF.zoomHint = 1; Save.save(); teachMark(); toast('LOOK AROUND', 'Drag to pan, pinch to zoom. Arrows at the screen edge point at what is off screen: tap one to look there. Tap the core arrow to come home.', '#6ae2ff', true, 'alert'); return; }
     if (G.wanted && !G.wantedTold && G.time > 2.6 && ((PROF.bestWave || 0) >= 15 || G.wave >= G.wanted.w - 12)) { if (!teachOK()) return; G.wantedTold = 1; teachMark(); wantedPoster(briefMode() === 'pause'); return; }
@@ -17618,20 +17594,20 @@ const UI = (() => {
     if (G.storms.length && G.frV < 13 && introCard('storm', 'Storms', 'Storms drift across the map and boost one element. Towers of that element inside a storm are stronger (they get an outline). Tap the storm chip to see exactly what it does.', 'storms')) return;
     if (G.probe && G.probe.alive && (G.sites || []).some(s => !s.done) && introCard('probe', 'Probe', 'Your probe explores the whole map. Tap Probe, then tap a loot site or any spot: it flies there. Wreckage, gas clouds and asteroids pay credits, charges and Entropy. The probe carries loot home and deposits it when it docks at the core. Red guards shoot it. A lost probe drops its cargo and costs credits to rebuild.')) return; // 6.5
     if (G.caches.some(c => c.kind !== 'gold' && c.kind !== 'cursed') && introCard('crate', 'Salvage', 'Drop ships leave crates on the map. Tap one to claim it before it decays. A tower right next to a crate collects it for you.', 'salvage')) return;
-    if (G.towers.some(t => t.pending > 0) && introCard('vet', 'Veterans', 'Towers that fight earn ranks. Tap the Ready button at the top right to pick each one a mutation.', 'veterans')) return;
+    if (G.towers.some(t => t.pending > 0) && introCard('vet', 'Veterans', 'Towers that fight earn ranks. Tap the Ready button at the top right to pick each one a mutation.')) return;
     if (G.charges.stasis > 0 && G.abilOn && G.abilOn.stasis && introCard('abil', 'Abilities', 'The buttons on the left are abilities. Each recharges on its own timer (the bar fills); crates and bosses give extra charges that stack.', 'abilities')) return;
     // 5.8: one card for every other system, the first time it matters in a real run
-    if (G.wave >= 2 && G.towers.length && !G.towers.some(t => t.lvl >= 2) && G.towers.some(t => G.credits >= upgradeCost(t)) && introCard('upg', 'Upgrades', 'Tap a tower to upgrade it: more damage and a random bonus. The arrow over a tower means you can afford it.', 'upgrades')) return;
+    if (G.wave >= 2 && G.towers.length && !G.towers.some(t => t.lvl >= 2) && G.towers.some(t => G.credits >= upgradeCost(t)) && introCard('upg', 'Upgrades', 'Tap a tower to upgrade it: more damage and a random bonus. The arrow over a tower means you can afford it.')) return;
     if (G.towers.length >= 3 && gridFree() < 1 && introCard('power', 'Power full', 'Every tower draws 1 power. Upgrade towers instead, or expand the reactor from the build menu.', 'power')) return;
-    if (G.wave >= 6 && G.towers.length >= 3 && gridFree() >= 2 && introCard('spare', 'Spare power', 'Overcharge your best tower: open it and tap +1, or tap the power readout.', 'overcharge')) return;
+    if (G.wave >= 6 && G.towers.length >= 3 && gridFree() >= 2 && introCard('spare', 'Spare power', 'Overcharge your best tower: open it and tap +1, or tap the power readout.', 'power')) return;
     if (G.map.lanes.some(L => L.openWave && L.openWave > G.wave) && introCard('wormhole', 'Wormhole', 'A new road opens soon. The wave before it is a checkpoint: sell for full refunds and move towers to cover it.', 'wormholes')) return;
-    if (G.anomOffers && introCard('anomaly', 'Entropy full', 'Tap the gauge on the right to draw an Anomaly: an upside and a downside for the rest of the run.', 'storms')) return;
+    if (G.anomOffers && introCard('anomaly', 'Entropy full', 'Tap the gauge on the right to draw an Anomaly: an upside and a downside for the rest of the run.')) return;
     if (G.spawningDone && G.prep && G.prep.boss && introCard('boss', 'Boss next wave', 'Save Strike and Stasis for it. If it reaches the core, the run ends.', 'bosses')) return;
     if (!marketShut() && G.wave >= 10 && introCard('market', 'Exchange open', 'Tap Score at the top right: the Black Market sells items, Cash In turns credits into score.', 'market')) return;
     if (towerUnlocked('pylon') && G.wave >= 2 && introCard('support', 'Support towers', 'The Relay Pylon boosts the towers around it. The Credit Forge (Wave 12) pays every wave.', 'support')) return;
     { const nt = (G.capT || []).find(k => !(PROF.seenSys || {})['capT_' + k]); // 6.4: the first run with a new capstone tier tower
       if (nt && G.time > 3 && introCard('capT_' + nt, `New tower: ${TOWERS[nt].name}`, `${TOWERS[nt].blurb} ${TOWER_ROLE[nt].split(' · ')[0]}. It is in the build menu with a gold corner.`)) return; }
-    if (typeof TOWER_FIRE !== 'undefined' && G.towers.some(t => fireModes(t.type).some(f => fireLearned(t.type, f.id))) && introCard('tech', 'Techniques', 'You learned a second fire mode. Open a tower of that type: the Fire row switches it.', 'techniques')) return;
+    if (typeof TOWER_FIRE !== 'undefined' && G.towers.some(t => fireModes(t.type).some(f => fireLearned(t.type, f.id))) && introCard('tech', 'Techniques', 'You learned a second fire mode. Open a tower of that type: the Fire row switches it.', 'mastery')) return;
     // credits piling up: say so once in a while, with what to do about it
     if (G.spawningDone && G.wave >= 6 && G.wave - nudgeW >= 8 && G.towers.length) {
       const cheap = Math.min(...G.towers.map(t => upgradeCost(t))), lim = Math.max(900, cheap * 4, 250 * G.wave);
@@ -17643,7 +17619,19 @@ const UI = (() => {
   // PROF.tut: { seen (offered or started), done (Basic Training finished), paid (its reward given), lessons: { id: 1 } }.
   // A fresh profile is offered Basic Training on its first Play. The Field Manual (How to Play) lists every lesson with a % complete.
   // Runs are sim data (TUT, LESSONS[].run, newRun({ tut, lesson })); the coach below only watches and holds the game.
-  const tutState = () => PROF.tut || (PROF.tut = {});
+  // Nov 29: 24 lessons became 15. A save keeps what it earned: a lesson that was done, passed or paid
+  // marks the lesson that took it in (LESSON_MERGE), once per save (tut.mg). Passed any part = passed.
+  function tutMerge(S) {
+    S.mg = 1; const D = S.lessons, R = S.res;
+    for (const old in LESSON_MERGE) for (const to of LESSON_MERGE[old]) {
+      if (D && D[old]) D[to] = 1;
+      const o = R && R[old]; if (!o) continue;
+      const n = R[to] || (R[to] = {});
+      if (o.m) n.m = true; if (o.sp) n.sp = true; if (o.pass) n.pass = true; if (o.paid) n.paid = 1;
+    }
+    return S;
+  }
+  const tutState = () => { const S = PROF.tut || (PROF.tut = {}); return S.mg ? S : tutMerge(S); };
   // 6.9: a brand-new player (no run finished, Training not done). The hangar and New Run hide the Daily Hunt and two lines of
   // run facts until then. Display only: nothing about a run changes, and the Daily lesson still opens its own tab
   const newPlayer = () => !(PROF.runs > 0) && !(PROF.bestWave > 0) && !tutState().done && !PROF.runSnap && !PROF.daily;
@@ -17705,28 +17693,20 @@ const UI = (() => {
   let benchR = 0, benchG = null; // the furthest any enemy got along its road in this lesson run (0..1), tracked by UI.tick
   function benchTrack() { if (!G || !G.lesson || G.over) return; if (benchG !== G) { benchG = G; benchR = 0; } for (const e of G.enemies) if (!e.dead && e.L && e.L.len) { const f = e.d / e.L.len; if (f > benchR) benchR = f; } }
   const binp = n => ((G && G.inputs) || []).filter(x => x[1] === n);
-  const BENCH_M = {
+  const BENCH_M = { // Nov 29: the 15 lessons after the merge
     towers: () => new Set(binp('build').map(x => TOWERS[x[2]] && TOWERS[x[2]].el).filter(Boolean)).size >= 2,
-    upgrades: () => G.towers.some(t => t.type === 'pulse' && t.spec) && binp('sell').length > 0,
-    power: () => binp('reactor').length > 0,
-    lift: () => !!(G.fr && frDockT()) && binp('frMove').length > 0,
-    overcharge: () => G.towers.some(t => t.oc > 0),
-    abilities: () => new Set(binp('abil').map(x => x[2])).size >= 5,
+    power: () => binp('reactor').length > 0 && G.towers.some(t => t.oc > 0),
+    abilities: () => ['stasis', 'overclock', 'nova', 'scan'].every(k => binp('abil').some(x => x[2] === k)),
     salvage: () => binp('cache').length > 0,
-    probe: () => !!((G.tutLoot | 0) & 2) && !!((G.tutLoot | 0) & 4) && !((G.stats.pr || {}).lost),
-    swarm: () => binp('build').some(x => x[2] === 'rail'),
-    remnant: () => (G.stats.wardenBreak || 0) > 0, // 6.16.1
-    hunt: () => !!G.extracted && (G.bounties || []).length > 0,
-    veterans: () => binp('vet').length > 0,
+    swarm: () => { const L0 = (G.stats.assaults && G.stats.assaults.list[0]) || G.assault; const k = L0 && lessonCtr(L0.genes); return !!k && binp('build').some(x => x[2] === k); }, // built the counter
+    bosses: () => !!G.extracted && (G.bounties || []).length > 0,
     support: () => G.towers.some(t => t.type === 'pylon') && G.towers.some(t => t.type === 'forge'),
-    storms: () => (G.stats.harvests || 0) >= 1 && binp('anom').length > 0,
+    storms: () => (G.stats.harvests || 0) >= 1,
     blackhole: () => (G.stats.holesFed || 0) >= 1 && (G.stats.gbombMax || 0) >= 3,
     wormholes: () => binp('cpResume').length > 0 && !!G.map.lanes[1] && G.towers.some(t => t.s && t.s.range && G.map.lanes[1].tiles.some(p => Math.hypot(p.x + 0.5 - t.cx, p.y + 0.5 - t.cy) <= t.s.range)),
-    assault: () => { const L0 = (G.stats.assaults && G.stats.assaults.list[0]) || G.assault; const k = L0 && lessonCtr(L0.genes); return !!k && binp('build').some(x => x[2] === k); }, // built the counter (Skill: hold it)
-    bosses: () => (G.stats.bossKills || 0) > 0 && binp('boon').length > 0,
     market: () => Coach.opened('items') || binp('buy').length > 0 || binp('cash').length > 0,
-    techniques: () => binp('fire').length > 0,
-    mastery: () => binp('ascPick').length > 0,
+    remnant: () => (G.stats.wardenBreak || 0) > 0, // 6.16.1
+    mastery: () => binp('ascPick').length > 0 && binp('fire').length > 0,
   };
   // the result of the lesson being played now (a tour lesson has no run: finishing it is its check)
   function benchEval(id) {
@@ -18032,7 +18012,7 @@ const UI = (() => {
         { id: 'land', hold: 1, at: sel('#panel [data-act=frgo]'), t: () => frSel && frSel.plan && frSel.plan.dock ? 'Land and dock' : 'Land here',
           b: 'The dashed amber line is the new road. A shorter road brings enemies sooner. In flight, the core’s gun and shield are off. Tap it.', done: () => flew(), skip: () => off() || !lifting(), back },
         { id: 'docked', when: () => !G.frFly, hold: 1, ok: 'Next', at: () => worldR(G.core.x, G.core.y, 1.1), t: () => frDockT() ? 'Docked' : 'Landed', skip: () => off() || !flew(),
-          b: () => { const d = frDockT(); return d ? (frTwoGuns() ? `The core's own gun keeps firing. Your ${TOWERS[d.type].name} is a second gun: ×${num1(frDockX())} damage, +${FRONTIER.dockRange} range${frDockBat() ? '. Battery upgrades raise it' : ''}. Lifting off leaves the tower behind and enables you to dock to another tower if desired.` : `The core fires the ${TOWERS[d.type].name} now: ×${num1(frDockX())} damage, +${FRONTIER.dockRange} range, and Battery upgrades raise it. Lifting off leaves the tower behind and enables you to dock to another tower if desired.`) : 'Here the core fires its plain cannon. Land on an attack tower to dock it.'; } },
+          b: () => { const d = frDockT(); return d ? (frTwoGuns() ? `The core's own gun keeps firing. Your ${TOWERS[d.type].name} is a second gun: ×${num1(frDockX())} damage, +${FRONTIER.dockRange} range${frDockBat() ? '. Battery upgrades raise it' : ''}. Lifting off leaves the tower behind and enables you to dock to another tower if desired. Lift Off recharges for ${frCd()} waves after a landing.` : `The core fires the ${TOWERS[d.type].name} now: ×${num1(frDockX())} damage, +${FRONTIER.dockRange} range, and Battery upgrades raise it. Lifting off leaves the tower behind and enables you to dock to another tower if desired. Lift Off recharges for ${frCd()} waves after a landing.`) : `Here the core fires its plain cannon. Land on an attack tower to dock it. Lift Off recharges for ${frCd()} waves after a landing.`; } },
         { id: 'links', when: () => !G.frFly, hold: 0, ok: 'Got it', at: () => worldR(G.core.x, G.core.y, 1.1), t: 'Links', skip: off, // 6.6: a line while the game runs
           b: () => { const n = (G.frLinks || []).length; return `${n ? `Green beams link ${n} tower${n === 1 ? '' : 's'} to the core` : 'No tower is linked yet'}. The landed core links its ${frLinkN()} nearest attack towers within ${FRONTIER.linkR} tiles. Each gets +${pct(FRONTIER.linkDmg)} damage and attack rate.`; } },
         tapTw('mvTap', mvT, 'Move a Tower', () => `${mem.mvL ? `Towers can move too. Your ${TOWERS[mvT().type].name} can cover more road` : roadIn(mvT().x, mvT().y, mvT().s.range) ? `Your ${TOWERS[mvT().type].name} is out of link reach` : `Your ${TOWERS[mvT().type].name} guards empty ground now`}. Tap it.`,
@@ -18148,16 +18128,17 @@ const UI = (() => {
         build('missile', 'missile', 'b', 'Splash', 'Swarmers next: fast packs. Splash clears them. Tap the marked tile.', { when: () => after(1), skip: () => W() >= 2 }),
         call('c2', 2, null, { when: () => after(1) }),
         info('combo', null, 'Combos', 'Elements combine: Kinetic on a Frozen enemy Shatters, Thermal on a Chilled one is Thermal Shock. The Dictionary lists every combo.', { when: () => after(2) }),
+        info('reson', null, 'Resonance', 'Towers of different elements side by side resonate: +8% damage each.', { when: () => after(2) }), // Nov 29: from the Veterans lesson (its board had a Pulse and a Cryo side by side; this one may not, so no ring)
         end(),
       ],
-      upgrades: [
-        intro('in', 'Upgrades and specs', 'A tower you built opens its panel when you tap it. Everything about making it stronger is there.'),
-        info('arrow', () => towerR(bestUp()), 'The arrow', 'An arrow over a tower means you can afford its best upgrade.', { skip: () => !bestUp() }),
-        tapTw('tapP', () => G.towers.find(t => t.type === 'pulse'), 'LV 3', 'This Pulse Blaster is LV 3. Tap it.'),
-        { id: 'spec', hold: 1, at: sel('#panel .specs'), t: 'Specialize', b: 'At LV 3 a tower picks one of two branches, for good. Read both, tap one.', done: () => G.towers.some(t => t.type === 'pulse' && t.spec), back: () => !panT() && 'tapP' },
-        info('specDone', sel('#panel .lvtag'), 'LV 4', 'The spec name now sits next to its level. Two more upgrades to LV 5.', { skip: () => !panT(), leave: shut }),
-        tapTw('tapR', () => G.towers.find(t => t.type === 'rail'), 'LV 5', 'This Rail Lance is LV 5, the top. Tap it.'),
-        info('asc', sel('#panel [data-act=up]'), 'Ascend', `Past LV 5 a tower Ascends: more damage${typeof PERKS !== 'undefined' ? ' and a perk you choose' : ''} each time. The price doubles every step.`, { skip: () => !panT(), leave: shut }),
+      // Nov 29 merge: Power + Overcharge + selling (from Upgrades). One story: the grid is full, so expand the reactor, Overcharge, or sell.
+      power: [
+        intro('in', 'Power and the core', 'Power limits how many towers you run. Credits can buy reactor upgrades at the core to provide more power to the grid.'),
+        { id: 'open', hold: 1, at: () => flowAt('pulse', 'a'), t: 'Need more?', b: 'Tap the marked tile.', done: () => panel && panel.kind === 'build' },
+        { id: 'reactor', hold: 1, at: sel('#panel [data-act=reactor]'), t: 'Expand the reactor', b: () => `With the grid full, the build menu sells +1 power: ${fmt(reactorCost())} credits. Tap it.`, done: () => (G.reactorN || 0) >= 1, back: () => !(panel && panel.kind === 'build') && 'open', leave: () => closePanel() },
+        tapTw('tapR', () => G.towers.find(t => t.type === 'rail'), 'Your best tower', 'Tap the Rail Lance.'),
+        { id: 'oc', hold: 1, at: sel('#panel [data-act=oc][data-v="1"]'), t: 'Overcharge +1', b: `Each step: +${Math.round(OVERCHARGE.dmg * 100)}% damage for 1 power. Tap +1.`, done: () => G.towers.some(t => t.type === 'rail' && t.oc >= 1), back: () => !panT() && 'tapR' },
+        info('ocDone', sel('#hud .hs.pwr'), 'Power spent', () => `${gridUsed()} of ${gridCap()} now. Tap the power readout any time to put all spare power into your top tower.`, { leave: shut }),
         tapTw('tapC', () => G.towers.find(t => t.type === 'cryo'), 'Sell', 'This Cryo Emitter is in the way. Tap it.', { skip: () => !has('cryo') }),
         info('mvOrSell', sel('#panel [data-act=frmove]'), 'Sell or Move?', () => `A tower in the wrong spot does not have to go. Move keeps it and all its upgrades for a small fee (${fmt(frMoveFee(panT()))} here; free at a checkpoint). Sell when you want the credits or the power back.`, { skip: () => !panT() || !q('#panel [data-act=frmove]') }), // 6.16.1 (Nic: the lesson should say you can move a tower, not only sell it); draft text
         { id: 'sell', hold: 1, at: sel('#panel [data-act=sell]'), t: 'Sell', b: 'Selling refunds 70% of what you put in (100% at a checkpoint). Tap Sell, then tap it again to confirm.', done: () => !has('cryo'), back: () => has('cryo') && !panT() && 'tapC' },
@@ -18165,37 +18146,10 @@ const UI = (() => {
         info('wrap', null, 'Upgrade or build?', 'Building needs power; upgrading needs only credits. When the grid is full, upgrade.', { when: () => after(1) }),
         end(),
       ],
-      power: [
-        intro('in', 'Power and the core', 'Power limits how many towers you run. Credits can buy reactor upgrades at the core to provide more power to the grid.'),
-        info('pw', sel('#hud .hs.pwr'), 'Power', () => `${gridUsed()} of ${gridCap()}: full. Each tower draws 1. Capacity grows 1 every 3 waves.`),
-        { id: 'open', hold: 1, at: () => flowAt('pulse', 'a'), t: 'Need more?', b: 'Tap the marked tile.', done: () => panel && panel.kind === 'build' },
-        { id: 'reactor', hold: 1, at: sel('#panel [data-act=reactor]'), t: 'Expand the reactor', b: () => `With the grid full, the build menu sells +1 power: ${fmt(reactorCost())} credits. Tap it.`, done: () => (G.reactorN || 0) >= 1, back: () => !(panel && panel.kind === 'build') && 'open', leave: () => closePanel() },
-        { id: 'core', hold: 1, at: () => worldR(G.core.x, G.core.y, 1.1), t: 'Core upgrades', b: 'Tap the core.', done: () => panel && panel.kind === 'core' },
-        info('corep', sel('#panel'), 'The core panel', () => G.fr ? 'Battery: the core’s own gun, and a docked tower’s. Shield: soaks leaks. Hull: more health. Uplink: faster cooldowns, more links. Lift Off: fly it.' : 'Weapon: the core’s own gun. Shield: soaks leaks. Hull: more health. Uplink: faster ability cooldowns.', { skip: () => !(panel && panel.kind === 'core'), okFn: () => closePanel() }),
-        call('c1', 1),
-        end(),
-      ],
-      lift: [ // 6.1
-        intro('in', 'Lift Off and docking', 'Your core can fly. Roads will be redrawn to match the new route. If you land on a tower it will dock to it and enhance its abilities and serve as a second gun.'),
-        ...frSteps(() => true, () => W() >= 1),
-        call('c1', 1, 'Send the wave. The docked core fights alongside the towers it links.'),
-        info('wrap', sel('#bLift'), 'Recharging', () => `Lift Off recharges for ${frCd()} waves after a landing. The button shows the wave it is ready again.`, { when: () => after(1) }),
-        end(),
-      ],
-      overcharge: [
-        intro('in', 'Overcharge', 'Spare power can go into one tower to make it hit harder.'),
-        info('pw', sel('#hud .hs.pwr'), 'Spare power', () => `${gridUsed()} of ${gridCap()} used: ${gridFree()} spare.`),
-        tapTw('tapR', () => G.towers.find(t => t.type === 'rail'), 'Your best tower', 'Tap the Rail Lance.'),
-        { id: 'oc', hold: 1, at: sel('#panel [data-act=oc][data-v="1"]'), t: 'Overcharge +1', b: `Each step: +${Math.round(OVERCHARGE.dmg * 100)}% damage for 1 power. Tap +1.`, done: () => G.towers.some(t => t.type === 'rail' && t.oc >= 1), back: () => !panT() && 'tapR' },
-        info('ocDone', sel('#hud .hs.pwr'), 'Power spent', () => `${gridUsed()} of ${gridCap()} now. Tap the power readout any time to put all spare power into your top tower.`, { leave: shut }),
-        call('c1', 1),
-        end(),
-      ],
+      // Nov 29 merge: Orbital Strike is taught in Basic Training; this lesson teaches the other four
       abilities: [
         intro('in', 'Abilities', 'Five abilities on the left rail. Each recharges on its own. Use them as the wave comes.'),
         call('c1', 1, 'Send the wave.'),
-        { id: 'strike', when: () => W() >= 1 && (pack() || [0, 0, 0])[2] >= 5, hold: 1, enter: () => { mem.c0 = G.charges.strike; }, at: sel('#abils [data-abil=strike]'), t: 'Strike', b: 'Heavy damage in an area. Tap Strike.', done: () => G.aimAbility === 'strike' || G.charges.strike < mem.c0 },
-        { id: 'aim', hold: 1, enter: () => { mem.pk = pack(); }, at: () => packAt(), t: 'Aim', b: 'Tap the pack.', done: () => G.charges.strike < mem.c0, back: () => G.aimAbility !== 'strike' && G.charges.strike >= mem.c0 && 'strike' },
         { id: 'stasis', when: () => G.enemies.filter(e => !e.dead).length >= 8, hold: 1, at: sel('#abils [data-abil=stasis]'), t: 'Stasis', b: 'Freezes every enemy for a few seconds. Tap it.', done: () => G.stasisT > 0 },
         { id: 'frenzy', hold: 1, at: sel('#abils [data-abil=overclock]'), t: 'Frenzy', b: 'Your towers fire faster for 8 seconds. Tap it.', done: () => G.overclockT > 0 },
         { id: 'nova', hold: 1, enter: () => { mem.n0 = G.charges.nova; }, at: sel('#abils [data-abil=nova]'), t: 'Nova', b: 'Damages every enemy on the map at once. Tap it.', done: () => G.charges.nova < mem.n0 },
@@ -18203,60 +18157,52 @@ const UI = (() => {
         info('charges', sel('#abils [data-abil=strike]'), 'Charges', 'Each bar refills over time. Crates and bosses give extra charges that stack.', { when: () => cleared() }),
         end(),
       ],
-      swarm: [
-        intro('in', 'The swarm adapts', 'Enemies that get furthest pass on their genes. The swarm drifts toward whatever your defense handles worst.'),
-        threatOpen('threat', 'Threat Board', 'Open it.'),
-        inThreat('arms', () => appRv(q('#modal .armrow')) || appRv(q('#modal .arms')), 'Arms Race', 'Your fire, the genes the swarm bred against it, how far each has spread (I, II, III) and why.', { okFn: null, ok: 'Next' }),
-        inThreat('dna', () => appRv(q('#modal .evlist .evrow')) || appRv(q('#modal .evlist')), 'Swarm DNA', 'Every gene in the swarm right now, with its counter.', { enter: scrollTo('#modal .evlist') }),
-        call('c1', 1),
-        info('mark', () => enemyR(mem.pe), 'Plating', 'Steel plates on its flanks: Plating. Pulse loses a third against it; Rail ignores it. Every gene has its own mark.', { when: () => !!geneEnemy('plating'), enter: () => { mem.pe = geneEnemy('plating'); } }),
-        build('rail', 'rail', 'b', 'Counter it', 'Plating is spreading. Build a Rail Lance on the marked tile.', { when: () => after(1) || W() >= 2, enter: () => { mem.r0 = G.towers.filter(t => t.type === 'rail').length; }, done: () => G.towers.filter(t => t.type === 'rail').length > (mem.r0 | 0) }), // 6.15: a new Rail (the board starts with one, so the old check passed at once and the step taught nothing)
-        call('c2', 2, null, { when: () => after(1) }),
-        info('wrap', sel('#chips [data-threat]'), 'Keep reading it', 'The chip pulses when a gene climbs a tier. Open it between waves.', { when: () => after(2) }),
-        end(),
-      ],
-      hunt: [
-        intro('in', 'Bounties', 'Every run has a Most Wanted boss. Its bounty, and the purse it unlocks, decide how a run ends.'),
-        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The number after it is your Bounty Purse: XP you have not banked yet.`),
-        call('c1', 1, 'Send the waves.'),
-        { id: 'boss', when: () => G.enemies.some(e => e.boss && !e.gen && onField(e)), skip: () => G.huntChoice || G.over, hold: 1, ok: 'Fight', enter: () => { mem.boss = G.enemies.find(e => e.boss && !e.gen && onField(e)); }, at: () => enemyR(mem.boss), t: 'Most Wanted', b: 'Kill it to claim the bounty.' },
-        info('purse', sel('#modal .pursebox'), 'The Bounty Purse', `Part of your XP rides here, and the bounty grew it. Extract banks all of it. Fall later and you keep only ${Math.round(PURSE.death * 100)}%.`, { modal: 'hunt', when: () => modalOpen === 'hunt', ok: 'Next' }),
-        info('doors', sel('#modal .hopt.door'), 'Jump doors', 'A door is a new zone for 20 waves. Steady, Hot and Deadly multiply the purse more.', { modal: 'hunt', ok: 'Next' }),
-        { id: 'choose', hold: 1, modal: 'hunt', at: sel('#modal [data-act=extract]'), t: 'Your call', b: 'Extract to bank it and end the run as a win, or take a door.', done: () => G.over || G.pushes > 0 },
-        info('esc', null, 'Late escalations', 'From Wave 50 each boss wave adds an escalation instead of a boon: the run gets stranger, and score and XP climb.', { when: () => G.pushes > 0 }),
-        end(),
-      ],
+      // Nov 29 merge: Salvage + the probe's upgrades (sending the probe and the guarded site are Basic Training's)
       salvage: [
         intro('in', 'Salvage', 'Drop ships leave crates on the map from Wave 3. They decay if nobody claims them.'),
         { id: 'crate', hold: 1, at: () => { const c = G.caches[0]; return c ? worldR(c.x + 0.5, c.y + 0.5, 0.6) : null; }, t: 'A crate', b: 'Tap it to claim it.', done: () => !G.caches.length },
         info('auto', null, 'Less tapping', 'A tower right next to a crate collects it for you. Golden crates pay big; cursed ones bite.'),
         info('pirate', null, 'Pirates', 'Pirate skiffs fly in to steal crates you leave. Shoot them down to get the loot back.'),
-        call('c1', 1),
-        end(),
-      ],
-      // 6.15 Probe and Loot Sites (draft text)
-      probe: [
-        intro('in', 'The probe', 'Your free scout. It flies anywhere, loots sites and brings the cargo home.'),
-        call('c1', 1, 'Send the wave. A wreck appears with it.'),
-        { id: 'prBtn', when: () => !!site(1) && prOK() && !panel, skip: () => looted(1) || !prOK() || (!!site(1) && G.probe.task === site(1).id), hold: 1, at: sel('#bProbe'), t: 'Select it', b: 'Tap Probe.', done: () => !!prCmd },
-        { id: 'prSend', hold: 1, at: () => site(1) ? worldR(site(1).x, site(1).y, 0.9) : null, t: 'Send it', skip: () => looted(1) || !prOK() || gone(1), b: 'Tap the wreck.', done: () => !site(1) || G.probe.task === site(1).id, back: () => !prCmd && !!site(1) && G.probe.task !== site(1).id && 'prBtn' },
-        { id: 'prFly', hold: 0, at: () => probeR(0.7), t: 'Salvage', b: 'It salvages the wreck, then flies home on its own and banks the cargo at the core.', done: () => looted(1) && (G.probe.home || G.probe.ret), skip: () => !prOK() },
-        info('prBank', () => worldR(G.core.x, G.core.y, 1.1), 'Banked', () => `+${fmt(Math.round((G.stats.pr || {}).cr || 0))} credits so far. Docked, it repairs itself and the core.`, { hold: 0, when: () => ((G.stats.pr || {}).trips || 0) >= 1, skip: () => !prOK() }),
-        call('c2', 2, 'Next wave. A guarded wreck appears with it.'),
-        { id: 'guard', when: () => !!site(2) && prOK() && G.probe.home && !panel, skip: () => looted(2) || gone(2) || !prOK(), hold: 1, at: () => worldR(site(2).x, site(2).y, 1.7), t: 'A guarded site', b: () => prCmd ? 'Tap the wreck to send the probe.' : 'A red drone guards this one and shoots the probe near it. Tap Probe, then the wreck.', done: () => !site(2) || G.probe.task === site(2).id },
         info('lance', () => appRv(q('#prbar [data-pr=up]')) || appRv(q('#bProbe')), 'Upgrades', () => appRv(q('#prbar [data-pr=up]')) ? 'Upgrades make it tougher: Armor, Engine, and a Lance that shoots back. Buy them between waves.' : 'Tap Probe to select it, then Upgrades: Armor, Engine, and a Lance that shoots back. Buy them between waves.', { hold: 0 }), // 6.16.1: the probe lets go once sent, so the bar may be closed here
-        { id: 'prOut', hold: 0, when: () => looted(2), at: () => probeR(0.7), t: 'Heading out', b: 'The loot is in the hold. It leaves on its own; the drone shoots while it is near.', done: () => !prOK() || G.probe.home, skip: () => !prOK() },
+        call('c1', 1),
         end(),
       ],
-      veterans: [
-        intro('in', 'Veterans', 'Towers that fight earn ranks. Each rank lets you pick a mutation for that tower.'),
-        { id: 'chip', hold: 1, at: sel('#bReady'), t: 'Ready', b: 'This button counts towers with a pick waiting (veteran mutations and Ascend perks). A gold star marks each one on the board. Tap it.', done: () => modalOpen === 'vets' || !G.towers.some(t => t.pending > 0) },
-        { id: 'pick', hold: 1, modal: 'vets', at: selU('#modal [data-act=vpick]'), t: 'Pick a mutation', b: 'Three choices; the color is its rarity. Tap one.', done: () => !G.towers.some(t => t.pending > 0) },
-        tapTw('tapP', () => G.towers.find(t => t.type === 'pulse'), 'Affixes', 'Tap the Pulse Blaster.', { when: () => !modalOpen }),
-        { id: 'details', hold: 1, at: sel('#panel [data-act=tab][data-v=info]'), t: 'Details', b: 'Tap Details.', done: () => panel && panel.tab === 'info', back: () => !panT() && 'tapP' },
-        info('affs', sel('#panel .affs'), 'Affixes', 'Bonuses this tower rolled from upgrades and mutations. Reroll swaps them for credits or a token.', { skip: () => !panT() }),
-        info('reson', () => towerR(G.towers.find(t => t.type === 'cryo')), 'Resonance', 'Towers of different elements side by side resonate: +8% damage each. Pulse and Cryo touch here.', { okFn: () => closePanel() }),
+      // Nov 29 merge: The Swarm Adapts + Strain Assaults, on the assault's board. The second "build a Rail Lance against Plating" is gone
+      // (Basic Training does it); the assault's own counter tower is the exercise.
+      swarm: [
+        intro('in', 'The swarm adapts', 'Enemies that get furthest pass on their genes. The swarm drifts toward whatever your defense handles worst.'),
+        threatOpen('threat', 'Threat Board', 'Open it.'),
+        inThreat('arms', () => appRv(q('#modal .armrow')) || appRv(q('#modal .arms')), 'Arms Race', 'Your fire, the genes the swarm bred against it, how far each has spread (I, II, III) and why.', { okFn: null, ok: 'Next' }),
+        inThreat('dna', () => appRv(q('#modal .evlist .evrow')) || appRv(q('#modal .evlist')), 'Swarm DNA', 'Every gene in the swarm right now, with its counter.', { ok: 'Next', okFn: null, enter: scrollTo('#modal .evlist') }),
+        inThreat('strain', () => appRv(q('#modal .asname')), 'The strain', 'Its name and genes, and why it chose them.', { ok: 'Next', okFn: null, enter: scrollTo('#modal .asname') }),
+        inThreat('refit', () => appRv(q('#modal .note.hl')), 'Refit', 'Selling is free until it lands. Swap towers for the counters. Hold it and it breaks: +1 power and a bounty.', { enter: scrollTo('#modal .note.hl') }),
+        // 6.15: build the counter to the strain's first gene, so following the coach gives a fair chance to hold it (draft text)
+        { id: 'counter', when: () => !!(G.assault && G.assault.state === 'warn'), hold: () => afford(asCtr()) && gridFree() >= 1, enter: () => { mem.k0 = G.towers.filter(t => t.type === asCtr()).length; }, at: () => flowAt(asCtr(), 'c'), t: 'Build the counter',
+          b: () => { const k = asCtr(), g = G.assault && GENES[G.assault.genes[0]]; return !afford(k) ? `${TOWERS[k].name} costs ${fmt(towerCost(k))} credits.` : gridFree() < 1 ? 'Sell a tower first: selling is free until it lands.' : `${TOWERS[k].name} counters ${g ? g.name : 'it'}. ${flowText(k, 'Tap the marked tile.')}`; },
+          done: () => G.towers.filter(t => t.type === asCtr()).length > (mem.k0 | 0), skip: () => !G.assault || G.assault.state !== 'warn', leave: shut },
         call('c1', 1),
+        info('mark', () => enemyR(mem.pe), 'Plating', 'Steel plates on its flanks: Plating. Pulse loses a third against it; Rail ignores it. Every gene has its own mark.', { when: () => !!geneEnemy('plating'), enter: () => { mem.pe = geneEnemy('plating'); }, skip: () => after(1) || W() >= 2 }),
+        info('wrap', sel('#chips [data-threat]'), 'Hold it', 'During the assault the chip counts its units and your leaks.', { when: () => W() >= 1 && !cleared(), hold: 0 }),
+        { id: 'res', when: () => after(1), at: sel('#bCall'), t: 'Wave 2', b: 'The assault resolves when its last unit is gone.', done: () => W() >= 2, skip: () => W() >= 2 },
+        info('keep', sel('#chips [data-threat]'), 'Keep reading it', 'The chip pulses when a gene climbs a tier. Open it between waves.', { when: () => after(2) }),
+        end(),
+      ],
+      // Nov 29 merge: Bosses + Bounties, one fight on the Most Wanted's board
+      bosses: [
+        intro('in', 'Bosses', 'A boss lands every 10 waves. If it reaches the core, the run ends. Spend spare credits on upgrades before it lands.'),
+        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The number after it is your Bounty Purse: XP you have not banked yet.`),
+        call('c1', 1, 'Send the waves.'),
+        { id: 'boss', when: () => G.enemies.some(e => e.boss && !e.gen && onField(e)), skip: () => G.huntChoice || G.over, hold: 1, ok: 'Fight', enter: () => { mem.boss = G.enemies.find(e => e.boss && !e.gen && onField(e)); }, at: () => enemyR(mem.boss), t: 'Most Wanted', b: 'Kill it to claim the bounty.' },
+        { id: 'phases', when: () => G.enemies.some(e => e.boss && onField(e)), hold: 1, ok: 'Next', enter: () => { mem.boss = G.enemies.find(e => e.boss && onField(e)); }, at: () => enemyR(mem.boss), t: () => mem.boss.bossName, b: 'Phases at 66% and 33%: each unleashes its power. The Hive Queen flies.' },
+        { id: 'stasis', hold: 1, at: sel('#abils [data-abil=stasis]'), t: 'Stasis', b: 'Save abilities for bosses. Tap Stasis.', done: () => G.stasisT > 0, skip: () => !G.charges.stasis },
+        { id: 'bstrike', hold: 1, enter: () => { mem.s0 = G.charges.strike; }, at: sel('#abils [data-abil=strike]'), t: 'Strike', b: 'Frozen, it is an easy target. Tap Strike, then tap the boss.', done: () => G.charges.strike < mem.s0 || G.aimAbility === 'strike', skip: () => !G.charges.strike || !G.enemies.some(e => e.boss && !e.dead) }, // 6.15 (draft text)
+        { id: 'baim', hold: 1, at: () => { const b = G.enemies.find(e => e.boss && !e.dead); return b ? enemyR(b) : null; }, t: 'On the boss', b: 'Tap the boss.', done: () => G.charges.strike < mem.s0, skip: () => !G.enemies.some(e => e.boss && !e.dead) || (G.charges.strike < mem.s0), back: () => G.aimAbility !== 'strike' && G.charges.strike >= mem.s0 && 'bstrike' },
+        { id: 'boon', when: () => modalOpen === 'draft', hold: 1, modal: 'draft', at: sel('#modal .boons'), t: 'Boon', b: 'A boss kill pays a boon: pick one of three. It lasts the whole run.', done: () => !G.draft, skip: () => modalOpen === 'hunt' || !!G.huntChoice || G.over },
+        info('purse', sel('#modal .pursebox'), 'The Bounty Purse', `Part of your XP rides here, and the bounty grew it. Extract banks all of it. Fall later and you keep only ${Math.round(PURSE.death * 100)}%.`, { modal: 'hunt', when: () => modalOpen === 'hunt', ok: 'Next' }),
+        info('doors', sel('#modal .hopt.door'), 'Jump doors', 'A door is a new zone for 20 waves. Steady, Hot and Deadly multiply the purse more.', { modal: 'hunt', ok: 'Next' }),
+        info('nem', null, 'Nemesis', 'A boss or strain that ends your run becomes your Nemesis. It comes back next run, stronger, for double the bounty.', { modal: 'hunt', ok: 'Next' }),
+        { id: 'choose', hold: 1, modal: 'hunt', at: sel('#modal [data-act=extract]'), t: 'Your call', b: 'Extract to bank it and end the run as a win, or take a door.', done: () => G.over || G.pushes > 0 },
+        info('esc', null, 'Late escalations', 'From Wave 50 each boss wave adds an escalation instead of a boon: the run gets stranger, and score and XP climb.', { when: () => G.pushes > 0 }),
         end(),
       ],
       support: [
@@ -18269,10 +18215,8 @@ const UI = (() => {
         end(),
       ],
       storms: [ // 6.15: what a storm does to enemies, and the probe harvest (draft text)
-        intro('in', 'Storms and anomalies', 'Weather that boosts one element and hits the enemies under it, and the gauge that brings permanent twists.'),
+        intro('in', 'Storms', 'Weather that boosts one element and hits the enemies under it.'), // Nov 29: the Entropy gauge is Basic Training's
         info('storm', () => appRv(q('#chips [data-storm]')) || appRv(q('#chips [data-more]')), 'A storm', 'This chip is the storm over your Missile: a Solar Flare. Thermal towers inside it glow and deal +40% damage.'),
-        { id: 'gauge', hold: 1, at: sel('#bEnt'), t: 'Entropy', b: 'Kills fill this gauge. It is full: tap it.', done: () => modalOpen === 'anomaly' || !G.anomOffers },
-        { id: 'anom', hold: 1, modal: 'anomaly', at: () => appRv(q('#modal [data-act=anom]')) || appRv(q('#modal .card')), t: 'Anomalies', b: 'Each has an upside and a downside for the rest of the run. Pick one, or Stabilize for score.', done: () => !G.anomOffers },
         call('c1', 1, 'Send the wave. Watch the storm.'),
         info('fx', () => { const st = G.storms[0]; return st ? worldR(st.x, st.y, st.r) : null; }, 'It hits them too', 'Enemies under a Solar Flare burn. An Ion Storm strikes with lightning, a Cryo Front chills, a Void Tide Marks, Static Haze reveals cloaked enemies.', { when: () => W() >= 1 && G.storms.length > 0 && G.enemies.some(e => !e.dead && e.st.burn), skip: () => after(1) || W() >= 2 || !G.storms.length }),
         { id: 'prBtn', when: () => prOK() && G.storms.length > 0 && !panel, skip: () => (G.stats.harvests || 0) > 0 || !prOK() || !G.storms.length || !!G.probe.storm, hold: 1, at: sel('#bProbe'), t: 'Harvest it', b: 'Your probe can harvest a storm for an ability charge. Tap Probe.', done: () => !!prCmd || !!G.probe.storm },
@@ -18282,7 +18226,6 @@ const UI = (() => {
         call('c2', 2),
         end(),
       ],
-      // 6.16.1 the Remnant: a Husk standing back up, the Warden and its squad, the Siege Crawler (draft text)
       remnant: [
         intro('in', 'The Remnant', 'Old war machines of the pilots before you. Each one has one trick. Watch for it, then break it.'),
         call('c1', 1, 'Send the wave.'),
@@ -18292,7 +18235,6 @@ const UI = (() => {
         info('crawl', () => { const e = G.enemies.find(o => !o.dead && o.type === 'crawler'); return e ? moving(worldR(e.x, e.y, 1.2)) : null; }, 'Siege Crawler', 'Planted, it shells one tower offline for a few seconds. Kill it there, or move the tower it aims at.', { hold: 0, when: () => G.enemies.some(o => !o.dead && o.type === 'crawler' && o.planted), skip: () => W() >= 2 && G.spawningDone && !G.enemies.some(o => !o.dead && o.type === 'crawler') }),
         end(),
       ],
-      // 6.15 the Black Hole: the marker, feeding it, the Gravity Bomb, the verdict (draft text)
       blackhole: [
         intro('in', 'Black Hole', 'One lands during this wave. It pulls your towers in. Kill enemies in its field to feed it, then crush the crowd with a Strike.'),
         call('c1', 1, 'Send the wave.'),
@@ -18315,31 +18257,6 @@ const UI = (() => {
         info('wrap', null, 'Two roads', 'Now enemies come down both. Towers between roads cover two at once.', { when: () => after(2) }),
         end(),
       ],
-      assault: [
-        intro('in', 'Strain Assaults', 'The swarm read your defense and built a strain to beat it. It lands next wave.'),
-        threatOpen('threat', 'Red chip', 'A red Threat chip means an assault is coming. Tap it.'),
-        inThreat('strain', () => appRv(q('#modal .asname')), 'The strain', 'Its name and genes, and why it chose them.', { ok: 'Next', okFn: null, enter: scrollTo('#modal .asname') }),
-        inThreat('refit', () => appRv(q('#modal .note.hl')), 'Refit', 'Selling is free until it lands. Swap towers for the counters. Hold it and it breaks: +1 power and a bounty.', { enter: scrollTo('#modal .note.hl') }),
-        // 6.15: build the counter to the strain's first gene, so following the coach gives a fair chance to hold it (draft text)
-        { id: 'counter', when: () => !!(G.assault && G.assault.state === 'warn'), hold: () => afford(asCtr()) && gridFree() >= 1, enter: () => { mem.k0 = G.towers.filter(t => t.type === asCtr()).length; }, at: () => flowAt(asCtr(), 'c'), t: 'Build the counter',
-          b: () => { const k = asCtr(), g = G.assault && GENES[G.assault.genes[0]]; return !afford(k) ? `${TOWERS[k].name} costs ${fmt(towerCost(k))} credits.` : gridFree() < 1 ? 'Sell a tower first: selling is free until it lands.' : `${TOWERS[k].name} counters ${g ? g.name : 'it'}. ${flowText(k, 'Tap the marked tile.')}`; },
-          done: () => G.towers.filter(t => t.type === asCtr()).length > (mem.k0 | 0), skip: () => !G.assault || G.assault.state !== 'warn', leave: shut },
-        call('c1', 1),
-        info('wrap', sel('#chips [data-threat]'), 'Hold it', 'During the assault the chip counts its units and your leaks.', { when: () => W() >= 1 && !cleared(), hold: 0 }),
-        { id: 'res', when: () => after(1), at: sel('#bCall'), t: 'Wave 2', b: 'The assault resolves when its last unit is gone.', done: () => W() >= 2, skip: () => W() >= 2 },
-        end(),
-      ],
-      bosses: [
-        intro('in', 'Bosses', 'A boss lands every 10 waves. If it reaches the core, the run ends. Spend spare credits on upgrades before it lands.'),
-        call('c1', 1),
-        { id: 'boss', when: () => G.enemies.some(e => e.boss && onField(e)), hold: 1, ok: 'Next', enter: () => { mem.boss = G.enemies.find(e => e.boss && onField(e)); }, at: () => enemyR(mem.boss), t: () => mem.boss.bossName, b: 'Phases at 66% and 33%: each unleashes its power. The Hive Queen flies.' },
-        { id: 'stasis', hold: 1, at: sel('#abils [data-abil=stasis]'), t: 'Stasis', b: 'Save abilities for bosses. Tap Stasis.', done: () => G.stasisT > 0, skip: () => !G.charges.stasis },
-        { id: 'bstrike', hold: 1, enter: () => { mem.s0 = G.charges.strike; }, at: sel('#abils [data-abil=strike]'), t: 'Strike', b: 'Frozen, it is an easy target. Tap Strike, then tap the boss.', done: () => G.charges.strike < mem.s0 || G.aimAbility === 'strike', skip: () => !G.charges.strike || !G.enemies.some(e => e.boss && !e.dead) }, // 6.15 (draft text)
-        { id: 'baim', hold: 1, at: () => { const b = G.enemies.find(e => e.boss && !e.dead); return b ? enemyR(b) : null; }, t: 'On the boss', b: 'Tap the boss.', done: () => G.charges.strike < mem.s0, skip: () => !G.enemies.some(e => e.boss && !e.dead) || (G.charges.strike < mem.s0), back: () => G.aimAbility !== 'strike' && G.charges.strike >= mem.s0 && 'bstrike' },
-        { id: 'boon', when: () => modalOpen === 'draft', hold: 1, modal: 'draft', at: sel('#modal .boons'), t: 'Boon', b: 'A boss kill pays a boon: pick one of three. It lasts the whole run.', done: () => !G.draft },
-        info('nem', null, 'Nemesis', 'A boss or strain that ends your run becomes your Nemesis. It comes back next run, stronger, for double the bounty.'),
-        end(),
-      ],
       market: [
         intro('in', 'The Exchange', 'From Wave 10 the Score button opens the Exchange: the Black Market and Cash In.'),
         { id: 'open', hold: 1, at: sel('#bCash'), t: 'Exchange', b: 'Tap Score.', done: () => panel && panel.kind === 'cash' },
@@ -18348,44 +18265,24 @@ const UI = (() => {
         call('c1', 1),
         end(),
       ],
-      techniques: [
-        intro('in', 'Techniques', 'A Technique is a second fire mode for one tower type, learned in Talents. This build has Suppressor.'),
+      // Nov 29 merge: Ascend perks and Mastery + Techniques (and the Ascend card of the old Upgrades lesson)
+      mastery: [
+        intro('in', 'Ascend perks', 'This Rail Lance is LV 5. Ascending it adds damage and a perk you choose.'),
+        tapTw('tapR', () => G.towers.find(t => t.type === 'rail'), 'LV 5', 'Tap the Rail Lance.'),
+        { id: 'asc', hold: 1, at: sel('#panel [data-act=up]'), t: 'Ascend', b: () => `Tap Ascend: ${fmt(upgradeCost(G.towers.find(t => t.type === 'rail')))} credits. The price doubles every step.`, done: () => G.towers.some(t => t.type === 'rail' && (t.asc || 0) >= 1), back: () => !panT() && 'tapR' },
+        { id: 'perk', hold: 1, at: sel('#panel .perks'), t: 'Pick a perk', b: 'Three perks for this tower. Each changes how it works. Tap one.', done: () => G.towers.some(t => t.type === 'rail' && (t.asc || 0) >= 1 && !(t.ascPend > 0)), back: () => !panT() && 'tapR' },
+        info('mast', null, 'Tower Mastery', 'Each tower type ranks up across runs from its share of your damage: a badge, +5% damage, gold trim, a fourth perk card, its own legendary.', { leave: shut }),
         tapTw('tapP', () => G.towers.find(t => t.type === 'pulse'), 'A Pulse Blaster', 'Tap it.'),
-        // 6.16.1: the 'fire' ring was on the first .firerow, which is the Aim row; now it is on the Technique's own button
         { id: 'fire', hold: 1, at: sel('#panel [data-act=fire]:not([data-v=""])'), t: 'Fire', b: 'Standard or Suppressor. Tap Suppressor.', done: () => G.towers.some(t => t.type === 'pulse' && t.fire), back: () => !panT() && 'tapP' },
         info('job', sel('#panel .firedesc'), 'A different job', 'Suppressor slows what it hits but deals less. Keep the other Pulse on Standard to finish them.', { leave: shut }),
         call('c1', 1),
         end(),
       ],
-      mastery: [
-        intro('in', 'Ascend perks', 'This Rail Lance is LV 5. Ascending it adds damage and a perk you choose.'),
-        tapTw('tapR', () => G.towers.find(t => t.type === 'rail'), 'LV 5', 'Tap the Rail Lance.'),
-        { id: 'asc', hold: 1, at: sel('#panel [data-act=up]'), t: 'Ascend', b: () => `Tap Ascend: ${fmt(upgradeCost(G.towers.find(t => t.type === 'rail')))} credits.`, done: () => G.towers.some(t => t.type === 'rail' && (t.asc || 0) >= 1), back: () => !panT() && 'tapR' },
-        { id: 'perk', hold: 1, at: sel('#panel .perks'), t: 'Pick a perk', b: 'Three perks for this tower. Each changes how it works. Tap one.', done: () => G.towers.some(t => t.type === 'rail' && (t.asc || 0) >= 1 && !(t.ascPend > 0)), back: () => !panT() && 'tapR' },
-        info('mast', null, 'Tower Mastery', 'Each tower type ranks up across runs from its share of your damage: a badge, +5% damage, gold trim, a fourth perk card, its own legendary.', { leave: shut }),
-        call('c1', 1),
-        end(),
-      ],
-      daily: [
-        info('row', sel('#hHunt .hhr.day'), 'Daily Hunt', 'One run a day, the same for everyone: map, zone, bounty and Nemesis.', { ok: 'Next' }),
-        { id: 'open', hold: 1, at: sel('#hHunt [data-hact=daily]'), t: 'Open it', b: 'Tap Hunt.', done: () => modalOpen === 'setup' && setup.mode === 'daily' },
-        info('build', sel('#modal [data-act=dailyBuild]'), 'Today\'s Build', 'Everyone plays the same talent build today: two Capstones and their towers. View shows the trees.', { modal: 'setup', ok: 'Next' }),
-        info('start', sel('#modal [data-act=launchDaily]'), 'Ranked', 'Your first run of the day is ranked. Watch it or share its code afterwards.', { modal: 'setup', okFn: () => closeModal() }),
-        end(),
-      ],
-      meta: [
+      // Nov 29 merge: one tour of the Talents screen (the talent cards of the old Talents and Progression lesson, then the Deep Dive)
+      talents2: [
         info('lvl', () => appRv(q('#hLevel') && q('#hLevel').closest('.lv')), 'Level', 'Runs pay XP from score and the Bounty Purse. Each level is a talent point.', { ok: 'Next' }),
         { id: 'tal', hold: 1, at: sel('#bWebH'), t: 'Talents', b: 'Tap Talents.', done: () => Tree.isOpen },
-        info('trees', sel('#tree .qrail'), 'Seven trees', 'Rows open every 3 points in a tree. At 12, a Capstone: a new way to play.', { tree: 1, ok: 'Next' }),
-        { id: 'done', hold: 1, tree: 1, at: sel('#tree [data-tact=close]'), t: 'Back', b: 'Tap Done.', done: () => !Tree.isOpen },
-        info('arch', sel('#bArchive'), 'Archive', 'Everything you have met: enemies, bosses, the Swarm Collection.', { ok: 'Next' }),
-        info('rank', () => appRv(q('#hCareer')), 'Rank', 'Your career rank counts every XP you have ever earned, plus days served. A Supernova never lowers it. Tap it later to see the next rank.', { ok: 'Next' }), // 6.16.2 (draft text)
-        info('nova', null, 'Supernova', 'At a high level with two Capstones, Supernova resets your level and talents for a permanent bonus and a Cosmic Law. Each one also gives an emblem and a wider core light.'),
-        end(),
-      ],
-      // 6.15 Talents Deep Dive: Signatures, Fusions, Capstones (a walk through the Talents screen; draft text)
-      talents2: [
-        { id: 'tal', hold: 1, at: sel('#bWebH'), t: 'Talents', b: 'Tap Talents.', done: () => Tree.isOpen },
+        info('trees', sel('#tree .qrail'), 'Seven trees', 'Rows open every 3 points in a tree.', { tree: 1, ok: 'Next' }),
         info('sig', sel('#tree .qsigc'), 'Signature', 'Every point in this tree raises its Signature, an effect only this tree has. Deeper points count more.', { tree: 1, ok: 'Next', skip: () => !appRv(q('#tree .qsigc')) }),
         { id: 'map', tree: 1, hold: 1, at: sel('#tree [data-tact=view]'), t: 'The Fusion map', b: 'Tap Map.', done: () => !!q('#tree #tmap'), skip: () => !!q('#tree #tmap') },
         { id: 'fus', tree: 1, hold: 1, at: () => appRv(q('#tree .qmd.qopen')) || appRv(q('#tree .qmd.qnear')) || appRv(q('#tree .qmd')), t: 'A Fusion', b: 'Each line joins two trees. 8 points in both opens their Fusion. Tap a diamond.', done: () => !!q('#tree .qmd.qsel'), skip: () => !q('#tree .qmd') },
@@ -18393,6 +18290,17 @@ const UI = (() => {
         info('fusInfo', sel('#tinfo'), 'One per run', 'Only one Fusion works in a run: the one you pick, or the open pair with the most points.', { tree: 1, ok: 'Next' }),
         info('cap', sel('#tinfo'), 'Capstones', '12 points in a tree open its Capstone, a new way to play. 16 open its tier tower.', { tree: 1, ok: 'Next' }),
         { id: 'done', tree: 1, hold: 1, at: sel('#tree [data-tact=close]'), t: 'Back', b: 'Tap Done.', done: () => !Tree.isOpen },
+        end(),
+      ],
+      // Nov 29 merge: the rest of the hangar (Archive, rank, Supernova), then the Daily Hunt when it is open
+      meta: [
+        info('arch', sel('#bArchive'), 'Archive', 'Everything you have met: enemies, bosses, the Swarm Collection.', { ok: 'Next' }),
+        info('rank', () => appRv(q('#hCareer')), 'Rank', 'Your career rank counts every XP you have ever earned, plus days served. A Supernova never lowers it. Tap it later to see the next rank.', { ok: 'Next' }), // 6.16.2 (draft text)
+        info('nova', null, 'Supernova', 'At a high level with two Capstones, Supernova resets your level and talents for a permanent bonus and a Cosmic Law. Each one also gives an emblem and a wider core light.', { ok: () => dailyOpen() ? 'Next' : 'Got it' }),
+        info('row', sel('#hHunt .hhr.day'), 'Daily Hunt', 'One run a day, the same for everyone: map, zone, bounty and Nemesis.', { ok: 'Next', skip: () => !dailyOpen() }),
+        { id: 'open', hold: 1, at: sel('#hHunt [data-hact=daily]'), t: 'Open it', b: 'Tap Hunt.', done: () => modalOpen === 'setup' && setup.mode === 'daily', skip: () => !dailyOpen() },
+        info('build', sel('#modal [data-act=dailyBuild]'), 'Today\'s Build', 'Everyone plays the same talent build today: two Capstones and their towers. View shows the trees.', { modal: 'setup', ok: 'Next', skip: () => !dailyOpen() }),
+        info('start', sel('#modal [data-act=launchDaily]'), 'Ranked', 'Your first run of the day is ranked. Watch it or share its code afterwards.', { modal: 'setup', okFn: () => closeModal(), skip: () => !dailyOpen() }),
         end(),
       ],
     };
@@ -20746,7 +20654,7 @@ const UI = (() => {
         + row('Save location', cloudOk ? 'Synced to your Claude account' : window.LG_APP ? 'Kept on this device' : 'Kept in this browser', `<span id="cloud" class="cloud ${cloudOk ? 'on' : ''}">${cloudOk ? 'Synced' : 'This device'}</span>`)
         + (inRun ? '' : row('Transfer save', 'Move your progress to another device with a code', '<button class="btn small" data-act="xcopy">Export</button><button class="btn small" data-act="xpaste">Import</button>'))
         + sec('About')
-        + row("What's New", `Version ${VERSION}`, `<button class="btn small" data-act="news">Open</button>`)
+        + row("What's New", `Version ${VERLABEL}`, `<button class="btn small" data-act="news">Open</button>`)
         + row('Music', 'Drift: a generative score written live as you play, in ten genres', '')
         + (inRun ? '' : row('Reset progress', 'Erase everything on this device. There is no undo', `<button class="btn small danger" data-act="wipe">${confirmReset ? 'Tap again to erase' : 'Reset'}</button>`, 'danger')),
       support: sec('Feedback')
@@ -20788,7 +20696,7 @@ const UI = (() => {
         + row('Damage numbers', 'Critical hits only', sw(!!S.dmgNums, 'nums')),
     };
     modal(`<div class="card settings"><div class="ch"><h2>Settings</h2><button class="x" data-act="close2" aria-label="Close">✕</button></div>
-      <div class="setwrap"><nav class="setrail" role="tablist">${SET_TABS.map(([k, l, ic]) => `<button class="settab ${setTab === k ? 'on' : ''}" data-act="setTab" data-v="${k}" role="tab" aria-selected="${setTab === k}"><i data-svg="${ic}"></i><span>${l}</span></button>`).join('')}<span class="setver">v${VERSION}</span></nav>
+      <div class="setwrap"><nav class="setrail" role="tablist">${SET_TABS.map(([k, l, ic]) => `<button class="settab ${setTab === k ? 'on' : ''}" data-act="setTab" data-v="${k}" role="tab" aria-selected="${setTab === k}"><i data-svg="${ic}"></i><span>${l}</span></button>`).join('')}<span class="setver">v${VERLABEL}</span></nav>
       <div class="setpane" data-tab="${setTab}">${SET_TABS.map(([k]) => `<div class="spg" data-pg="${k}" ${setTab === k ? '' : 'hidden'}>${pages[k]}</div>`).join('')}</div></div></div>`, 'settings');
     const pane = $('#modal .setpane'); if (pane) pane.scrollTop = keep;
     const vol = () => { SFX.setVolumes(S.sfx, S.music); $('#sfxV').textContent = pctV(S.sfx); $('#musV').textContent = pctV(S.music); if (S.ui === undefined && $('#setUi')) { $('#setUi').value = S.sfx; $('#uiV').textContent = pctV(S.sfx); } }; // (until the Interface slider is moved it follows Sound effects, as it always did)
@@ -22615,7 +22523,7 @@ window.__errN = 0;
     function check() {
       if (!SFX.health || document.hidden) return;
       const h = SFX.health(); if (h.st === 'none') return;
-      if (runG !== G) { runG = G; lastWave = -1; lastPlayed = h.played; stall = silN = wakeN = 0; if (on()) rlog('dev', { mus: (c0 => !c0.custom ? 'default' : c0.journey ? 'journey' : (c0.genres || []).join('+'))(SFX.music.config || {}), vp: UI.vpDiag ? UI.vpDiag() : 0, sa: navigator.standalone ? 1 : 0, ua: navigator.userAgent.slice(0, 140), sr: h.sr, st: h.st, b: ((document.getElementById('labRib') || {}).textContent || '').replace('TEST ENVIRONMENT · ', ''), fine: FINE, reap: SFX.reaper ? 1 : 0, app: window.LG_APP ? 1 : 0, bld: window.LG_BUILD || '', dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100, cv: CVSIZE(), set: SETSNAP() }); PHONE.poll(); }
+      if (runG !== G) { runG = G; lastWave = -1; lastPlayed = h.played; stall = silN = wakeN = 0; if (on()) rlog('dev', { sv: STORE_VERSION, mus: (c0 => !c0.custom ? 'default' : c0.journey ? 'journey' : (c0.genres || []).join('+'))(SFX.music.config || {}), vp: UI.vpDiag ? UI.vpDiag() : 0, sa: navigator.standalone ? 1 : 0, ua: navigator.userAgent.slice(0, 140), sr: h.sr, st: h.st, b: ((document.getElementById('labRib') || {}).textContent || '').replace('TEST ENVIRONMENT · ', ''), fine: FINE, reap: SFX.reaper ? 1 : 0, app: window.LG_APP ? 1 : 0, bld: window.LG_BUILD || '', dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100, cv: CVSIZE(), set: SETSNAP() }); PHONE.poll(); }
       if (!on()) return;
       const w = performance.now() / 1000;
       if (lastCt >= 0) {
