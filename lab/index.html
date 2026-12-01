@@ -1721,7 +1721,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING: 3 COURSES + SHARE CARD';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING: ONE-ROUND COURSES + SHARE CARD';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -2644,6 +2644,34 @@ const LESSONS = [
     what: 'Supernova resets your level and talents for a permanent bonus, an emblem and a wider core light. Your career rank counts every XP you have ever earned, and a Supernova never lowers it. Each rank also needs days served. The Archive keeps what you have met. Every day has one Daily Hunt: the same map, zone, bounty, Nemesis, talent build and dice for everyone. The build has two Capstones and their towers. Your first run of the day is ranked: best wave first, then score.', when: 'Between runs. The Daily Hunt: ' + 'once a day, from the hangar. Opens once you reach Wave ' + DAILY_WAVE + ' and stays open after a Supernova.', todo: 'Tap your rank in the Hangar to see the next one. Check the Archive’s Swarm Collection. Look at today’s build, then start the ranked run. Extract to lock it in, or Push for more score. Share its code to race friends.',
     real: 'Between runs: check your rank and the Archive. Every day: check today’s build, then play your ranked run.', tour: 1 },
 ];
+// ---------- Dec 1 2026: the one-round courses (Nic: "Each of the training segments needs to be one playable round. They're still
+// broken up too much") ----------
+// Field Basics and Advanced Threats are each ONE run on ONE board: the topics of their lessons arrive in order during that run
+// (run.stage: presets applied in the break before a script wave; sim.js tutScript). `course` lists the lessons whose checks the round
+// passes (ui.js lessonDone records each one, so XP and old saves keep working). stub: not a Field Manual lesson of its own.
+// Endgame is one round (mastery) and then the two hangar walk-throughs, played without a stop (ui.js trackUnits).
+// Health multipliers are for the start wave given (hpMult(12) = 6.6, hpMult(30) = 118).
+LESSONS.push(
+  { id: 'cbasics', track: 'basics', stub: 1, course: ['towers', 'power', 'abilities', 'salvage'], title: 'Field Basics',
+    run: { start: 12, credits: 420, grid: 3, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame'], probe: 1, grant: { 2: 700 },
+      pre: [['off', 'cryo', 1]],
+      stage: { 2: [['abil', ['strike', 'nova', 'stasis', 'overclock', 'scan'], 1]], 3: [['cache']] },
+      waves: [
+        [['flyer', 7, 1.3, 0.14], ['drone', 4, 1.2, 0.12]],                                   // elements: Skimmers are weak to Arc
+        [['phantom', 4, 1.3, 0.2], ['swarmer', 16, 0.4, 0.16], ['tank', 3, 2.4, 0.5]],        // abilities: cloaked, spread out, then heavy
+        [['drone', 6, 1.2, 0.14]] ] } },
+  { id: 'cadvanced', track: 'advanced', stub: 1, course: ['support', 'storms', 'swarm', 'blackhole', 'wormholes', 'market', 'remnant', 'bosses'], title: 'Advanced Threats',
+    run: { start: 30, credits: 700, grid: 10, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame', 'pylon', 'forge'], probe: 1, abil: ['strike', 'stasis', 'overclock'],
+      hole: { w: 5 }, boss: { id: 'behemoth', mod: 'hasted', hp: 3000, w: 6 }, grant: { 5: 1800 },
+      pre: [['towers', [['missile', 3], ['pulse', 3], ['rail', 3, 1], ['coil', 2], ['flame', 2]]], ['abil', ['strike', 'stasis'], 1], ['lane', 5]],
+      stage: { 2: [['storm', 'solar']], 3: [['assault', 3]], 5: [['abil', ['strike'], 2]], 6: [['abil', ['strike', 'stasis'], 1]] },
+      waves: [
+        [['drone', 10, 0.8, 0.1], ['phantom', 3, 1.5, 0.1]],                                   // support: the Pylon reveals Phantoms, the Forge pays
+        [['drone', 12, 0.9, 0.12]],                                                             // the storm
+        [['drone', 14, 0.6, 0.1], ['swarmer', 6, 0.3, 0.1]],                                    // the Strain Assault
+        [['warden', 1, 0.6, 0.16, { sq: 1, lead: 1 }], ['husk', 4, 0.35, 0.14, { sq: 1 }], ['bulwark', 2, 0.6, 0.14, { sq: 1 }]],  // the Remnant: a Warden and its squad
+        [['drone', 16, 0.55, 0.14], ['swarmer', 12, 0.3, 0.12], ['drone', 10, 0.6, 0.14]],     // the Black Hole; then the checkpoint and the wormhole
+        [['drone', 6, 0.9, 0.03, { lane: 1 }], ['drone', 4, 1, 0.1, { lane: 0 }], ['boss', 1, 3, 1, { lane: 0 }]] ] } });
 const LESSON_BY = Object.fromEntries(LESSONS.map(L => [L.id, L]));
 // 6.15 Pilot Certification (Nic, Nov 14): three tracks, each lesson a Mechanic check (did the thing it teaches) and a Skill check measured
 // from the run (reach: the furthest any enemy got along its road, at most v; core: core health at the end, at least v; share: the docked
@@ -5597,7 +5625,7 @@ function prepareWave(w) {
   if (G.wanted && !G.wanted.done && !G.wanted.spawned && w > G.wanted.w) planWanted(Math.ceil((w + 10) / 10) * 10); // its boss never showed: post it again
   assaultTick(w);
   if (G.tut && G.tutS.vetAt === tutIdx(w) && w > G.wave && !G.lesson && !G.towers.some(t => t.rank > 0)) { const t = topTower() || (G.tut >= 2 ? G.towers.filter(canOvercharge).sort((a, b) => b.lvl - a.lvl || a.id - b.id)[0] : null); if (t) grantVxp(t, Math.max(0, vetThreshold(1) - t.vxp)); } // Frontier Training: fewer kills, so the busiest tower is a Veteran by Wave 5 (the Ready step; 6.6 v2: the core gun can do every kill, so any attack tower)
-  if (G.tut && w > G.wave && (G.tutS.sites || G.tutS.ent || G.tutS.hole)) tutScript(tutIdx(w)); // 6.6 v2: scripted loot sites and the Entropy draw
+  if (G.tut && w > G.wave && (G.tutS.sites || G.tutS.ent || G.tutS.hole || G.tutS.stage)) tutScript(tutIdx(w)); // 6.6 v2: scripted loot sites and the Entropy draw
   if (G.tut && G.tutS.grant && G.tutS.grant[tutIdx(w)] && w > G.wave) { const cr = G.tutS.grant[tutIdx(w)]; G.credits += cr; Hooks.toast('SUPPLY DROP', `+${cr} credits for Training`, '#ffb03a'); Hooks.fx('coin', { x: G.core.x, y: G.core.y - 0.6, v: cr }); }
   const E = rollEvents(w);
   const g = genWave(w, E.ev);
@@ -5869,7 +5897,12 @@ function tutPreset(P) {
   else if (op === 'storm') { const t = G.towers[0], st = spawnStorm([a], t ? t.cx : G.core.x, t ? t.cy : G.core.y, 0, 0); if (st) st.life = 9999; }
   else if (op === 'entropy') { G.entropy = 100; addEntropy(0); } // full gauge: the Anomaly offers are drawn now
   else if (op === 'lane') G.laneWaves = [G.startWave + (a || 1)];
-  else if (op === 'assault') { G.assault = planAssault(G.startWave); G.refit = true; }
+  else if (op === 'assault') { G.assault = planAssault(G.startWave + (a || 1) - 1); G.refit = true; } // a: the script wave it lands on (a course announces it a wave ahead)
+  else if (op === 'off') { // Dec 1: [type, lvl] on a free tile that covers no road (the Field Basics course: the tower to sell or move), the nearest such tile to the core
+    const R = G.region, road = G.map.lanes[0].tiles, c = G.map.core; let best = null;
+    for (let y = R.y0; y < R.y1; y++) for (let x = R.x0; x < R.x1; x++) { if (!canBuildAt(x, y) || road.some(q => Math.hypot(q.x - x, q.y - y) <= 4.5)) continue; const d = Math.hypot(x - c.x, y - c.y); if (d < 5) continue; if (!best || d < best.d - 1e-9) best = { x, y, d }; }
+    if (best) { G.credits += towerCost(a); const t = buildTower(a, best.x, best.y); if (t) { for (let j = 1; j < (b || 1); j++) { G.credits += upgradeCost(t); upgradeTower(t); } t.affixes = t.affixes.filter(x => x.tier < 4); t.s = towerStats(t); } }
+  }
   else if (op === 'tokens') G.tokens = a;
 }
 function tutTopEl() { const D = G.stats.dmgByEl; let best = 'K'; for (const k of ELS) if ((D[k] || 0) > (D[best] || 0)) best = k; return best; }
@@ -5878,7 +5911,7 @@ function tutWave(w) {
   if (!W) return { queue: q, rift: null, heads: [] };
   for (const [type, n, gap, hx, X] of W) {
     for (let i = 0; i < n; i++) {
-      const lane = lanes[li++ % lanes.length];
+      const lane = X && X.lane != null && lanes.includes(G.map.lanes[X.lane]) ? G.map.lanes[X.lane] : lanes[li++ % lanes.length]; // (X.lane: a course pins the Warden's squad and the boss to one road)
       if (type === 'boss') { const B = (X && X.boss) || T.boss; q.push({ t, type: 'boss', boss: B.id, lane, hpm: hpMult(w) * hx, elite: 0, hpAbs: B.hp * hx }); t += gap; continue; }
       const carry = X && X.genes && Math.floor((i + 1) * X.share) > Math.floor(i * X.share);
       q.push({ t, type, lane, hpm: hpMult(w) * hx, elite: 0, genes: carry ? X.genes.slice() : null, gel: carry ? (X.gel === 'top' ? tutTopEl() : X.gel) : null });
@@ -5909,6 +5942,9 @@ function tutScript(k) {
   const T = G.tutS;
   for (const sp of T.sites || []) if (sp.w === k && !((G.tutSites | 0) & (1 << sp.n))) tutSite(sp);
   if (T.ent && T.ent.w === k && !G.tutEnt && !G.anomOffers) { G.tutEnt = 1; G.entropy = 100; addEntropy(0); }
+  // Dec 1 2026, the one-round courses: stage[k] = presets applied as script wave k's previous wave ends (a storm, a crate, an
+  // ability charge, the Strain Assault's warning), so one run can teach its topics in order
+  if (T.stage && T.stage[k] && !((G.tutStg | 0) & (1 << k))) { G.tutStg = (G.tutStg | 0) | (1 << k); for (const P of T.stage[k]) tutPreset(P); recomputeAuras(); }
   if (T.hole && T.hole.w === k && !G.tutHole && G.frV >= 13) { G.tutHole = 1; G.tutHoleK = []; } // 6.15 the Black Hole lesson: it comes once your towers make 4 kills, where they made them (kill())
 }
 // a loot site at a set spot (tiles from the core, nudged off roads and towers), a set value, drone guards, no jackpot
@@ -7431,7 +7467,7 @@ function kill(e, src, o) {
   if (e.dead) return;
   e.dead = true; e.hp = 0;
   if (o && o.abil) G.stats.abilKills = (G.stats.abilKills || 0) + 1; // 6.15: the Abilities lesson's Skill check (stats are not in the run hash)
-  if (G.tutHoleK) { const K = G.tutHoleK; K.push(e.x, e.y); if (K.length >= 8) { G.tutHoleK = null; let x = 0, y = 0; for (let i = 0; i < 8; i += 2) { x += K[i]; y += K[i + 1]; } holeSpawn({ x: x / 4, y: y / 4 }); } } // 6.15 the Black Hole lesson
+  if (G.tutHoleK && tutIdx(G.wave) >= G.tutS.hole.w) { const K = G.tutHoleK; /* Dec 1: only kills of its own wave count: a course arms it while the wave before is still dying */ K.push(e.x, e.y); if (K.length >= 8) { G.tutHoleK = null; let x = 0, y = 0; for (let i = 0; i < 8; i += 2) { x += K[i]; y += K[i + 1]; } holeSpawn({ x: x / 4, y: y / 4 }); } } // 6.15 the Black Hole lesson
   if (G.hole && G.hole.v === 13) holeFeed(e); // rules 13
   if (G.frV >= 24 && !(o && o.hole)) holeKill24(e); // rules 24
   if (e.st.shock > 0) { const lw = sig('A'); if (lw) { let b = null, bd = SIGV.Ar * SIGV.Ar; // 6.10 Arc Leap: the Shock jumps on from a dead enemy
@@ -17668,13 +17704,12 @@ const UI = (() => {
   let course = null; // { tr, i, n, intro, gain } while a course is being played
   function chFade() { let f = $('#chfade'); if (!f) { f = document.createElement('div'); f.id = 'chfade'; $('#app').appendChild(f); } f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
   function goChapter() {
-    const S = tutState(), L = trackLessons(course.tr)[course.i]; (S.crs || (S.crs = {}))[course.tr] = course.i; Save.save();
+    const S = tutState(), L = trackUnits(course.tr)[course.i]; (S.crs || (S.crs = {}))[course.tr] = course.i; Save.save();
     closeModal(); closePanel(); if (Tree.isOpen) Tree.close(); chFade();
     if (L.tour) { G = null; show('hangar'); renderHangar(); Coach.start(L.id); } else launch(null, L.id);
-    if (!course.intro && !L.tour) toast(`CHAPTER ${course.i + 1}/${course.n}`, L.title, '#6ae2ff', true, 'tip'); // (not on a hangar tour: the notice sat on the card's Next button)
   }
   function startCourse(tr, from) {
-    const Ls = trackLessons(tr), S = tutState(); if (!Ls.length) return;
+    const Ls = trackUnits(tr), S = tutState(); if (!Ls.length) return;
     if (G && !G.over && !G.tut) { snapshotNow(); G = null; }
     let i = from != null ? from : (S.crs && S.crs[tr]) | 0; if (!(i >= 0 && i < Ls.length)) i = 0;
     course = { tr, i, n: Ls.length, intro: i === 0, gain: 0 }; goChapter();
@@ -17685,6 +17720,9 @@ const UI = (() => {
     const tr = course.tr, gain = course.gain; course = null; (tutState().crs || (tutState().crs = {}))[tr] = 0; Save.save();
     if (G && G.tut) G = null; if (Tree.isOpen) Tree.close(); closeModal(); show('hangar'); renderHangar(); openCourse(tr, { gain });
   }
+  // what a course plays, in order: Field Basics and Advanced Threats are one round each (data.js cbasics, cadvanced); Endgame is a
+  // round and then two hangar walk-throughs. trackLessons(tr) stays the list of CHECKS a course passes (one per old lesson).
+  const trackUnits = tr => { const C = LESSONS.find(L => L.course && L.track === tr); return C ? [C] : trackLessons(tr); };
   const coursePass = tr => trackLessons(tr).length > 0 && trackLessons(tr).every(certL);
   const courseXP = tr => trackLessons(tr).reduce((a, L) => a + lessonXP(L.id), 0);
   function coursePay(tr) { // once every chapter is passed: the XP of every chapter not paid yet (a save that was paid per lesson keeps that)
@@ -17692,17 +17730,17 @@ const UI = (() => {
     for (const L of trackLessons(tr)) { const R = RS[L.id]; if (R && !R.paid) { R.paid = 1; g += lessonXP(L.id); } }
     if (g) PROF.xp += g; return g;
   }
-  // a course's page: its chapters (each opens its own page and can be played alone) and Start / Resume
+  // a course's page: what the round covers (one line per check, a star when passed) and Start
   function openCourse(tr, done) {
     const T = TRACK_BY[tr]; if (!T) return openManual();
     if (G && !G.over) G.paused = true;
-    const S = tutState(), D = S.lessons || {}, RS = benchRes(), Ls = trackLessons(tr), ok = coursePass(tr), at = (S.crs && S.crs[tr]) | 0, inRun = !!(G && !G.over), nP = Ls.filter(certL).length;
-    const row = (L, k) => { const R = RS[L.id], c = !!(R && R.pass); return `<button class="lrow${c ? ' done cert' : D[L.id] ? ' done' : ''}" data-act="lpage" data-v="${L.id}"><i>${c ? '★' : D[L.id] ? '✓' : ''}</i><b>${k + 1}. ${esc(L.title)}</b><span>${esc(L.blurb)}</span></button>`; };
+    const S = tutState(), RS = benchRes(), Ls = trackLessons(tr), U = trackUnits(tr), ok = coursePass(tr), at = U.length > 1 ? (S.crs && S.crs[tr]) | 0 : 0, inRun = !!(G && !G.over), nP = Ls.filter(certL).length;
+    const row = L => { const R = RS[L.id], c = !!(R && R.pass); return `<div class="lrow crow${c ? ' done cert' : ''}"><i>${c ? '★' : ''}</i><b>${esc(L.title)}</b><span>${esc(L.bench.m)}</span></div>`; };
     const tag = ok ? '<span class="note good">Certified</span>' : `<span class="note">${nP}/${Ls.length} passed · +${xpTxt(courseXP(tr))} XP</span>`;
-    const top = done ? `<p class="${ok ? 'good' : ''}">${done.gain ? `Course complete. Certified. +${xpTxt(done.gain)} XP.` : ok ? 'Course complete.' : `Course complete, not certified yet: ${nP} of ${Ls.length} chapters passed. Replay the chapters without a star.`}</p>` : `<p>${esc(T.blurb)}</p>`;
+    const top = done ? `<p class="${ok ? 'good' : ''}">${done.gain ? `Course complete. Certified. +${xpTxt(done.gain)} XP.` : ok ? 'Course complete.' : `Course complete, not certified yet: ${nP} of ${Ls.length} checks passed. Play the course again to pass the lines without a star.`}</p>` : `<p>${esc(T.blurb)} ${U.length > 1 ? 'One round, then a walk through the hangar.' : 'One round.'}</p>`;
     modal(`<div class="card help manual cpage"><div class="ch"><h2>${esc(T.name)}</h2>${tag}<button class="x" data-act="close2" aria-label="Close">✕</button></div>
       ${top}<div class="lgrid">${Ls.map(row).join('')}</div>
-      <div class="foot"><button class="btn" data-act="manual">All courses</button><button class="btn primary" data-act="course" data-v="${tr}">${at > 0 && at < Ls.length ? `Resume · Chapter ${at + 1} of ${Ls.length}` : inRun ? 'Start course · saves your run' : ok || nP ? 'Play again' : 'Start course'}</button></div></div>`, 'manual');
+      <div class="foot"><button class="btn" data-act="manual">All courses</button><button class="btn primary" data-act="course" data-v="${tr}">${at > 0 && at < U.length ? `Resume · Part ${at + 1} of ${U.length}` : inRun ? 'Start course · saves your run' : ok || nP ? 'Play again' : 'Start course'}</button></div></div>`, 'manual');
   }
   // leaving a real run for a lesson keeps it: it is saved and resumes from the hangar
   function startTut(lesson) {
@@ -17752,7 +17790,7 @@ const UI = (() => {
     salvage: () => binp('cache').length > 0,
     swarm: () => { const L0 = (G.stats.assaults && G.stats.assaults.list[0]) || G.assault; const k = L0 && lessonCtr(L0.genes); return !!k && binp('build').some(x => x[2] === k); }, // built the counter
     bosses: () => !!G.extracted && (G.bounties || []).length > 0,
-    support: () => G.towers.some(t => t.type === 'pylon') && G.towers.some(t => t.type === 'forge'),
+    support: () => ['pylon', 'forge'].every(k => G.towers.some(t => t.type === k) || binp('build').some(x => x[2] === k)), // (built counts: in the course a Black Hole may swallow one later)
     storms: () => (G.stats.harvests || 0) >= 1,
     blackhole: () => (G.stats.holesFed || 0) >= 1 && (G.stats.gbombMax || 0) >= 3,
     wormholes: () => binp('cpResume').length > 0 && !!G.map.lanes[1] && G.towers.some(t => t.s && t.s.range && G.map.lanes[1].tiles.some(p => Math.hypot(p.x + 0.5 - t.cx, p.y + 0.5 - t.cy) <= t.s.range)),
@@ -17761,10 +17799,10 @@ const UI = (() => {
     mastery: () => binp('ascPick').length > 0 && binp('fire').length > 0,
   };
   // the result of the lesson being played now (a tour lesson has no run: finishing it is its check)
-  function benchEval(id) {
+  function benchEval(id, noSkill) {
     const L = LESSON_BY[id], B = L && L.bench; if (!B) return null;
     const m = L.tour ? true : !!(G && BENCH_M[id] && (() => { try { return BENCH_M[id](); } catch (e) { return false; } })());
-    let s = null, sv = null; const k = B.s ? B.s[0] : null, v = B.s ? B.s[1] : null;
+    let s = null, sv = null; const k = B.s && !noSkill ? B.s[0] : null, v = B.s ? B.s[1] : null;
     if (k && G) {
       if (k === 'reach') { sv = benchG === G ? benchR : 0; s = sv <= v + 1e-9; }
       else if (k === 'core') { sv = G.core.hp / G.core.max; s = sv >= v - 1e-9; }
@@ -17792,16 +17830,18 @@ const UI = (() => {
   const trackLessons = tr => lessonsOpen().filter(L => L.track === tr);
   const trackDone = tr => trackLessons(tr).length > 0 && trackLessons(tr).every(certL); // Dec 1: a course is certified by its own chapters
   function lessonDone(id) {
-    id = id || (G && G.lesson); const S = tutState(); (S.lessons || (S.lessons = {}))[id] = 1;
-    const r = benchEval(id); let gain = 0, rankUp = null;
-    if (r) { const R = benchRes()[id] || (benchRes()[id] = {});
+    id = id || (G && G.lesson); const S = tutState(), L0 = LESSON_BY[id], parts = L0 && L0.course ? L0.course : [id]; let gain = 0, rankUp = null;
+    for (const pid of parts) { // a course round passes the checks of every lesson it replaces (no Skill check: the round is not one fight)
+      (S.lessons || (S.lessons = {}))[pid] = 1;
+      const r = benchEval(pid, !!(L0 && L0.course)); if (!r) continue; const R = benchRes()[pid] || (benchRes()[pid] = {});
       R.m = !!(R.m || r.m); if (r.s != null) { R.sp = !!(R.sp || r.s); R.best = R.best == null ? r.sv : r.k === 'reach' ? Math.min(R.best, r.sv) : Math.max(R.best, r.sv); }
       R.pass = !!(R.pass || r.pass);
-      R.last = { m: r.m, s: r.s, sv: r.sv }; }
-    const tr = LESSON_BY[id] && LESSON_BY[id].track; if (tr) gain = coursePay(tr); // Dec 1: the XP is the course's, paid when its last chapter is passed
+      R.last = { m: r.m, s: r.s, sv: r.sv };
+    }
+    const tr = L0 && L0.track; if (tr) gain = coursePay(tr); // Dec 1: the XP is the course's, paid when its last check is passed
     Save.save();
     Coach.stop(); closePanel(); if (G) G = null;
-    if (course && (trackLessons(course.tr)[course.i] || {}).id === id) { course.gain += gain; return courseNext(); } // in a course: straight on
+    if (course && (trackUnits(course.tr)[course.i] || {}).id === id) { course.gain += gain; return courseNext(); } // in a course: straight on
     show('hangar'); renderHangar(); openManual(id, true, { gain, rankUp });
   }
   // the Field Manual: Basic Training, every lesson (done marks, %), and the Dictionary
@@ -17816,7 +17856,7 @@ const UI = (() => {
         ${justDone ? `<p class="${R && R.pass ? 'good' : ''}">${got && got.gain ? `Certified. +${xpTxt(got.gain)} XP. ` : R && R.pass ? 'Lesson complete. ' : 'Lesson complete, not certified yet: pass both checks. '}${got && got.rankUp ? `New rank: <b>${esc(got.rankUp)}</b>. ` : ''}${esc(L.real)}</p>` : ''}
         ${L.bench ? benchHTML(L, last || (R ? { m: R.m, s: R.sp, best: R.best } : null)) : ''}
         <div class="lwhat"><b>What it is</b><span>${tipify(L.what)}</span><b>When it matters</b><span>${tipify(L.when)}</span><b>What to do</b><span>${tipify(L.todo)}</span></div>
-        <div class="foot"><button class="btn" data-act="cpage" data-v="${L.track}">${esc(TRACK_BY[L.track].name)}</button><button class="btn primary" data-act="lesson" data-v="${id}">${inRun ? 'Play lesson · saves your run' : D[id] ? 'Play again' : 'Play lesson'}</button></div></div>`, 'manual');
+        <div class="foot"><button class="btn" data-act="cpage" data-v="${L.track}">${esc(TRACK_BY[L.track].name)}</button><button class="btn primary" data-act="course" data-v="${L.track}">${inRun ? 'Start course · saves your run' : 'Start course'}</button></div></div>`, 'manual');
       return;
     }
     const RS = benchRes();
@@ -18027,9 +18067,9 @@ const UI = (() => {
     // Dec 1 (Nic: the lessons "require all of the enemies to die after the lessons teachings to end"): a lesson is over when its
     // teaching is done and both checks are passed; only a check that is still open waits for the last wave. Steps marked tail come
     // after the teaching: with the checks passed, tail 2 (a practice wave) is skipped and tail 1 (a closing card) shows at once.
-    const tailGo = () => { if (!G || !G.lesson || G.over) return false; const r = benchEval(plan); return !!(r && r.pass); };
+    const tailGo = () => { if (!G || !G.lesson || G.over) return false; const L = LESSON_BY[plan]; if (L && L.course) return L.course.every(pid => { const r = benchEval(pid, 1); return !!(r && r.pass); }); const r = benchEval(plan); return !!(r && r.pass); };
     const chapEnd = () => lastClear() || tailGo();
-    const end = id => ({ id: 'end', hold: 1, when: chapEnd, skip: () => !!course && chapEnd(), ok: 'Finish', t: 'Lesson Complete', b: () => { const L = LESSON_BY[plan], r = benchEval(plan); return r ? `${r.pass ? 'Certified: both checks passed.' : 'Not certified yet: pass both checks to earn its XP.'} ${r.m ? '✓' : '✗'} ${L.bench.m}.${r.k ? ` ${r.s ? '✓' : '✗'} ${BENCH_K[r.k][0]} ${bfmt(r.k, r.sv)} (target ${bfmt(r.k, r.v)} ${BENCH_K[r.k][2]}).` : ''}` : L.real; }, okFn: () => lessonDone(plan) }); // 6.15: the checks, before Finish
+    const end = id => ({ id: 'end', hold: 1, when: chapEnd, skip: () => (!!course || !!(LESSON_BY[plan] || {}).course) && chapEnd(), ok: 'Finish', t: 'Lesson Complete', b: () => { const L = LESSON_BY[plan], r = benchEval(plan); return r ? `${r.pass ? 'Certified: both checks passed.' : 'Not certified yet: pass both checks to earn its XP.'} ${r.m ? '✓' : '✗'} ${L.bench.m}.${r.k ? ` ${r.s ? '✓' : '✗'} ${BENCH_K[r.k][0]} ${bfmt(r.k, r.sv)} (target ${bfmt(r.k, r.v)} ${BENCH_K[r.k][2]}).` : ''}` : L.real; }, okFn: () => lessonDone(plan) }); // 6.15: the checks, before Finish
     const threatOpen = (id, t, b, x) => Object.assign({ id, hold: 1, at: () => appRv(q('#chips [data-threat]')), t, b, done: () => modalOpen === 'evo',
       ok: () => appRv(q('#chips [data-threat]')) ? null : 'Show the next wave', okFn: () => openThreat() }, x || {}); // on a narrow top bar the chip can fold into +N: the card opens the board itself
     const inThreat = (id, at, t, b, x) => Object.assign({ id, hold: 1, modal: 'evo', ok: 'Got it', at, t, b, okFn: closeM, skip: () => modalOpen !== 'evo' }, x || {});
@@ -18189,6 +18229,112 @@ const UI = (() => {
         call('c2', 2, null, { when: () => after(1), tail: 2 }),
         info('combo', null, 'Combos', 'Elements combine: Kinetic on a Frozen enemy Shatters, Thermal on a Chilled one is Thermal Shock. The Dictionary lists every combo.', { when: () => after(2), tail: 1 }),
         info('reson', null, 'Resonance', 'Towers of different elements side by side resonate: +8% damage each.', { when: () => after(2), tail: 1 }), // Nov 29: from the Veterans lesson (its board had a Pulse and a Cryo side by side; this one may not, so no ring)
+        end(),
+      ],
+      // ---------- Dec 1 2026: the one-round courses (data.js cbasics, cadvanced). The cards are the lessons' own, in one run; step ids
+      // are unique in a plan. New lines are DRAFTS for Nic: the four ability cards (each now names the reason to use it: Nic, "make
+      // sure the abilities have a needed use"), abOn, tapOC, and the links marked (draft). ----------
+      cbasics: [
+        intro('in', 'Field Basics', ''),
+        // elements
+        { id: 'open', hold: 1, at: () => flowAt('coil', 'a'), t: 'The build menu', b: 'Tap the marked tile.', done: () => panel && panel.kind === 'build' },
+        info('grid', sel('#panel .bgrid'), 'Six towers', 'Each card is a tower. Its color is its element: Kinetic, Thermal, Cryo, Arc, Void.', { skip: () => !(panel && panel.kind === 'build') || has('coil') }),
+        build('coil', 'coil', 'a', 'Arc Coil', 'Tap the marked tile.', { b: () => flowStage('coil') === 1 ? 'Tap Arc Coil. Skimmers next wave are weak to Arc.' : flowText('coil', 'Tap the marked tile.') }),
+        threatOpen('threat', 'Threat Board', 'Open it to see what is coming.'),
+        inThreat('skim', rowOf('flyer'), 'Skimmers', 'They fly straight at the core and are weak to Arc. Flame and Gravity Well can’t reach them.', { enter: scrollTo('#modal canvas[data-eico=flyer]') }),
+        call('c1', 1),
+        build('missile', 'missile', 'b', 'Splash', 'Swarmers next: fast packs. Splash clears them. Tap the marked tile.', { when: () => after(1), skip: () => W() >= 2 }),
+        info('reson', null, 'Resonance', 'Towers of different elements side by side resonate: +8% damage each.', { when: () => after(1), skip: () => W() >= 2 }),
+        // power: the grid is full now (3 of 3)
+        { id: 'pOpen', when: () => after(1), skip: () => W() >= 2 || (G.reactorN || 0) >= 1, hold: 1, at: () => flowAt('pulse', 'p'), t: 'Need more?', b: 'Tap the marked tile.', done: () => panel && panel.kind === 'build' },
+        { id: 'reactor', skip: () => W() >= 2 || (G.reactorN || 0) >= 1, hold: () => G.credits >= reactorCost(), at: sel('#panel [data-act=reactor]'), t: 'Expand the reactor', b: () => `With the grid full, the build menu sells +1 power: ${fmt(reactorCost())} credits. Tap it.`, done: () => (G.reactorN || 0) >= 1, back: () => !(panel && panel.kind === 'build') && 'pOpen', leave: () => closePanel() },
+        tapTw('tapOC', () => G.towers.find(t => t.type === 'coil') || G.towers.find(t => t.type !== 'cryo'), 'Your best tower', 'Tap the Arc Coil.', { when: () => after(1), skip: () => W() >= 2 || G.towers.some(t => t.oc >= 1) }),
+        { id: 'oc', skip: () => W() >= 2 || G.towers.some(t => t.oc >= 1), hold: 1, at: sel('#panel [data-act=oc][data-v="1"]'), t: 'Overcharge +1', b: `Each step: +${Math.round(OVERCHARGE.dmg * 100)}% damage for 1 power. Tap +1.`, done: () => G.towers.some(t => t.oc >= 1), back: () => !panT() && 'tapOC' },
+        info('ocDone', sel('#hud .hs.pwr'), 'Power spent', () => `${gridUsed()} of ${gridCap()} now. Tap the power readout any time to put all spare power into your top tower.`, { skip: () => W() >= 2, leave: shut }),
+        tapTw('tapC', () => G.towers.find(t => t.type === 'cryo'), 'Sell', 'This Cryo Emitter is in the way. Tap it.', { when: () => after(1), skip: () => W() >= 2 || !has('cryo') }),
+        info('mvOrSell', sel('#panel [data-act=frmove]'), 'Sell or Move?', () => `A tower in the wrong spot does not have to go. Move keeps it and all its upgrades for a small fee (${fmt(frMoveFee(panT()))} here; free at a checkpoint). Sell when you want the credits or the power back.`, { skip: () => W() >= 2 || !panT() || !q('#panel [data-act=frmove]') }),
+        { id: 'sell', skip: () => W() >= 2 || !has('cryo'), hold: 1, at: sel('#panel [data-act=sell]'), t: 'Sell', b: 'Selling refunds 70% of what you put in (100% at a checkpoint). Tap Sell, then tap it again to confirm.', done: () => !has('cryo'), back: () => has('cryo') && !panT() && 'tapC' },
+        info('pWrap', null, 'Upgrade or build?', 'Building needs power; upgrading needs only credits. When the grid is full, upgrade.', { when: () => after(1), skip: () => W() >= 2 }),
+        // abilities: each one answers something the wave does
+        info('abOn', sel('#abils'), 'Abilities', 'Five abilities on the left rail. Each recharges on its own. Use them as the wave comes.', { when: () => after(1), skip: () => W() >= 2, enter: shut }),
+        call('c2', 2, 'Send the wave.', { when: () => after(1) }),
+        { id: 'scan', when: () => W() === 2 && G.enemies.some(e => e.type === 'phantom' && onField(e) && e.d > 4), skip: () => W() > 2 || (W() === 2 && cleared()) || G.scanT > 0, hold: 1, enter: () => { mem.ph = G.enemies.find(e => e.type === 'phantom' && onField(e)); }, at: sel('#abils [data-abil=scan]'), t: 'Scan',
+          b: 'Phantoms are on the road, cloaked: your towers cannot target them. Scan reveals them and marks the biggest threat. Tap it.', done: () => G.scanT > 0 },
+        { id: 'nova', when: () => W() === 2 && G.enemies.filter(e => e.type === 'swarmer' && onField(e)).length >= 7, skip: () => W() > 2 || (W() === 2 && G.spawningDone && G.enemies.filter(e => !e.dead && e.type === 'swarmer').length < 3), hold: 1, enter: () => { mem.n0 = G.charges.nova; }, at: sel('#abils [data-abil=nova]'), t: 'Nova',
+          b: 'Swarmers are spread along the whole road, too far apart for one Strike. Nova takes a third of the health of every enemy on the map. Tap it.', done: () => G.charges.nova < mem.n0 },
+        { id: 'stasis', when: () => W() === 2 && G.enemies.some(e => e.type === 'tank' && !e.dead && e.L && e.d / e.L.len > 0.35), skip: () => W() > 2 || (W() === 2 && G.spawningDone && !G.enemies.some(e => !e.dead && e.type === 'tank')), hold: 1, enter: () => { mem.tk = G.enemies.find(e => e.type === 'tank' && !e.dead); }, at: sel('#abils [data-abil=stasis]'), t: 'Stasis',
+          b: 'Shellbacks are closing on the core, and your towers need more time. Stasis freezes every enemy for a few seconds. Tap it.', done: () => G.stasisT > 0 },
+        { id: 'frenzy', skip: () => W() > 2 || (W() === 2 && G.spawningDone && !G.enemies.some(e => !e.dead && e.type === 'tank')), hold: 1, at: sel('#abils [data-abil=overclock]'), t: 'Frenzy',
+          b: 'They are frozen in range. Frenzy makes your towers fire faster for 8 seconds: use it now, while they cannot move. Tap it.', done: () => G.overclockT > 0 },
+        info('charges', sel('#abils [data-abil=strike]'), 'Charges', 'Each bar refills over time. Crates and bosses give extra charges that stack.', { when: () => after(2) }),
+        // loot: a drop ship left a crate as the wave ended
+        { id: 'crate', when: () => after(2) && G.caches.length > 0, skip: () => W() >= 3 || (after(2) && !G.caches.length && (G.inputs || []).some(x => x[1] === 'cache')), hold: 1, at: () => { const c = G.caches[0]; return c ? worldR(c.x + 0.5, c.y + 0.5, 0.6) : null; }, t: 'A crate', b: 'Drop ships leave crates on the map. They decay if nobody claims them. Tap it to claim it.', done: () => !G.caches.length },
+        info('auto', null, 'Less tapping', 'A tower right next to a crate collects it for you. Golden crates pay big; cursed ones bite.', { when: () => after(2) }),
+        info('pirate', null, 'Pirates', 'Pirate skiffs fly in to steal crates you leave. Shoot them down to get the loot back.', { when: () => after(2) }),
+        info('lance', () => appRv(q('#prbar [data-pr=up]')) || appRv(q('#bProbe')), 'Upgrades', () => appRv(q('#prbar [data-pr=up]')) ? 'Upgrades make it tougher: Armor, Engine, and a Lance that shoots back. Buy them between waves.' : 'Tap Probe to select it, then Upgrades: Armor, Engine, and a Lance that shoots back. Buy them between waves.', { hold: 0, when: () => after(2) }),
+        call('c3', 3, null, { when: () => after(2), tail: 2 }),
+        end(),
+      ],
+      cadvanced: [
+        intro('in', 'Advanced Threats', ''),
+        // support towers, before Wave 1
+        build('pylon', 'pylon', 'p', 'Relay Pylon', 'Some towers never shoot. Tap the marked tile, next to your towers.', { at: () => flowAt('pylon', 'p', null, true) }),
+        info('pyl', () => towerR(G.towers.find(t => t.type === 'pylon')), 'Boost', 'Towers in its ring deal more damage and fire faster. It also reveals cloaked Phantoms. Upgrade it yourself: it does not level up with its towers.'),
+        build('forge', 'forge', 'f', 'Credit Forge', 'It pays credits at the start of every wave. Tap the marked tile.'),
+        call('c1', 1),
+        info('paid', sel('#hud .hs.cr'), 'Paid', 'The Forge paid at the start of the wave. Early Forges pay for themselves.', { when: () => W() >= 1, skip: () => W() >= 2 }),
+        // a storm, in the break before Wave 2
+        info('storm', () => appRv(q('#chips [data-storm]')) || appRv(q('#chips [data-more]')), 'A storm', 'This chip is the storm over your Missile: a Solar Flare. Thermal towers inside it glow and deal +40% damage.', { when: () => after(1) && G.storms.length > 0, skip: () => W() >= 2 || (after(1) && !G.storms.length) }),
+        call('c2', 2, 'Send the wave. Watch the storm.', { when: () => after(1) }),
+        info('fx', () => { const st = G.storms[0]; return st ? worldR(st.x, st.y, st.r) : null; }, 'It hits them too', 'Enemies under a Solar Flare burn. An Ion Storm strikes with lightning, a Cryo Front chills, a Void Tide Marks, Static Haze reveals cloaked enemies.', { when: () => W() === 2 && G.storms.length > 0 && G.enemies.some(e => !e.dead && e.st.burn), skip: () => after(2) || W() >= 3 || !G.storms.length }),
+        { id: 'prBtn', when: () => W() >= 2 && prOK() && G.storms.length > 0 && !panel, skip: () => (G.stats.harvests || 0) > 0 || !prOK() || !G.storms.length || !!G.probe.storm || W() >= 3, hold: 1, at: sel('#bProbe'), t: 'Harvest it', b: 'Your probe can harvest a storm for an ability charge. Tap Probe.', done: () => !!prCmd || !!G.probe.storm },
+        { id: 'prStorm', hold: 1, at: () => { const st = G.storms[0]; return st ? worldR(st.x, st.y, st.r * 0.6) : null; }, t: 'Into the storm', b: 'Tap inside the storm.', done: () => !!G.probe.storm || (G.stats.harvests || 0) > 0, back: () => !prCmd && !G.probe.storm && !(G.stats.harvests > 0) && 'prBtn', skip: () => !G.storms.length || (G.stats.harvests || 0) > 0 || W() >= 3 },
+        { id: 'harvest', hold: 0, at: () => probeR(0.8), t: 'Harvesting', b: 'Six seconds inside gives one charge. A Solar Flare gives Frenzy. The arc around the storm shows how long is left.', done: () => (G.stats.harvests || 0) > 0, skip: () => !prOK() || W() >= 3 || !G.storms.length && !(G.stats.harvests > 0) },
+        info('got', sel('#abils [data-abil=overclock]'), 'Frenzy +1', 'Harvested out, the storm breaks up and the probe flies home. Merged storms give one charge per type.', { hold: 0, when: () => (G.stats.harvests || 0) > 0, skip: () => W() >= 3 && !(G.stats.harvests > 0) }),
+        // the Strain Assault, announced in the break before Wave 3
+        threatOpen('threat', 'Threat Board', 'The Threat chip is red: the swarm read your defense and bred a strain to beat it. Open it.', { when: () => after(2) && !!(G.assault && G.assault.state === 'warn'), skip: () => W() >= 3 || (after(2) && !G.assault), enter: () => probeEnd() }), // (the probe may still be selected from the harvest: a map tap would send it)
+        inThreat('arms', () => appRv(q('#modal .armrow')) || appRv(q('#modal .arms')), 'Arms Race', 'Your fire, the genes the swarm bred against it, how far each has spread (I, II, III) and why.', { okFn: null, ok: 'Next' }),
+        inThreat('dna', () => appRv(q('#modal .evlist .evrow')) || appRv(q('#modal .evlist')), 'Swarm DNA', 'Every gene in the swarm right now, with its counter.', { ok: 'Next', okFn: null, enter: scrollTo('#modal .evlist') }),
+        inThreat('strain', () => appRv(q('#modal .asname')), 'The strain', 'Its name and genes, and why it chose them.', { ok: 'Next', okFn: null, enter: scrollTo('#modal .asname') }),
+        inThreat('refit', () => appRv(q('#modal .note.hl')), 'Refit', 'Selling is free until it lands. Swap towers for the counters. Hold it and it breaks: +1 power and a bounty.', { enter: scrollTo('#modal .note.hl') }),
+        { id: 'counter', when: () => after(2) && !!(G.assault && G.assault.state === 'warn'), hold: () => afford(asCtr()) && gridFree() >= 1, enter: () => { probeEnd(); mem.k0 = G.towers.filter(t => t.type === asCtr()).length; }, at: () => flowAt(asCtr(), 'c'), t: 'Build the counter',
+          b: () => { const k = asCtr(), g = G.assault && GENES[G.assault.genes[0]]; return !afford(k) ? `${TOWERS[k].name} costs ${fmt(towerCost(k))} credits.` : gridFree() < 1 ? 'Sell a tower first: selling is free until it lands.' : `${TOWERS[k].name} counters ${g ? g.name : 'it'}. ${flowText(k, 'Tap the marked tile.')}`; },
+          done: () => G.towers.filter(t => t.type === asCtr()).length > (mem.k0 | 0), skip: () => W() >= 3 || !G.assault || G.assault.state !== 'warn', leave: shut },
+        call('c3', 3, null, { when: () => after(2) }),
+        info('wrap', sel('#chips [data-threat]'), 'Hold it', 'During the assault the chip counts its units and your leaks.', { when: () => W() === 3 && !cleared(), skip: () => W() >= 4 || after(3), hold: 0 }),
+        // Wave 4: the Remnant (before the Black Hole, which drags the towers together: the squad should meet them early)
+        call('c4', 4, 'Send the wave.', { when: () => after(3) }),
+        info('ward', () => { const e = G.enemies.find(o => !o.dead && o.type === 'warden'); return e ? moving(worldR(e.x, e.y, 1.6)) : null; }, 'Warden', 'The Remnant: old war machines, each with one trick. A Warden’s squad takes less damage near it. Kill the Warden first and the squad is stunned. A Strike on it works.', { when: () => W() === 4 && G.enemies.some(o => !o.dead && o.type === 'warden' && o.d > 2), skip: () => W() >= 5 || (W() === 4 && G.spawningDone && !G.enemies.some(o => !o.dead && o.type === 'warden')) }),
+        info('husk', () => { const e = G.enemies.find(o => !o.dead && o.type === 'husk'); return e ? moving(worldR(e.x, e.y, 1)) : null; }, 'Husk', 'It stands back up once. Missiles, Burn or a Strike finish it for good.', { hold: 0, when: () => W() === 4 && G.enemies.some(o => !o.dead && o.type === 'husk' && o.d > 3), skip: () => W() >= 5 || (W() === 4 && G.spawningDone && !G.enemies.some(o => !o.dead && o.type === 'husk')) }),
+        // the Black Hole, during Wave 5
+        call('c5', 5, 'A Black Hole lands during this wave. Send it.', { when: () => after(4) }),
+        info('mark', () => G.hole ? worldR(G.hole.tx, G.hole.ty, 2.2) : null, 'Incoming', 'The marker shows where it lands, 8 seconds ahead. Its pull stays off until then.', { when: () => !!(G.hole && G.hole.ph === 0), skip: () => W() >= 6 || (!!G.tutHole && !G.tutHoleK && !G.hole) }),
+        info('feed', () => G.hole ? worldR(G.hole.x, G.hole.y, 2.2) : null, 'Feed it', () => G.hole && G.hole.v === 22 ? `It pulls towers within ${HOLE22.r} tiles toward it and swallows the closest. Kills within ${HOLE22.killR} tiles feed it, and enemies within ${HOLE22.catchR} tiles fall in. ${G.hole.goal} Mass makes it a White Hole.` : `Every kill inside its reach feeds it. ${G.hole ? G.hole.goal : 9} kills fill the meter. Towers 2.5 to 6 tiles from it fire 40% faster.`, { when: () => !!(G.hole && G.hole.ph === 1), skip: () => W() >= 6 || (!!G.tutHole && !G.tutHoleK && !G.hole) }),
+        { id: 'bomb', when: () => !!(G.hole && G.hole.ph === 1) && (n => n >= 5 || (n >= 3 && G.hole.t >= 6) || (n >= 1 && G.hole.t >= 20))(G.enemies.filter(e => !e.dead && Math.hypot(e.x - G.hole.x, e.y - G.hole.y) <= HOLE.r).length), skip: () => W() >= 6 || (!!G.tutHole && !G.tutHoleK && !(G.hole && G.hole.ph === 1)) || !(G.charges.strike > 0) || (G.stats.gbombMax || 0) > 0, hold: 1, enter: () => { mem.c0 = G.charges.strike; }, at: sel('#abils [data-abil=strike]'), t: 'Gravity Bomb', b: 'Enemies crowd its reach. A Strike aimed inside it becomes a Gravity Bomb. Tap Strike.', done: () => G.aimAbility === 'strike' || G.charges.strike < mem.c0 },
+        { id: 'aimH', hold: 1, at: () => G.hole ? worldR(G.hole.x, G.hole.y, HOLE.r * 0.6) : null, t: 'Aim inside it', b: 'Tap inside its reach. The Strike becomes a Gravity Bomb at its center.', done: () => G.charges.strike < mem.c0 || (G.stats.gbombMax || 0) > 0, back: () => G.aimAbility !== 'strike' && G.charges.strike >= mem.c0 && 'bomb', skip: () => !(G.hole && G.hole.ph === 1) },
+        info('crush', () => G.hole ? worldR(G.hole.x, G.hole.y, 2) : null, 'Crushed', () => `It dragged ${G.stats.gbombMax || 0} enemies to its center, stunned them and hit them hard.`, { hold: 0, when: () => (G.stats.gbombMax || 0) > 0, skip: () => !(G.stats.gbombMax > 0) && !(G.hole && G.hole.ph === 1) }),
+        info('verdict', null, 'It collapsed', () => (G.stats.holesFed || 0) ? 'Fed: a White Hole. The Newborn Star stays on the field, and the towers it ate came back one level higher.' : 'Starved: it keeps the towers it ate for 2 waves, and it spat voidlings. Kill more enemies inside its field next time.', { when: () => !!G.tutHole && !G.tutHoleK && !(G.hole && G.hole.ph <= 1), skip: () => W() >= 6 }),
+        // the checkpoint after Wave 5: the wormhole, the new road, and time to shop
+        info('cp', sel('#cpBanner'), 'Checkpoint', 'The wave before a wormhole lands is a checkpoint: the next wave waits 90 s. Selling refunds 100%, moving a tower is free, talents respec free, and Lift Off has no cooldown.', { when: () => !!G.checkpoint, skip: () => W() >= 6 }),
+        info('hole', () => { const L = G.map.lanes[1]; return L ? worldR(L.pts[0].x, L.pts[0].y, 1) : null; }, 'A wormhole', () => `A new road opens here next wave. The map just grew to make room.${G.fr ? ` Nothing can be built within ${frWormR()} tiles of it.` : ''}`, { when: () => !!G.checkpoint && !!G.map.lanes[1], skip: () => W() >= 6 }),
+        build('cover', 'pulse', 'n', 'Cover the new road', 'Tap the marked tile.', { when: () => !!G.checkpoint, skip: () => W() >= 6, at: () => flowAt('pulse', 'n', G.map.lanes[1]), enter: () => { mem.t0 = G.towers.length; }, done: () => G.towers.length > (mem.t0 || 0) }),
+        { id: 'xOpen', when: () => !!G.checkpoint, skip: () => W() >= 6, hold: 1, enter: shut, at: sel('#bCash'), t: 'Exchange', b: 'A checkpoint is a good time to shop. The Score button opens the Exchange. Tap Score.', done: () => panel && panel.kind === 'cash' },
+        info('items', sel('#panel'), 'Black Market', 'Three items, restocked after each boss wave. Prices climb as the run goes on.', { skip: () => !(panel && panel.kind === 'cash') }),
+        info('cash', () => appRv(q('#panel .cashopts')) || appRv(q('#panel')), 'Cash In', 'Turns credits into score. Spend on towers first; cash in what is left.', { skip: () => !(panel && panel.kind === 'cash'), okFn: () => closePanel() }),
+        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The number after it is your Bounty Purse: XP you have not banked yet.`, { when: () => !!G.checkpoint, skip: () => W() >= 6 }),
+        { id: 'resume', when: () => !!G.checkpoint, skip: () => W() >= 6, hold: 0, at: sel('#bCall'), t: 'Start early', b: 'Tap Start. The sooner you start, the bigger the bonus.', done: () => !G.checkpoint },
+        // Wave 6: both roads, the Most Wanted, the bounty and Extract
+        info('two', null, 'Two roads', 'Now enemies come down both. Towers between roads cover two at once.', { hold: 0, when: () => W() === 6, skip: () => W() >= 7 || after(6) || G.over }),
+        { id: 'boss', when: () => G.enemies.some(e => e.boss && !e.gen && onField(e)), skip: () => G.huntChoice || G.over, hold: 1, ok: 'Fight', enter: () => { mem.boss = G.enemies.find(e => e.boss && !e.gen && onField(e)); }, at: () => enemyR(mem.boss), t: 'Most Wanted', b: 'Kill it to claim the bounty. If a boss reaches the core in a real run, the run ends.' },
+        { id: 'phases', when: () => G.enemies.some(e => e.boss && onField(e)), skip: () => G.huntChoice || G.over || modalOpen === 'draft' || modalOpen === 'hunt', hold: 1, ok: 'Next', enter: () => { mem.boss = G.enemies.find(e => e.boss && onField(e)); }, at: () => enemyR(mem.boss), t: () => mem.boss ? mem.boss.bossName : 'Boss', b: 'Phases at 66% and 33%: each unleashes its power. The Hive Queen flies.' },
+        { id: 'bstasis', hold: 1, at: sel('#abils [data-abil=stasis]'), t: 'Stasis', b: 'Save abilities for bosses. Tap Stasis.', done: () => G.stasisT > 0, skip: () => !G.charges.stasis || !G.enemies.some(e => e.boss && !e.dead) },
+        { id: 'bstrike', hold: 1, enter: () => { mem.s0 = G.charges.strike; }, at: sel('#abils [data-abil=strike]'), t: 'Strike', b: 'Frozen, it is an easy target. Tap Strike, then tap the boss.', done: () => G.charges.strike < mem.s0 || G.aimAbility === 'strike', skip: () => !G.charges.strike || !G.enemies.some(e => e.boss && !e.dead) },
+        { id: 'baim', hold: 1, at: () => { const b = G.enemies.find(e => e.boss && !e.dead); return b ? enemyR(b) : null; }, t: 'On the boss', b: 'Tap the boss.', done: () => G.charges.strike < mem.s0, skip: () => !G.enemies.some(e => e.boss && !e.dead) || (G.charges.strike < mem.s0), back: () => G.aimAbility !== 'strike' && G.charges.strike >= mem.s0 && 'bstrike' },
+        { id: 'boon', when: () => modalOpen === 'draft', hold: 1, modal: 'draft', at: sel('#modal .boons'), t: 'Boon', b: 'A boss kill pays a boon: pick one of three. It lasts the whole run.', done: () => !G.draft, skip: () => modalOpen === 'hunt' || !!G.huntChoice || G.over },
+        info('purse', sel('#modal .pursebox'), 'The Bounty Purse', `Part of your XP rides here, and the bounty grew it. Extract banks all of it. Fall later and you keep only ${Math.round(PURSE.death * 100)}%.`, { modal: 'hunt', when: () => modalOpen === 'hunt', ok: 'Next' }),
+        info('doors', sel('#modal .hopt.door'), 'Jump doors', 'A door is a new zone for 20 waves. Steady, Hot and Deadly multiply the purse more.', { modal: 'hunt', ok: 'Next' }),
+        info('nem', null, 'Nemesis', 'A boss or strain that ends your run becomes your Nemesis. It comes back next run, stronger, for double the bounty.', { modal: 'hunt', ok: 'Next' }),
+        { id: 'choose', hold: 1, modal: 'hunt', at: sel('#modal [data-act=extract]'), t: 'Your call', b: 'Extract to bank it and end the run as a win, or take a door.', done: () => G.over || G.pushes > 0 },
         end(),
       ],
       // Nov 29 merge: Power + Overcharge + selling (from Upgrades). One story: the grid is full, so expand the reactor, Overcharge, or sell.
@@ -18377,7 +18523,7 @@ const UI = (() => {
       $('#app').appendChild(el);
       return el;
     }
-    const skipLbl = () => plan === 'basic' ? 'Skip Training' : course ? 'Skip chapter' : 'Skip lesson';
+    const skipLbl = () => plan === 'basic' ? 'Skip Training' : course ? (course.n > 1 ? 'Skip part' : 'Skip course') : 'Skip lesson';
     const tour = () => !!(LESSON_BY[plan] && LESSON_BY[plan].tour);
     function start(p) {
       plan = p || 'basic'; on = true; i = 0; cur = null; mem = {}; sig = ''; min = false; ensureEl(); el.querySelector('.cskip').textContent = skipLbl();
@@ -18475,7 +18621,7 @@ const UI = (() => {
       if (key !== sig) {
         sig = key;
         const T = G && G.tutS, n = T ? T.waves.length : 0, Lt = LESSON_BY[plan];
-        el.querySelector('em').textContent = plan === 'basic' ? `Training · Wave ${clamp(G.wave + (G.wave && G.wave < n && cleared() ? 1 : 0), 1, n)}/${n}` : (course ? `${TRACK_BY[course.tr].name} · Chapter ${course.i + 1}/${course.n}` : `Lesson · ${Math.min(i + 1, STEPS().length)}/${STEPS().length}`);
+        el.querySelector('em').textContent = plan === 'basic' ? `Training · Wave ${clamp(G.wave + (G.wave && G.wave < n && cleared() ? 1 : 0), 1, n)}/${n}` : (course ? `${TRACK_BY[course.tr].name}${course.n > 1 ? ` · Part ${course.i + 1}/${course.n}` : ''}` : `Lesson · ${Math.min(i + 1, STEPS().length)}/${STEPS().length}`);
         el.querySelector('.ct').textContent = t; el.querySelector('.cb').textContent = b;
         const o = el.querySelector('.cok'); o.hidden = !ok; o.textContent = ok || '';
       }
@@ -22257,7 +22403,7 @@ const UI = (() => {
     fbFlush, openFeedback, // 6.9 Send Feedback
     get screen() { return screen; }, get modalOpen() { return modalOpen; }, get coachHold() { return Coach.hold; }, get coachFF() { return Coach.ff; }, hudNow: () => updateHud(true), coach: Coach,
     // test hooks (test/uiaudit.py opens every screen through these)
-    _dbg: { startCourse, openCourse, coursePay, quitLesson: () => openTutDone(), course: () => course && Object.assign({}, course), coursePass, keepOutRects, zoneBanner, startLesson: id => startTut(id), askReview: () => askReview(), openManual, openLegal, benchOpen: () => Bench.open(), benchState: () => Bench.state, startMove, openSetup, openHelp, openSettings, openArchive, openHall, openPause, openReport, openAssault, openEvo, openThreat, updateHud, openHunt, watchRun, endWatch, huntCode, readHuntCode, shareData, shareCard: d => shareCanvas(d).toDataURL('image/png'), shareRun, shareReady: () => !!(shareCache && shareCache.g === G), renderSetup, setup: () => setup, openNews, openGameOver, openStudio, openNova, openTransfer, openTower, openCore, openBuild, openEnemy, enemyCard, introCard, wantedPoster, closeModal, modal, selectProbe, probeEnd, probeCmd: () => prCmd },
+    _dbg: { trackUnits: tr => trackUnits(tr).map(L => L.id), startCourse, openCourse, coursePay, quitLesson: () => openTutDone(), course: () => course && Object.assign({}, course), coursePass, keepOutRects, zoneBanner, startLesson: id => startTut(id), askReview: () => askReview(), openManual, openLegal, benchOpen: () => Bench.open(), benchState: () => Bench.state, startMove, openSetup, openHelp, openSettings, openArchive, openHall, openPause, openReport, openAssault, openEvo, openThreat, updateHud, openHunt, watchRun, endWatch, huntCode, readHuntCode, shareData, shareCard: d => shareCanvas(d).toDataURL('image/png'), shareRun, shareReady: () => !!(shareCache && shareCache.g === G), renderSetup, setup: () => setup, openNews, openGameOver, openStudio, openNova, openTransfer, openTower, openCore, openBuild, openEnemy, enemyCard, introCard, wantedPoster, closeModal, modal, selectProbe, probeEnd, probeCmd: () => prCmd },
   };
 })();
 
