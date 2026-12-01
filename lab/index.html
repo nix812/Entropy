@@ -20404,7 +20404,7 @@ const UI = (() => {
   // Web Share with a file works in Safari and in the app's WKWebView (iOS 14+). The file goes alone: WebKit drops the files
   // when text rides along. The image is built when the run-end card opens, so a tap opens the sheet at once (iOS wants the
   // share call inside the tap). The card's text and look are DRAFTS for Nic.
-  const SHARE = { w: 1200, h: 675 };
+  const SHARE = { w: 1200, h: 675, k: 2 }; // k: drawn at 2x (2400 x 1350), so a phone shows it sharp (Nic, Dec 1: the galaxies looked low quality at 1x)
   let shareCache = null, lorenzPts = null;
   function shareData() {
     const d = { ext: !!G.extracted, wave: G.wave | 0, score: Math.round(G.score || 0), bounties: G.bounties.length, best: !G.daily && G.wave > (G.bestAtStart || 0),
@@ -20415,10 +20415,13 @@ const UI = (() => {
     }
     return d;
   }
-  function lorenz() { // the title screen's attractor, as dots
+  const LZ_N = 13000;
+  function lorenz() { // the title screen's trajectory (render.js HangarFX): x, y, z - 24, then dust points just off the line
     if (lorenzPts) return lorenzPts;
-    const P = []; let x = 0.1, y = 0, z = 0;
-    for (let i = 0; i < 17000; i++) { const dx = 10 * (y - x), dy = x * (28 - z) - y, dz = x * y - 8 / 3 * z; x += dx * 0.002; y += dy * 0.002; z += dz * 0.002; if (i > 1000) P.push(x, z); }
+    const ND = 6000, P = new Float32Array((LZ_N + ND) * 3), q = mulberry32(7); let x = 0.1, y = 0, z = 20;
+    for (let i = -5000; i < LZ_N; i++) { const dx = 10 * (y - x), dy = x * (28 - z) - y, dz = x * y - 8 / 3 * z; x += dx * 0.0025; y += dy * 0.0025; z += dz * 0.0025; if (i >= 0) { P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z - 24; } }
+    const gs = () => (q() + q() + q() + q() - 2) * 0.87;
+    for (let i = LZ_N; i < LZ_N + ND; i++) { const o = (q() * LZ_N | 0) * 3, sp = q() < 0.3 ? 2.1 : 0.85; for (let ch = 0; ch < 3; ch++) P[i * 3 + ch] = P[o + ch] + gs() * sp; }
     return (lorenzPts = P);
   }
   function drawShareCard(c, d) {
@@ -20432,6 +20435,7 @@ const UI = (() => {
       let px = align === 'right' ? x - w : x; for (const ch of txt) { c.fillText(ch, px, y); px += c.measureText(ch).width + sp; } return w;
     };
     const fit = (txt, wt, fam, size, maxW) => { let s = size; c.font = `${wt} ${s}px ${fam}`; while (s > 12 && c.measureText(txt).width > maxW) { s -= 2; c.font = `${wt} ${s}px ${fam}`; } return s; };
+    const K = SHARE.k; c.setTransform(K, 0, 0, K, 0, 0); // everything below is in 1200 x 675 units
     c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     // the sky: the hangar's dark, a nebula behind the attractor, dust and stars
     c.fillStyle = '#07080f'; c.fillRect(0, 0, W, H);
@@ -20448,46 +20452,59 @@ const UI = (() => {
       if (big) { c.globalAlpha *= 0.5; c.fillRect(x - 3, y, 8, 1); c.fillRect(x + 1, y - 3, 1, 8); }
     }
     c.globalAlpha = 1;
-    // the attractor: cyan lobe left, violet lobe right, as on the title screen
-    { const P = lorenz(), an = -0.3 + (r() - 0.5) * 0.08, ca = Math.cos(an), sa = Math.sin(an), n = P.length / 2;
-      for (let i = 0; i < n; i++) {
-        if (hash(i >> 4, 7) < 0.3) continue; // dashes, so the rings read as dotted lines
-        const u = P[i * 2] * 10.5, v = (P[i * 2 + 1] - 25) * 8, x = AX + u * ca - v * sa, y = AY - (u * sa + v * ca), f = sstep(-150, 150, P[i * 2] * 10.5);
-        const R = 106 + (184 - 106) * f | 0, Gc = 226 + (108 - 226) * f | 0, hot = Math.abs(P[i * 2]) < 2.5 && hash(i, 3) < 0.25, big = hash(i, 13) < 0.12;
-        c.fillStyle = hot ? 'rgba(240,235,220,0.75)' : `rgba(${R},${Gc},255,${(0.45 + 0.4 * hash(i >> 2, 11)).toFixed(2)})`; c.fillRect(Math.round(x), Math.round(y), big ? 2 : 1, big ? 2 : 1);
+    // the galaxies: the title screen's two Lorenz wings (same trajectory, tilt and projection), drawn as fine trails of light
+    { const P = lorenz(), n = P.length / 3, a = -0.5 + (r() - 0.5) * 0.3, sc = 7.6, ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(0.32), st = Math.sin(0.32), FP = Math.sqrt(72);
+      const proj = (x, y, z) => { const rx = x * ca - y * sa, ry = x * sa + y * ca, rz = z * ct + ry * st, k = 140 / (140 + ry * ct - z * st); return [AX + rx * sc * k, AY - rz * sc * k]; };
+      const X = new Float32Array(n), Y = new Float32Array(n); for (let i = 0; i < n; i++) { const q = proj(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); X[i] = q[0]; Y[i] = q[1]; }
+      const WARM = [255, 236, 200], WING = [[106, 226, 255], [184, 108, 255]];
+      const warm = i => { const x = P[i * 3], sd = x > 0 ? 1 : -1; return 1 - sstep(1, 9.5, Math.hypot(x - sd * FP, P[i * 3 + 1] - sd * FP, P[i * 3 + 2] - 3)); }; // 1 at a wing's centre
+      const col = (w, k, al) => `rgba(${WING[w].map((v, ch) => Math.round(v + (WARM[ch] - v) * k * 0.6)).join(',')},${al.toFixed(3)})`;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const hg = c.createRadialGradient(AX, AY, 0, AX, AY, 280); hg.addColorStop(0, 'rgba(184,108,255,0.16)'); hg.addColorStop(1, 'rgba(184,108,255,0)'); c.fillStyle = hg; c.fillRect(AX - 280, AY - 280, 560, 560);
+      const BK = 6, paths = Array.from({ length: 2 * BK + 1 }, () => new Path2D()); // 2 wings x 6 steps of warmth + cream streaks: 13 strokes, not 13,000
+      for (let i = 1; i < LZ_N; i++) { const p = paths[hash(i >> 7, 29) < 0.1 ? 2 * BK : (P[i * 3] > 0 ? BK : 0) + Math.min(BK - 1, warm(i) * BK | 0)]; p.moveTo(X[i - 1], Y[i - 1]); p.lineTo(X[i], Y[i]); }
+      c.lineWidth = 0.9; c.lineCap = 'round';
+      for (let k = 0; k < 2 * BK; k++) { const b = (k % BK) / (BK - 1); c.strokeStyle = col(k / BK | 0, b, 0.42 + 0.2 * b); c.stroke(paths[k]); }
+      c.strokeStyle = 'rgba(240,235,220,0.5)'; c.stroke(paths[2 * BK]); // a few cream trails, as on the title screen
+      for (let i = LZ_N; i < n; i++) { c.fillStyle = col(P[i * 3] > 0 ? 1 : 0, warm(i), 0.32); c.fillRect(X[i] - 0.45, Y[i] - 0.45, 0.9, 0.9); }
+      for (const sd of [1, -1]) { // each wing's core: cream in the middle, the wing's colour around it
+        const q = proj(sd * FP, sd * FP, 3), L = WING[sd > 0 ? 1 : 0].join(','), g = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], 40);
+        g.addColorStop(0, 'rgba(255,245,225,0.95)'); g.addColorStop(0.12, `rgba(${L},0.7)`); g.addColorStop(0.45, `rgba(${L},0.18)`); g.addColorStop(1, `rgba(${L},0)`); c.fillStyle = g; c.fillRect(q[0] - 40, q[1] - 40, 80, 80);
       }
+      for (let j = 0; j < 70; j++) { const i = r() * LZ_N | 0; c.fillStyle = col(P[i * 3] > 0 ? 1 : 0, 0.8, 0.9); c.fillRect(X[i] - 0.75, Y[i] - 0.75, 1.5, 1.5); } // stars on the arms
+      c.restore();
     }
     // the title: LAST, then GRADIENT shading cream to cyan to violet and breaking into pixels toward the attractor
     const TX = 64, fs = 88;
     c.font = `700 ${Math.round(fs * 0.42)}px ${LOGO}`; c.fillStyle = INK; spaced('LAST', TX + 3, 86, Math.round(fs * 0.42 * 0.5));
     { const word = 'GRADIENT'; c.font = `700 ${fs}px ${LOGO}`;
       const mt = c.measureText(word), wd = Math.ceil(mt.width), asc = Math.ceil(mt.actualBoundingBoxAscent || fs * 0.62), off = 4, hc = 5, BY = 176;
-      const src = document.createElement('canvas'); src.width = wd + off * 2; src.height = asc; const sc = src.getContext('2d');
-      const fr = document.createElement('canvas'); fr.width = src.width; fr.height = asc; const fc = fr.getContext('2d');
+      const mk = (w, h) => { const e = document.createElement('canvas'); e.width = w * K; e.height = h * K; const x = e.getContext('2d'); x.scale(K, K); return [e, x]; }; // drawn at the card's 2x
+      const [src, sc] = mk(wd + off * 2, asc), [fr, fc] = mk(wd + off * 2, asc), SW = wd + off * 2;
       fc.font = c.font; fc.fillStyle = BAD; fc.fillText(word, off * 2, asc); fc.fillStyle = CRYO; fc.fillText(word, 0, asc);
-      fc.globalCompositeOperation = 'destination-in'; const fm = fc.createLinearGradient(off, 0, off + wd, 0); fm.addColorStop(0.4, '#000'); fm.addColorStop(0.8, 'rgba(0,0,0,0.12)'); fc.fillStyle = fm; fc.fillRect(0, 0, fr.width, asc);
-      const mn = document.createElement('canvas'); mn.width = wd; mn.height = asc; const mc = mn.getContext('2d');
+      fc.globalCompositeOperation = 'destination-in'; const fm = fc.createLinearGradient(off, 0, off + wd, 0); fm.addColorStop(0.4, '#000'); fm.addColorStop(0.8, 'rgba(0,0,0,0.12)'); fc.fillStyle = fm; fc.fillRect(0, 0, SW, asc);
+      const [mn, mc] = mk(wd, asc);
       mc.font = c.font; mc.fillStyle = '#fff'; mc.fillText(word, 0, asc); mc.globalCompositeOperation = 'source-atop';
       const g = mc.createLinearGradient(0, 0, wd, 0); g.addColorStop(0, INK); g.addColorStop(0.36, INK); g.addColorStop(0.62, CRYO); g.addColorStop(0.86, VOID); g.addColorStop(1, VOID); mc.fillStyle = g; mc.fillRect(0, 0, wd, asc);
-      sc.drawImage(fr, 0, 0); sc.drawImage(mn, off, 0);
+      sc.drawImage(fr, 0, 0, SW, asc); sc.drawImage(mn, off, 0, wd, asc);
       // amber glow under the solid part of the word
-      const gl = document.createElement('canvas'); gl.width = W; gl.height = H; const gc = gl.getContext('2d');
+      const [gl, gc] = mk(W, H);
       gc.font = c.font; gc.shadowColor = 'rgba(255, 176, 58, 0.34)'; gc.shadowBlur = 28; gc.shadowOffsetX = 10000; gc.fillText(word, TX - 10000, BY); gc.shadowColor = 'transparent';
       gc.globalCompositeOperation = 'destination-in'; const gm = gc.createLinearGradient(TX, 0, TX + wd, 0); gm.addColorStop(0.3, '#000'); gm.addColorStop(0.85, 'rgba(0,0,0,0)'); gc.fillStyle = gm; gc.fillRect(0, 0, W, H);
-      c.drawImage(gl, 0, 0);
-      const px = sc.getImageData(0, 0, src.width, src.height).data, cols = Math.ceil(src.width / hc), rows = Math.ceil(asc / hc);
+      c.drawImage(gl, 0, 0, W, H);
+      const px = sc.getImageData(0, 0, src.width, src.height).data, cols = Math.ceil(SW / hc), rows = Math.ceil(asc / hc), PW = src.width;
       const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], ox = TX - off, oy = BY - asc;
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         let lit = false;
-        for (let yy = y * hc; yy < Math.min(asc, y * hc + hc) && !lit; yy++) for (let xx = x * hc; xx < Math.min(src.width, x * hc + hc); xx++) if (px[(yy * src.width + xx) * 4 + 3] > 40) { lit = true; break; }
+        for (let yy = y * hc * K; yy < Math.min(src.height, (y * hc + hc) * K) && !lit; yy++) for (let xx = x * hc * K; xx < Math.min(PW, (x * hc + hc) * K); xx++) if (px[(yy * PW + xx) * 4 + 3] > 40) { lit = true; break; }
         if (!lit) continue;
         const u = (x * hc + hc / 2 - off) / wd, f = sstep(0.6, 1.22, u), th = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 * 0.62 + hash(x, y) * 0.38, sx = x * hc, sy = y * hc;
-        if (th >= f) { c.globalAlpha = 1 - 0.4 * f; c.drawImage(src, sx, sy, hc, hc, ox + sx, oy + sy, hc, hc); continue; }
+        if (th >= f) { c.globalAlpha = 1 - 0.4 * f; c.drawImage(src, sx * K, sy * K, hc * K, hc * K, ox + sx, oy + sy, hc, hc); continue; }
         if (f > 0.8 && hash(y, x) < 0.4) continue;
         const p = 0.12 + 0.8 * hash(x + 91, y + 7) * f, ja = hash(x + 41, y + 3) * 6.283, jr = 30 + 160 * hash(x + 17, y + 71);
         const tx = AX + Math.cos(ja) * jr, ty = AY + Math.sin(ja) * jr * 0.7, qx = ox + sx + (tx - ox - sx) * p, qy = oy + sy + (ty - oy - sy) * p * 0.6;
         const sz = Math.max(2, Math.round(hc * (1 - 0.65 * p))); c.globalAlpha = (1 - 0.35 * f) * (1 - 0.6 * p);
-        c.drawImage(src, sx, sy, hc, hc, Math.round(qx), Math.round(qy), sz, sz);
+        c.drawImage(src, sx * K, sy * K, hc * K, hc * K, Math.round(qx), Math.round(qy), sz, sz);
       }
       c.globalAlpha = 1;
     }
@@ -20526,7 +20543,7 @@ const UI = (() => {
     c.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < H; y += 3) c.fillRect(0, y, W, 1);
     const vg = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
   }
-  function shareCanvas(d) { const cv = document.createElement('canvas'); cv.width = SHARE.w; cv.height = SHARE.h; drawShareCard(cv.getContext('2d'), d); return cv; }
+  function shareCanvas(d) { const cv = document.createElement('canvas'); cv.width = SHARE.w * SHARE.k; cv.height = SHARE.h * SHARE.k; drawShareCard(cv.getContext('2d'), d); return cv; }
   function shareFile(d) { // built in one go (no toBlob wait), so it also works inside the tap
     const s = atob(shareCanvas(d).toDataURL('image/png').split(',')[1]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
     return new File([u], `last-gradient-wave-${d.wave}.png`, { type: 'image/png' });
