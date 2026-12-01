@@ -18256,7 +18256,7 @@ const UI = (() => {
         { id: 'sell', skip: () => W() >= 2 || !has('cryo'), hold: 1, at: sel('#panel [data-act=sell]'), t: 'Sell', b: 'Selling refunds 70% of what you put in (100% at a checkpoint). Tap Sell, then tap it again to confirm.', done: () => !has('cryo'), back: () => has('cryo') && !panT() && 'tapC' },
         info('pWrap', null, 'Upgrade or build?', 'Building needs power; upgrading needs only credits. When the grid is full, upgrade.', { when: () => after(1), skip: () => W() >= 2 }),
         // abilities: each one answers something the wave does
-        info('abOn', sel('#abils'), 'Abilities', 'Five abilities on the left rail. Each recharges on its own. Use them as the wave comes.', { when: () => after(1), skip: () => W() >= 2, enter: shut }),
+        info('abOn', sel('#abils'), 'Abilities', 'Five abilities on the left rail. Each recharges on its own. Four are locked: each one opens when the wave calls for it.', { when: () => after(1), skip: () => W() >= 2, enter: shut }),
         call('c2', 2, 'Send the wave.', { when: () => after(1) }),
         { id: 'scan', when: () => W() === 2 && G.enemies.some(e => e.type === 'phantom' && onField(e) && e.d > 4), skip: () => W() > 2 || (W() === 2 && cleared()) || G.scanT > 0, hold: 1, enter: () => { mem.ph = G.enemies.find(e => e.type === 'phantom' && onField(e)); }, at: sel('#abils [data-abil=scan]'), t: 'Scan',
           b: 'Phantoms are on the road, cloaked: your towers cannot target them. Scan reveals them and marks the biggest threat. Tap it.', done: () => G.scanT > 0 },
@@ -18679,9 +18679,12 @@ const UI = (() => {
     // in Basic Training a HUD button stays locked (grey, no action) until the step that teaches it opens its card, or Training
     // passes that step (a skipped lesson must not leave a button dead). LOCKS: button -> the step id that teaches it.
     const LOCKS = { call: 'call1', lift: 'lift', probe: 'prBtn', strike: 'strike' };
+    // Dec 1 (Nic, on the Field Basics round: "Hide or disable ability buttons until it's time to use them"): the same lock there, for
+    // the four abilities the round teaches. Strike stays open: Basic Training taught it.
+    const LOCKS_BY = { basic: LOCKS, cbasics: { scan: 'scan', nova: 'nova', stasis: 'stasis', overclock: 'frenzy' } };
     function locked(k) {
-      if (!on || plan !== 'basic' || !G || !G.tut || G.over || !LOCKS[k]) return false;
-      const n = PLANS.basic.findIndex(s => s.id === LOCKS[k]); if (n < 0 || (mem.op && mem.op[LOCKS[k]])) return false;
+      const LK = LOCKS_BY[plan]; if (!on || !LK || !G || !G.tut || G.over || !LK[k]) return false;
+      const n = PLANS[plan].findIndex(s => s.id === LK[k]); if (n < 0 || (mem.op && mem.op[LK[k]])) return false;
       return Math.max(i, mem.top | 0) <= n;
     }
     const lockTip = name => { SFX.play('deny'); toast(name, 'Locked for now. Training opens it at its lesson', '#8a8fa8', true, 'tip'); };
