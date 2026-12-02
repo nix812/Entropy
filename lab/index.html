@@ -1724,7 +1724,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING AUDIT + PROBE LOOK';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING AUDIT + PROBE LOOK + FEWER NOTICES';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -19053,11 +19053,28 @@ const UI = (() => {
   const noteLog = []; let stormPulse = 0;
   function noteKeep(title, body, col) { noteLog.push({ title, body, col, w: G ? G.wave : 0 }); if (noteLog.length > 30) noteLog.shift(); }
   const toastNQ = []; let toastBusy = false, toastT = null, tipT = null, dnaPulse = 0;
+  /* Dec 2 (Nic: "trim up notifications when the battle is going on... Sometimes it's a bit spammy"; he approved the four groups and said banners, tips and the ticker are all too busy, "Especially after the first several games"). Game screen only.
+     NOTE_CUT: never shown (the screen already shows it, or the player just tapped the button). NOTE_QUIET: was a banner, now a ticker line (good news, nothing to do).
+     NOTE_ONCE: once per run. NOTE_VET: lines that only teach a button; not shown after NOTE_VET_RUNS finished runs. FEED_KEY: ticker lines that always show; any other line that arrives under 2 s after the last one goes to the log only. */
+  const NOTE_CUT = /^(PIRATE DOWN|WAVE CALLED|SPEED BONUS|HULL REINFORCED|REACTOR EXPANDED|PROBE UPGRADED|STORMS MERGED|TOWERS RETURNED)/;
+  const NOTE_QUIET = /^(BLACK HOLE (FED|COLLAPSED|CLOSED)|STRAIN BROKEN|BOUNTY CLAIMED|LEVEL UP|[A-Z ]+ ONLINE$|CAPTAIN'S CHEST)/;
+  const NOTE_ONCE = /^(CREDITS PILING UP|CLOAKED ENEMIES|CREDITS STOLEN)/;
+  const NOTE_VET = /^(ENTROPY FULL|VETERAN [IVX]+$|[A-Z ]+ ONLINE$|CREDITS PILING UP|CLOAKED ENEMIES)/, NOTE_VET_RUNS = 5;
+  const FEED_KEY = /^(PROBE LOST|STRAIN|WORMHOLE|PHASE II|FINAL PHASE|SWARM EVOLVES|NEMESIS|BOSS|WHITE HOLE|BLACK HOLE|JUMP|ESCALATION|MAELSTROM|BOUNTY|SPAT OUT|UPLINK|LEVEL UP|PUSHING ON|NEW)/;
+  let onceG = null, onceSet = {};
+  function noteDrop(title, body) {
+    if (screen !== 'game' || !G) return false;
+    if (NOTE_CUT.test(title) || (title === 'SALVAGE' && /collected by a tower/.test(body || ''))) return true;
+    if (!G.tut && PROF.runs >= NOTE_VET_RUNS && NOTE_VET.test(title)) return true;
+    if (NOTE_ONCE.test(title)) { const k = title.split(' ·')[0]; if (onceG !== G) { onceG = G; onceSet = {}; } if (onceSet[k]) return true; onceSet[k] = 1; } // kept beside G, not in it: the run save and the replay log must not change
+    return false;
+  }
   function toastKind(title) { return ALERT_RE.test(title) ? 'alert' : TIP_RE.test(title) ? 'tip' : 'feed'; }
   function toast(title, body, col, force, as) {
     const key = title + '|' + body, now = performance.now();
     if (toastSeen[key] !== undefined && now - toastSeen[key] < 4000) return;
     toastSeen[key] = now;
+    if (noteDrop(title, body)) return;
     let kind = as || (screen !== 'game' ? (TIP_RE.test(title) ? 'tip' : 'alert') : toastKind(title));
     // Settings > Notifications: Key keeps only the cards you must react to; Off keeps none (tips answering your own taps stay)
     const nm = PROF.settings.notes || 'all';
@@ -19065,7 +19082,7 @@ const UI = (() => {
     if (/^SWARM EVOLVES/.test(title)) dnaPulse = now + 9000;
     if (/^MAELSTROM|^STORM/.test(title)) stormPulse = now + 6000;
     // v5.1.2: news that already has a home on screen (the assault strip, the DNA and storm chips) doesn't also get a notice
-    if (screen === 'game' && kind === 'alert' && HOMED_RE.test(title)) kind = 'feed';
+    if (screen === 'game' && kind === 'alert' && (HOMED_RE.test(title) || NOTE_QUIET.test(title))) kind = 'feed';
     if (kind === 'feed') { feed(title, body, col); return; }
     if (kind === 'tip') { flashTip(title, body, col); return; }
     if (!force && screen === 'game' && (modalOpen || Tree.isOpen)) { toastHeld.push([title, body, col]); if (toastHeld.length > 3) toastHeld.shift(); return; }
@@ -19123,7 +19140,8 @@ const UI = (() => {
     if (!quiet && screen === 'game') noteKeep(title, body, col);
     const now = performance.now(), last = feedLines[feedLines.length - 1];
     if (last && last.title === title && last.body === body) { last.n++; last.t = now; renderFeed(); return; }
-    feedLines.push({ title, body, col, t: now, n: 1, quiet: !!quiet });
+    const busy = screen === 'game' && !quiet && !FEED_KEY.test(title) && feedLines.some(x => !x.quiet && !x.minor && now - x.t < 2000); // Dec 2: at most one ordinary line every 2 s on the ticker; the rest go to the log only
+    feedLines.push({ title, body, col, t: now, n: 1, quiet: !!quiet, minor: busy });
     if (feedLines.length > 8) feedLines.shift();
     renderFeed();
   }
