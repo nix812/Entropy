@@ -2653,7 +2653,7 @@ const LESSONS = [
 // Health multipliers are for the start wave given (hpMult(12) = 6.6, hpMult(30) = 118).
 LESSONS.push(
   { id: 'cbasics', track: 'basics', stub: 1, course: ['towers', 'power', 'abilities', 'salvage'], title: 'Field Basics',
-    run: { start: 12, credits: 420, grid: 3, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame'], probe: 1, grant: { 2: 700 },
+    run: { manual: 1, start: 12, credits: 420, grid: 3, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame'], probe: 1, grant: { 2: 700 },
       pre: [['off', 'cryo', 1]],
       stage: { 2: [['abil', ['strike', 'nova', 'stasis', 'overclock', 'scan'], 1]], 3: [['cache']] },
       waves: [
@@ -2661,7 +2661,7 @@ LESSONS.push(
         [['phantom', 4, 1.3, 0.2], ['swarmer', 16, 0.4, 0.16], ['tank', 3, 2.4, 0.5]],        // abilities: cloaked, spread out, then heavy
         [['drone', 6, 1.2, 0.14]] ] } },
   { id: 'cadvanced', track: 'advanced', stub: 1, course: ['support', 'storms', 'swarm', 'blackhole', 'wormholes', 'market', 'remnant', 'bosses'], title: 'Advanced Threats',
-    run: { start: 30, credits: 700, grid: 10, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame', 'pylon', 'forge'], probe: 1, abil: ['strike', 'stasis', 'overclock'],
+    run: { manual: 1, start: 30, credits: 700, grid: 10, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame', 'pylon', 'forge'], probe: 1, abil: ['strike', 'stasis', 'overclock'],
       hole: { w: 5 }, boss: { id: 'behemoth', mod: 'hasted', hp: 3000, w: 6 }, grant: { 5: 1800 },
       pre: [['towers', [['missile', 3], ['pulse', 3], ['rail', 3, 1], ['coil', 2], ['flame', 2]]], ['abil', ['strike', 'stasis'], 1], ['lane', 5]],
       stage: { 2: [['storm', 'solar']], 3: [['assault', 3]], 5: [['abil', ['strike'], 2]], 6: [['abil', ['strike', 'stasis'], 1]] },
@@ -6201,6 +6201,7 @@ function resumeCheckpoint() {
   G.credits += B.cr; if (B.sc) addScore(B.sc);
   const cw = G.checkpoint;
   G.checkpoint = 0; G.cpT = 0; G.next = Math.max(G.next, 3);
+  if (G.tut && G.tutS.manual) G.called = 1; // a course round: Start at the checkpoint is the player's call for the next wave
   for (const L of G.map.lanes) if (L.cpW === cw) { L.cpW = 0; Hooks.toast('WORMHOLE OPEN', `Enemies arrive through it in Wave ${cw}`, '#ff4d6a'); Hooks.log('Wormhole open · new lane active', '#ff4d6a'); Hooks.fx('lane', { lane: L }); Hooks.sfx('lane'); }
   Hooks.sfx('call');
   return B;
@@ -6293,7 +6294,7 @@ function callEarly() {
 }
 function updateWaves(dt) {
   if (G.spawningDone) {
-    if (G.checkpoint) { if (cpLive()) { G.cpT += dt; if (G.cpT >= CP_HOLD) { Hooks.log(`Checkpoint over · Wave ${G.checkpoint} inbound`, '#59f0b4'); resumeCheckpoint(); } } return; }
+    if (G.checkpoint) { if (cpLive() && !(G.tut && G.tutS.manual)) { G.cpT += dt; if (G.cpT >= CP_HOLD) { Hooks.log(`Checkpoint over · Wave ${G.checkpoint} inbound`, '#59f0b4'); resumeCheckpoint(); } } return; }
     if (G.cpDue && G.cpDue === G.wave + 1) {
       // hold until the last wave's enemies are gone (capped, so a stuck enemy can never stall the run)
       if (fieldLive() && (G.cpWait = (G.cpWait || 0) + dt) < (G.frV >= 21 ? CP_CLEAR_CAP : 180)) return; // rules 21 (Nic: "Check points should also only start when the board is clear"): Husks about to stand back up count, and the wait is 300 s (a safety net against a stuck enemy), not 180
@@ -6310,6 +6311,10 @@ function updateWaves(dt) {
     const crowd = !bossUp && G.enemies.reduce((n, e) => n + (!e.dead && !e.gen ? 1 : 0), 0) > 6 && (G.lagHold = (G.lagHold || 0) + dt) < 12;
     if (G.tut && tutIdx(G.wave) >= G.tutS.waves.length) return; // the script is over: Training ends at the bounty, a lesson at its last step
     if (G.tut && G.enemies.some(e => !e.dead)) return; // Training: the next wave waits for a clear field, so every between-wave lesson gets its moment
+    // Dec 1 2026 (Nic, after a course round: "The black market and swarm and strains didn't seem to play"): the 13 s timer started the
+    // next wave while he was still on a card that does not pause the game, and the cards of that break were skipped. A course round
+    // (run.manual) starts a wave only when the player taps Next, and its checkpoint does not time out.
+    if (G.tut && G.tutS.manual && !G.called) return;
     if (G.frV >= 19) { // rules 19: the timer runs at full speed; the wave waits for a clear field (WAVE19)
       const live = fieldLive();
       if (!live && G.wasLive) G.next = Math.max(G.next, WAVE19.breath); // a breath after the last kill
