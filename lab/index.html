@@ -1724,7 +1724,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING AUDIT + PROBE LOOK + FEWER NOTICES';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + TESTFLIGHT BUILD 2 CANDIDATE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -1856,7 +1856,7 @@ if(a==='fill'&&pick.length){done(function(){fill(pick.slice());});}});
 // Last Gradient. Copyright (c) 2026 Nic Carter (Nigel Industries). All rights reserved. Not open source: see LICENSE.
 // ===================== ENTROPY — DATA =====================
 'use strict';
-const VERSION = '6.21.3';
+const VERSION = '6.22.0';
 // Nov 29 (Nic, after the first TestFlight upload: "I want to do whatever is cleanest and what most professional developers do").
 // Two numbers, as most games have. STORE_VERSION is the public version: the one on the App Store page (MARKETING_VERSION in
 // Xcode). It changes only with a store release (1.0, 1.0.1, 1.1) and must be set to the same value in both places. VERSION above
@@ -2361,7 +2361,12 @@ const STORY = [
 ];
 const STORY_MC = 'Mission Control to pilot. The core is yours. Good luck.';
 const storyEnd = w => `The gradient held for ${w} wave${w === 1 ? '' : 's'}. Then the dark came in.`; // the end screen, when the core falls
-const WHATS_NEW = { ver: '6.21.3', title: 'Last Gradient 6.21 · Music', items: [ // draft text (Nic edits it on the Game Text page)
+const WHATS_NEW = { ver: '6.22.0', title: 'Last Gradient 6.22 · Training', items: [ // draft text (Nic edits it on the Game Text page)
+  ['Training', 'The Field Manual is now 3 courses: Field Basics, Advanced Threats and Endgame. Each course is one round, and each wave starts when you tap Next.'],
+  ['Share card', 'The run-end card has a Share button. It makes one image of your run and opens the share sheet.'],
+  ['Probe', 'The probe is orange and larger, so you can find it beside the core. It shows the upgrades you bought and has four looks, Mk I to Mk IV.'],
+  ['Fewer notices', 'A fight shows fewer notices. 8 are gone, 9 moved from the banner to the ticker, and 3 show once per run.'],
+  ['Core', 'The core is easier to tap: a tap within 1 tile of its centre selects it.'],
   ['Battery', 'The Hangar sky now uses about half the power. It slows down more under a full card and after 60 seconds with no touch. A tap wakes it.'],
   ['Headphones', 'When your headphones switch to another device and back, the sound returns in about 1 second. Before, it took 2 to 5 seconds and stayed thin for up to a minute.'],
   ['Interface sounds', 'Settings › Sound has a new Interface slider for taps, tabs, cards and switches. You can also pick their sound: Classic, Soft or Tick.'],
