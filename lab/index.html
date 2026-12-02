@@ -815,8 +815,8 @@ body.fr .rdybtn { top: 54px; }
 body.panel-r .liftbtn, body.panel-l .liftbtn { display: none; }
 /* 6.5 the probe: its button sits under Lift Off (Ready moves down one more slot); it hides with a side panel like Lift Off */
 .probebtn { position: absolute; right: 6px; top: 54px; z-index: 4; height: 44px; min-width: 92px; padding: 0 10px; display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer;
-  background: rgba(8, 22, 38, 0.92); box-shadow: inset 0 0 0 2px #9fd8ff; color: #9fd8ff; font-family: var(--f-pix); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; clip-path: var(--cut); }
-.probebtn.away { color: #e6f4ff; } .probebtn.hit { color: #ff8a9c; box-shadow: inset 0 0 0 2px #ff5a7a; animation: pulse 0.6s infinite; }
+  background: rgba(30, 16, 8, 0.92); box-shadow: inset 0 0 0 2px #ff8a3a; color: #ff8a3a; font-family: var(--f-pix); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; clip-path: var(--cut); }
+.probebtn.away { color: #ffe0c0; } .probebtn.hit { color: #ff8a9c; box-shadow: inset 0 0 0 2px #ff5a7a; animation: pulse 0.6s infinite; }
 .probebtn.dead { color: #ff8a9c; box-shadow: inset 0 0 0 1px #8a3040; background: rgba(30, 10, 16, 0.9); }
 body.prb.fr .rdybtn { top: 102px; }
 body.panel-r .probebtn, body.panel-l .probebtn { display: none; }
@@ -824,14 +824,14 @@ body.panel-r .probebtn, body.panel-l .probebtn { display: none; }
 .liftbtn.tlock, .probebtn.tlock, #abils .tlock { opacity: 0.38; filter: grayscale(1); animation: none; box-shadow: inset 0 0 0 1px var(--line); }
 /* 6.5.2 probe command mode: the Probe button reads as pressed, and a bar under it (in Ready's slot; Ready waits, as it does for a
    side panel) says what the next map tap does, shows the probe's state, and holds Recall, Upgrades (the full panel) and ✕ */
-.probebtn.sel { background: #9fd8ff; color: #08162a; box-shadow: inset 0 0 0 2px #e6f4ff; animation: pulse 1.1s infinite; } /* 6.16.7: it pulses while it waits for an order */
+.probebtn.sel { background: #ff8a3a; color: #1e1008; box-shadow: inset 0 0 0 2px #ffe0c0; animation: pulse 1.1s infinite; } /* 6.16.7: it pulses while it waits for an order */
 #prbar { position: absolute; right: 6px; top: 102px; z-index: 4; width: 92px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; pointer-events: none; } /* 6.5.3 (Nic): two small buttons under Probe, no long bar */
 #prbar[hidden] { display: none; }
-#prbar button { pointer-events: auto; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; cursor: pointer; background: rgba(8, 22, 38, 0.92); box-shadow: inset 0 0 0 2px #9fd8ff; color: #9fd8ff; font-size: 18px; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+#prbar button { pointer-events: auto; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; cursor: pointer; background: rgba(30, 16, 8, 0.92); box-shadow: inset 0 0 0 2px #ff8a3a; color: #ff8a3a; font-size: 18px; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 #prbar button i { font-style: normal; font-family: var(--f-pix); font-size: 6px; letter-spacing: 0.06em; text-transform: uppercase; }
 #prbar button:disabled { color: #4f6a80; box-shadow: inset 0 0 0 1px #3d5a70; cursor: default; }
 #prbar button:active:not(:disabled) { filter: brightness(1.3); }
-#prbar .prt { position: absolute; right: 0; top: 48px; width: max-content; max-width: 200px; padding: 3px 7px; background: rgba(8, 22, 38, 0.88); box-shadow: inset 2px 0 0 #9fd8ff; transition: opacity 0.4s; }
+#prbar .prt { position: absolute; right: 0; top: 48px; width: max-content; max-width: 200px; padding: 3px 7px; background: rgba(30, 16, 8, 0.88); box-shadow: inset 2px 0 0 #ff8a3a; transition: opacity 0.4s; }
 #prbar .prt span { display: block; font-size: 14px; line-height: 1.1; color: var(--ink); }
 #prbar .prt.out { opacity: 0; }
 body.prcmd .rdybtn, body.panel-r #prbar, body.panel-l #prbar { display: none; }
@@ -14373,7 +14373,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
   // ---------- 6.5 the probe, loot sites and neutral guards (sim in sim.js "6.5 the probe"; all cosmetic here) ----------
   // Sites sit on the ground layer (after salvage crates); guards and the probe fly (after the flying enemies). A few rects and
   // arcs each, culled to the camera view (v: buffer px). Sites outside the sector draw over the veil, so they read as beacons.
-  const PR_COL = { site: '#ff6ad5', probe: '#9fd8ff', body: '#d8ecff', trim: '#3f8fe0', glow: '#7fe8ff', guard: '#ff5a7a', cloud: '#b98cff', gold: '#ffd84a' };
+  const PR_COL = { site: '#ff6ad5', probe: '#ff8a3a' /* Dec 2 (Nic: "change the colors to match the new probe art"): was light blue #9fd8ff */, body: '#d8ecff', trim: '#3f8fe0', glow: '#7fe8ff', guard: '#ff5a7a', cloud: '#b98cff', gold: '#ffd84a' };
   // 6.16 polish: each zone's gas looks its own (cloud colour, spark colour); The Odd Belt cycles. A rich cloud stays gold everywhere
   const PR_GAS = { drift: ['#b98cff', '#f4e8ff'], hive: ['#ff9ad5', '#ffe0f2'], iron: ['#9aa6b8', '#e6ecf4'], skies: ['#9fd0ff', '#ffffff'], ghost: ['#d0a8ff', '#f4ecff'],
     salvage: ['#e0a458', '#fff0d0'], tempest: ['#6ef0c8', '#ffffff'], demo: ['#ff7b39', '#ffd0a0'], choir: ['#8ee35a', '#e4ffd0'] };
@@ -19933,7 +19933,7 @@ const UI = (() => {
   }
   function probeAction(act, b) {
     const P = G.probe; if (!P) return;
-    if (act === 'prup') { const k = b.dataset.v, lv = P.lv[k]; if (!window.act('prUp', k)) SFX.play('deny'); else toast('PROBE UPGRADED', `${PROBE.up[k].name} ${lv + 1}`, '#9fd8ff', false, 'tip'); }
+    if (act === 'prup') { const k = b.dataset.v, lv = P.lv[k]; if (!window.act('prUp', k)) SFX.play('deny'); else toast('PROBE UPGRADED', `${PROBE.up[k].name} ${lv + 1}`, '#ff8a3a', false, 'tip'); }
     else if (act === 'prhome') { if (!window.act('prHome')) SFX.play('deny'); }
     else if (act === 'prbuild') { if (!window.act('prBuild')) SFX.play('deny'); }
     else if (act === 'prsend') { const s = siteById(panel.site); if (!s || !window.act('prGo', Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10)) SFX.play('deny'); }
@@ -21806,7 +21806,7 @@ const UI = (() => {
         ['Maelstrom', 'Forms when storms of 3 types merge. +75% Damage inside. Collapses after 30s.', '#ff4d6a'] ] },
       { id: 'event', name: 'Events', rows: EVENTS.map(E => [E.name, (E.long || E.desc) + '.', E.good ? '#59f0b4' : E.id === 'hole' ? '#b86cff' : '#ff8a9c']) },
       { id: 'probe', name: 'Probe', rows: [ // 6.5
-        ['Probe', `Your scout ship. Tap Probe (or the probe), then tap any spot: it flies there in a straight line at ${PROBE.up.eng.v[0]} tiles per second. Tap the core to recall it. When docked, it repairs the core ${PROBE.repair * 100}% of max hull per second.`, '#9fd8ff'],
+        ['Probe', `Your scout ship. Tap Probe (or the probe), then tap any spot: it flies there in a straight line at ${PROBE.up.eng.v[0]} tiles per second. Tap the core to recall it. When docked, it repairs the core ${PROBE.repair * 100}% of max hull per second.`, '#ff8a3a'],
         ['Cargo', 'The probe carries loot and deposits it when it docks at the core. A lost probe leaves its cargo in a wreck you can salvage.', '#ffe14d'],
         ['Wreckage', `Loot site. Quick grab: ${PROBE.wreckT} s on top of it. Credits, and ${Math.round(PROBE.loot.charge * 100)}% of the time an ability charge.`, '#ff6ad5'],
         ['Gas Cloud', `Loot site. Harvest inside it for ${PROBE.cloudT} s: credits and Entropy as it drains. Static costs ${PROBE.cloudZap * 100}% hull per second.`, '#b98cff'],
@@ -21814,7 +21814,7 @@ const UI = (() => {
         ['Rich Site', `Gold trim, from Wave ${PROBE.richFrom}: ×${PROBE.loot.rich} loot, 1 more guard, +${Math.round(PROBE.jack.rich * 100)}% jackpot.`, '#ffd84a'],
         ['Guard', `Neutral drone or brute (Brutes from Wave ${PROBE.guard.bruteFrom}). It attacks the probe within ${PROBE.guard.aggro} tiles of its site. Guards grow with the wave, and each one adds ${Math.round(PROBE.jack.guard * 100)}% jackpot chance. Out of a fight for ${PROBE.guard.calm} s, they heal.`, '#ff5a7a'],
         ['Jackpot', `${Math.round(PROBE.jack.base * 100)}% per site, more with guards. It is deposited as a boon pick or a full Entropy gauge.`, '#ffe14d'],
-        ['Probe upgrades', 'Lance (a weapon for guards), Armor, Engine, Rig (harvest and mining speed) and Scanner (vision, +10% loot per level). 3 levels each. Prices rise with the wave.', '#9fd8ff'],
+        ['Probe upgrades', 'Lance (a weapon for guards), Armor, Engine, Rig (harvest and mining speed) and Scanner (vision, +10% loot per level). 3 levels each. Prices rise with the wave.', '#ff8a3a'],
         ['Rebuild', `A lost probe costs ${PROBE.rb0} + ${PROBE.rbW} per wave credits, +${Math.round(PROBE.rbLv * 100)}% per upgrade level, then ${PROBE.rbT} s in the yard. Upgrades stay.`, '#ff8a9c'] ] },
       { id: 'laws', name: 'Cosmic Laws', rows: LAWS.map(L => [L.name, `${esc(L.up)}. <span class="bad">Cost: ${esc(L.down)}.</span>`, '#ff9adf']) },
       { id: 'anom', name: 'Anomalies', rows: [['How cards are made', `Most cards are built at each draw: 1 boon and 1 cost, sized to a fair trade. <span style="color:${ANOM_RARITY[1].col}">Rare</span> and <span style="color:${ANOM_RARITY[2].col}">Exotic</span> cards swing harder. Exotic cards carry 2 boons. Later draws swing harder. Offers favor the elements you field. Each slot has a 1 in 4 chance to hold a Classic card. A Classic card never repeats in a run.`, '#d6a6ff']]
