@@ -752,6 +752,7 @@ body.panel-r #toasts { left: calc(50% - 140px); width: min(400px, 46%); }
 #tip b { font-family: var(--f-pix); font-size: 9px; color: var(--c); white-space: nowrap; text-transform: uppercase; }
 #tip span { font-size: 15px; line-height: 1.15; }
 #tip.out { opacity: 0; }
+body:has(#coach:not([hidden]):not(.idle)) #tip { z-index: 39; } /* Dec 1 audit: a notice at the bottom sat on the coach card's button; under a card it now goes behind the card */
 /* 6.8: beside an open side panel the tip keeps to the free part of the field, so it never covers the panel's buttons */
 body.panel-l #tip { left: calc(max(16px, var(--sal, 0px)) + var(--rail) + min(270px, 46%) + 10px); right: calc(max(16px, var(--sar, 0px)) + var(--rail) + 10px); transform: none; max-width: none; width: fit-content; margin-inline: auto; }
 body.panel-r #tip { left: calc(max(16px, var(--sal, 0px)) + var(--rail) + 10px); right: calc(max(16px, var(--sar, 0px)) + var(--rail) + min(270px, 46%) + 10px); transform: none; max-width: none; width: fit-content; margin-inline: auto; }
@@ -863,6 +864,8 @@ body.rdy #tutlist { bottom: 6px; }
 .fbcard .chips { margin-top: 2px; } .fbcard .foot .btn[disabled] { opacity: 0.45; }
 .stack .pair { display: flex; gap: 8px; } .stack .pair .btn { flex: 1 1 0; min-width: 0; min-height: 44px; }
 .card.over .foot .fbb { margin-right: auto; }
+/* Dec 1: a course page's check lines: not buttons, and compact, so 8 fit a phone without a scroll */
+.card.cpage .lrow.crow { cursor: default; padding: 4px 10px; min-height: 0; } .card.cpage .lrow.crow span { font-size: 12px; line-height: 1.2; } .card.cpage p { margin: 2px 0 6px; } .card.cpage .lgrid { gap: 4px; }
 /* Dec 1: a course's next chapter fades in from the dark */
 #chfade { position: absolute; inset: 0; background: #07080f; opacity: 0; pointer-events: none; z-index: 9000; } #chfade.go { animation: chfade .7s ease-out; } @keyframes chfade { from { opacity: 1; } to { opacity: 0; } }
 .card.over .ch .shr { margin: -6px -30px -6px auto; align-self: center; min-height: 36px; padding: 8px 14px; } /* Dec 1: the share card (36 px tall, a 44 px hit box with the ::after; -30 px: this card has no close button, so it takes that place) */
@@ -1721,7 +1724,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING: ONE-ROUND COURSES + SHARE CARD';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING: AUDIT + ONE-ROUND COURSES + SHARE CARD';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -2636,7 +2639,7 @@ const LESSONS = [
     what: 'Past LV 5 a tower Ascends: ×1.15 damage and a choice of three perks that change how it works (a forking beam, ricochets, shattering freezes). Every tower type also has a Mastery: 5 ranks earned across runs from its share of the damage. A Technique is an alternate fire mode for one tower type, learned with a one-point talent. Each tower then has a Fire row: Standard or the Technique. It is a different job, not an upgrade.', when: 'Late in a run, when your best towers are maxed. Mastery: after every run. Techniques: after you learn one in Talents.', todo: 'Ascend the tower doing the most work and pick the perk that fixes its weakness. Try different towers: Mastery pays most for towers that are not your top one. Open a tower and switch its Fire mode. Mix modes: one Suppressor slows the group and the Standard Pulse Blasters finish it.',
     real: 'In a run: pick a perk the moment the Ascend lands; between runs, check Mastery in the Archive.',
     need: () => typeof PERKS !== 'undefined' && typeof TOWER_FIRE !== 'undefined',
-    run: { start: 12, credits: 2600, grid: 5, towers: ['pulse', 'rail', 'cryo'], build: { tal: { kSupp: 1 }, caps: [], remnants: [], lvl: 1 }, pre: [['towers', [['rail', 5, 1], ['pulse', 3], ['pulse', 2]]]], waves: [[['drone', 10, 0.8, 0.8], ['tank', 2, 2, 0.8]]] } },
+    run: { manual: 1, start: 12, credits: 2600, grid: 5, towers: ['pulse', 'rail', 'cryo'], build: { tal: { kSupp: 1 }, caps: [], remnants: [], lvl: 1 }, pre: [['towers', [['rail', 5, 1], ['pulse', 3], ['pulse', 2]]]], waves: [[['drone', 10, 0.8, 0.8], ['tank', 2, 2, 0.8]]] } },
   { id: 'talents2', track: 'endgame', bench: { m: 'Open the Fusion map', s: null }, title: 'Talents', blurb: 'XP, levels, Signatures, Fusions and Capstones.', tour: 1,
     what: 'Runs pay XP (from score and the Bounty Purse). Each level is a talent point. Seven trees: rows open every 3 points. Every point in a tree also raises its Signature, an effect only that tree has; deeper points count more. 8 points in each of two trees opens their Fusion: 21 in all, one active per run. 12 points in a tree opens a Capstone, a new way to play, and 16 its tier tower.', when: 'Between runs, once you have points in two trees.', todo: 'Spend points after each run. Pick two trees that suit your towers and push both to 8 for their Fusion. Read the Signature line on each tree before you commit.',
     real: 'Between runs: open the Fusion map and plan your next two trees.' },
@@ -2650,7 +2653,9 @@ const LESSONS = [
 // (run.stage: presets applied in the break before a script wave; sim.js tutScript). `course` lists the lessons whose checks the round
 // passes (ui.js lessonDone records each one, so XP and old saves keep working). stub: not a Field Manual lesson of its own.
 // Endgame is one round (mastery) and then the two hangar walk-throughs, played without a stop (ui.js trackUnits).
-// Health multipliers are for the start wave given (hpMult(12) = 6.6, hpMult(30) = 118).
+// Health multipliers are for the start wave given. Advanced Threats starts at Wave 28, so its boss lands on Wave 33: from Wave 35 the
+// Nuke comes online, and a round should not show a button it never teaches. Its Black Hole needs 8 Mass (hole.goal), so a new player
+// can feed it.
 LESSONS.push(
   { id: 'cbasics', track: 'basics', stub: 1, course: ['towers', 'power', 'abilities', 'salvage'], title: 'Field Basics',
     run: { manual: 1, start: 12, credits: 420, grid: 3, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame'], probe: 1, grant: { 2: 700 },
@@ -2661,9 +2666,9 @@ LESSONS.push(
         [['phantom', 4, 1.3, 0.2], ['swarmer', 16, 0.4, 0.16], ['tank', 3, 2.4, 0.5]],        // abilities: cloaked, spread out, then heavy
         [['drone', 6, 1.2, 0.14]] ] } },
   { id: 'cadvanced', track: 'advanced', stub: 1, course: ['support', 'storms', 'swarm', 'blackhole', 'wormholes', 'market', 'remnant', 'bosses'], title: 'Advanced Threats',
-    run: { manual: 1, start: 30, credits: 700, grid: 10, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame', 'pylon', 'forge'], probe: 1, abil: ['strike', 'stasis', 'overclock'],
-      hole: { w: 5 }, boss: { id: 'behemoth', mod: 'hasted', hp: 3000, w: 6 }, grant: { 5: 1800 },
-      pre: [['towers', [['missile', 3], ['pulse', 3], ['rail', 3, 1], ['coil', 2], ['flame', 2]]], ['abil', ['strike', 'stasis'], 1], ['lane', 5]],
+    run: { manual: 1, start: 28, credits: 700, grid: 10, towers: ['pulse', 'rail', 'cryo', 'missile', 'coil', 'flame', 'pylon', 'forge'], probe: 1, abil: ['strike', 'nova', 'stasis', 'overclock', 'scan'],
+      hole: { w: 5, goal: 8 }, boss: { id: 'behemoth', mod: 'hasted', hp: 3000, w: 6 }, grant: { 5: 1800 },
+      pre: [['towers', [['missile', 3], ['pulse', 3], ['rail', 3, 1], ['coil', 2], ['flame', 2]]], ['abil', ['strike', 'nova', 'stasis', 'overclock', 'scan'], 1], ['lane', 5]], // all five abilities, as at Wave 30 of a real run (Nic: the rail had gaps)
       stage: { 2: [['storm', 'solar']], 3: [['assault', 3]], 5: [['abil', ['strike'], 2]], 6: [['abil', ['strike', 'stasis'], 1]] },
       waves: [
         [['drone', 10, 0.8, 0.1], ['phantom', 3, 1.5, 0.1]],                                   // support: the Pylon reveals Phantoms, the Forge pays
@@ -2681,9 +2686,9 @@ const LESSON_BY = Object.fromEntries(LESSONS.map(L => [L.id, L]));
 // Dec 1 2026 (Nic: "we have the basic training then the three separate deeper training lessons. They don't need to be so broken up"):
 // each track is ONE course, played straight through; its lessons are the chapters (ui.js startCourse). name, blurb and intro are DRAFTS.
 const TRACKS = [
-  { id: 'basics', name: 'Field Basics', blurb: 'Elements, power, abilities and loot.', intro: 'Four short chapters, one after another: elements, power, abilities and loot. A chapter ends when its teaching is done.' },
-  { id: 'advanced', name: 'Advanced Threats', blurb: 'The swarm, bosses, support towers, storms, the Black Hole, wormholes, the Exchange and the Remnant.', intro: 'Eight chapters on what the deep field sends at you. Leave at any time: the course resumes at the chapter you reached.' },
-  { id: 'endgame', name: 'Endgame', blurb: 'Tower Mastery, Talents and your career.', intro: 'Three chapters on the long game: Ascend perks, Talents and your career.' }];
+  { id: 'basics', name: 'Field Basics', blurb: 'Elements, power, abilities and loot.', intro: 'One round on one board: elements, power, abilities and loot. Each wave starts when you tap Next.' },
+  { id: 'advanced', name: 'Advanced Threats', blurb: 'The swarm, bosses, support towers, storms, the Black Hole, wormholes, the Exchange and the Remnant.', intro: 'One round, six waves, with everything the deep field sends at you. Each wave starts when you tap Next, so take your time.' },
+  { id: 'endgame', name: 'Endgame', blurb: 'Tower Mastery, Talents and your career.', intro: 'The long game: Tower Mastery on the field, then Talents and your career in the hangar.' }];
 const TRACK_BY = Object.fromEntries(TRACKS.map(T => [T.id, T]));
 const LESSON_XP = 0.26;
 // 6.16.1 (Nic, Nov 15: "Scale up the advanced training xp as one progresses ... funny pop culture numbers ... add up to some other funny number"):
@@ -4257,7 +4262,7 @@ function updateCaches(dt) {
   for (const c of G.caches) {
     if (c.thief && !c.thief.dead) continue; // the loot waits for the thief
     c.t -= dt;
-    if (c.t < 12 && !c.thiefRolled) { c.thiefRolled = true; if (G.wave >= 5 && G.r() < 0.25) spawnThief(c); }
+    if (c.t < 12 && !c.thiefRolled) { c.thiefRolled = true; if (G.wave >= 5 && !G.tut && G.r() < 0.25) spawnThief(c); } /* Dec 1 audit: no pirates in Training: a skiff and its red notices cut across the Advanced Threats cards */
     // v5.2: a normal crate next to one of your towers is collected for you
     if (c.kind !== 'gold' && c.kind !== 'cursed' && !c.auto && c.t < CACHE_LIFE - 1.2) { c.auto = 1; if (G.towers.some(t => Math.abs(t.x - c.x) <= 1 && Math.abs(t.y - c.y) <= 1)) { const m = claimCache(c); if (m) { Hooks.toast('SALVAGE', m + ' · collected by a tower next to it', '#ffe14d'); Hooks.fx('cacheClaim', { x: c.x + 0.5, y: c.y + 0.5, kind: 'normal' }); } } }
   }
@@ -5382,7 +5387,7 @@ function holeSpawn22(near) {
   const R = G.region || { x0: 0, y0: 0, x1: COLS, y1: ROWS }, a = G.r() * 6.2832, dx = Math.cos(a), dy = Math.sin(a), tx = p.x, ty = p.y;
   const ex = Math.abs(dx) < 1e-6 ? 1e9 : (dx > 0 ? tx - R.x0 : R.x1 - tx) / Math.abs(dx), ey = Math.abs(dy) < 1e-6 ? 1e9 : (dy > 0 ? ty - R.y0 : R.y1 - ty) / Math.abs(dy);
   const back = Math.min(ex, ey) + HOLE.off, x = tx - dx * back, y = ty - dy * back, w = Math.max(1, G.wave);
-  G.hole = { v: 22, x, y, tx, ty, dx, dy, ph: 0, t: 0, k: 0, spd: back / HOLE22.warn, m: 0, goal: G.frV >= 24 ? Math.round((HOLE22.goal24 + w * HOLE22.goalW24) * (G.frV >= 25 && G.tutHole ? HOLE22.tutGoal : 1)) : Math.round(HOLE22.goal + w * HOLE22.goalW), cap: holeCap22(w), sw: 0, gut: [] };
+  G.hole = { v: 22, x, y, tx, ty, dx, dy, ph: 0, t: 0, k: 0, spd: back / HOLE22.warn, m: 0, goal: G.frV >= 24 ? (G.tutHole && G.tutS.hole && G.tutS.hole.goal) || Math.round((HOLE22.goal24 + w * HOLE22.goalW24) * (G.frV >= 25 && G.tutHole ? HOLE22.tutGoal : 1)) : Math.round(HOLE22.goal + w * HOLE22.goalW), cap: holeCap22(w), sw: 0, gut: [] };
   Hooks.toast('BLACK HOLE', `Lands in ${HOLE22.warn}s on your towers. Feed it ${G.hole.goal} Mass in ${HOLE22.hold}s or it keeps what it eats`, '#b86cff', true); // draft text, Nic's to edit
   Hooks.sfx('hole', { x, y }); Hooks.fx('hole', { x, y });
   G.stats.holes = (G.stats.holes || 0) + 1; rlog('hole', { x: Math.round(tx), y: Math.round(ty), v: 22, goal: G.hole.goal, cap: G.hole.cap });
@@ -14842,7 +14847,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     if (G.mods.ks.circuit && t.wires && t.wires.length) { for (const o of t.wires) if (o.id > t.id || (o.id === undefined && o.x + o.y * 1000 > t.x + t.y * 1000)) { const live = t.chain && t.chain.m.length >= 4; b.strokeStyle = live ? (frame % 20 < 10 ? 'rgba(255,225,77,0.85)' : 'rgba(255,240,170,0.6)') : 'rgba(255,225,77,0.4)'; b.lineWidth = 1; b.beginPath(); b.moveTo(X + 12, Y + 12); b.lineTo(o.x * TILE + 12, o.y * TILE + 12); b.stroke(); } }
     if (t.hot && G.mods.ks.wildfire && frame % 6 < 4) { for (let k = 0; k < 3; k++) { const hx = X + 5 + ((frame >> 2) * 7 + k * 6) % 14, hy = Y + 2 - ((frame + k * 5) % 8); P(b, hx, hy, k % 2 ? '#ff9a3c' : '#ffd28a'); } }
     if (G.mods.ks.marksman && t.s && SIGHTED[TOWERS[t.type].kind] && t.aimT !== undefined && G.time - t.aimT < 0.7 && t.angle !== undefined) { const L = (t.effRange || t.s.range || 2) * TILE; b.strokeStyle = 'rgba(255,77,106,0.35)'; b.lineWidth = 1; b.beginPath(); b.moveTo(X + 12, Y + 12); b.lineTo(X + 12 + Math.cos(t.angle) * L, Y + 12 + Math.sin(t.angle) * L); b.stroke(); P(b, Math.round(X + 12 + Math.cos(t.angle) * L), Math.round(Y + 12 + Math.sin(t.angle) * L), '#ff4d6a'); }
-    if (G.wave > 1 && idleWaves(t) >= 2) { // sleeping: two little pixel Zs drift up from the corner
+    if (G.wave > 1 && !G.tut && idleWaves(t) >= 2) { // sleeping: two little pixel Zs drift up from the corner
       const zc = '#9fb3c8';
       for (let k = 0; k < 2; k++) { const ph = ((frame >> 2) + k * 12) % 24, zx = X + 1 + k * 4, zy = Y + 6 - (ph >> 2) - k * 3; if (ph > 20) continue; R(b, zx, zy, 3, 1, zc); R(b, zx + 1, zy + 1, 1, 1, zc); R(b, zx, zy + 2, 3, 1, zc); }
     }
@@ -16005,7 +16010,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     }
     // v5.3: towers that haven't fired for three waves say so on the map
     { const u = clamp(Math.round(ws * 1.1), 2, 4);
-      for (const t of G.towers) if (!(t.disabled > 0) && G.wave >= 3 && idleWaves(t) >= 3) {
+      for (const t of G.towers) if (!(t.disabled > 0) && G.wave >= 3 && !G.tut && idleWaves(t) >= 3) {
         const x = Math.round(bx2s(t.cx * TILE)), y = Math.round(by2s(t.y * TILE)) - u;
         c.font = `${Math.max(8, 3.5 * u)}px "Oxanium Head", monospace`; c.textAlign = 'center'; c.textBaseline = 'bottom'; const tw = c.measureText('IDLE').width;
         c.fillStyle = 'rgba(9,11,22,0.85)'; c.fillRect(Math.round(x - tw / 2 - u), y - Math.round(4.5 * u), Math.round(tw + 2 * u), Math.round(4.5 * u) + 1);
@@ -16463,6 +16468,10 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     fit();
   }
+  // Dec 1 2026 (Nic: "when some of the trainings launch the engine is stopped so some of the towers look strange"): a lesson's
+  // pre-built towers each fire the build effect (a drop, a ring, a burst). The coach pauses the game on its first card, so those
+  // effects froze over the towers as white shapes. settle() ends them: the towers stand built.
+  function settle() { born.clear(); parts = []; rings = []; flashes = []; pops = []; texts = []; lines = []; }
   function reset() { insS = { l: 0, r: 0, t: 0, b: 0 }; shake = 0; shakeT = 0; coreKick = 0; /* 6.16.1: a shake left over from the last run (the core's death, Training's end) kept shaking the next run's frozen field */ pops = []; falls = []; decals = []; born.clear(); mapZone = null; wipe = null; zoneAmbReset(); nuke = null; parts = []; rings = []; lines = []; texts = []; flashes = []; stars = []; drags = []; conduits = []; vigKey = ''; mapDirty = true; mapKey = ''; selTile = null; selTower = null; preview = null; bufW = 0; }
 
   // build-menu card art: the tower on a lit plinth against its element's colour
@@ -16518,7 +16527,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     tintStats: () => { let px = 0; for (const c of tintLRU.keys()) px += c.width * c.height; return { kept: tintLRU.size, made: tintMade, cap: TINT_CAP, mb: Math.round(px * 4 / 104857.6) / 10 }; }, // 6.6 test hook (perf66)
     zoneSwatch, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
     set lerp(v) { lerpA = v; }, get lerp() { return lerpA; }, BOSS_FALL, get falls() { return falls.length; },
-    init, resize, draw, fx, reset, towerIcon, towerCard, preview_map, screenToTile, zoomAt, panBy, resetCam,
+    init, resize, draw, fx, reset, settle, towerIcon, towerCard, preview_map, screenToTile, zoomAt, panBy, resetCam,
     set sel(v) { selTile = v; }, set hover(v) { hoverTile = v; }, set selT(v) { selTower = v; }, set prev(v) { preview = v; }, set aim(v) { aimPos = v; },
     get shaking() { return shakeT > 0; }, set full(v) { fullHud = v; }, set nums(v) { showNums = v; }, set shakeOn(v) { doShake = v; },
     get fxCounts() { return { parts: parts.length, rings: rings.length, lines: lines.length, stars: stars.length, drags: drags.length, lite: LITE }; }, // v5.8 test hook
@@ -17536,6 +17545,7 @@ const UI = (() => {
     const bossUp = G.enemies.some(e => e.boss && !e.gen && !e.dead), left = G.enemies.reduce((k, e) => k + (!e.dead && !e.gen ? 1 : 0), 0);
     const slow = (hold, div) => { if (hold > 0) n = n <= hold / div ? n * div : hold + (n - hold / div); };
     if (G.tut) { if (G.enemies.some(e => !e.dead)) return `${G.enemies.length} left`; }
+    if (G.tut && G.tutS.manual && !G.called) return G.checkpoint ? 'checkpoint' : 'tap next'; // Dec 1: a course round has no countdown (it read "NEXT IN 25S" and never moved)
     else if (G.frV >= 19) { const all = G.enemies.reduce((k, e) => k + (e.dead ? 0 : 1), 0); return all ? `${all} left · wave waits` : `next in ${Math.ceil(n)}s`; } // rules 19: the wave waits for a clear field
     else if (bossUp) { const h = BOSS_HOLD - (G.bossHold || 0); if (h > 0) { slow(h, 3); why = 'boss · '; } }
     else if (left > 6) { const h = 12 - (G.lagHold || 0); if (h > 0) { slow(h, 2); why = `${left} left · `; } }
@@ -17572,6 +17582,7 @@ const UI = (() => {
       PROF.lastSetup = { startWave: setup.startWave, chaos: setup.chaos };
       newRun({ seed: setup.seed, chaos: setup.chaos, startWave: setup.startWave, cols: COLS, rows: ROWS, frontier: 1, nemesis: PROF.nemesis || null, sector: setupSector(), mastery: masteryRanks(), capT: capTowersOwned() }); // 6.1: every run is a Frontier run
     }
+    if (tut) Render.settle(); // the pre-built towers' build effects must not freeze under the first card
     Render.resetCam(); updateZoomBtn();
     frModeUI();
     G.unlocks = []; G.bestAtStart = PROF.bestWave; G.fresh = freshProfile() || !!G.tut;
@@ -17889,7 +17900,7 @@ const UI = (() => {
   // PLANS: one step list per lesson id ('basic' is Basic Training). A step: { id, when, skip, hold, at (target rect), t, b, ok (button
   // label for a read step), okFn, done, back (step id to return to), enter, leave, modal (the modal kind it shows over), tree, idle }.
   const Coach = (() => {
-    let on = false, plan = 'basic', i = 0, cur = null, el = null, held = false, sig = '', skipT = -1e9, mem = {}, miss = false, min = false, minT = ''; // 6.11.4 min: the player hid this step's card (minT: its title, shown on the strip)
+    let on = false, plan = 'basic', i = 0, cur = null, el = null, held = false, sig = '', skipT = -1e9, mem = {}, miss = false, min = false, minT = '', heldAt = 0, heldClean = true; // 6.11.4 min: the player hid this step's card (minT: its title, shown on the strip)
     const STEPS = () => PLANS[plan] || [];
     const W = () => G ? tutIdx(G.wave) : 0; // the script's wave number
     const cleared = () => G.spawningDone && G.enemies.every(e => e.dead);
@@ -17945,7 +17956,8 @@ const UI = (() => {
     // and one the card can't help covering (a small phone stage) is moved to the side of the stage away from the card
     // Nov 26: every coach pan is a short glide (0.32 s), not a jump. A drag or pinch by the player ends it.
     let gl = null;
-    function glide(dx, dy) { gl = { dx, dy, f: 0, t0: performance.now(), cu: camUser }; }
+    let panCU = -1; // camUser when the coach last moved the camera (Dec 1 audit: so the coach can put it back)
+    function glide(dx, dy) { gl = { dx, dy, f: 0, t0: performance.now(), cu: camUser }; panCU = camUser; }
     function glideTick() {
       if (!gl) return; if (camUser !== gl.cu || !G || screen !== 'game') { gl = null; return; }
       const u = Math.min(1, (performance.now() - gl.t0) / 320), f = 1 - (1 - u) ** 3;
@@ -18061,7 +18073,7 @@ const UI = (() => {
     }
     // ---- step builders ----
     const info = (id, at, t, b, x) => Object.assign({ id, hold: 1, ok: 'Got it', at, t, b }, x || {});
-    const call = (id, w, b, x) => Object.assign({ id, free: 1, at: sel('#bCall'), t: () => `Wave ${(G.startWave || 1) - 1 + w}`, b: b || 'Tap Next, or let the timer run.', done: () => W() >= w || (G.next <= 0 && G.spawningDone), skip: () => W() >= w }, x || {});
+    const call = (id, w, b, x) => Object.assign({ id, free: 1, at: sel('#bCall'), t: () => `Wave ${(G.startWave || 1) - 1 + w}`, b: b || (() => G && G.tutS && G.tutS.manual ? 'Tap Next to send the wave.' : 'Tap Next, or let the timer run.'), done: () => W() >= w || (G.next <= 0 && G.spawningDone), skip: () => W() >= w }, x || {});
     const build = (id, type, key, t, first, x) => Object.assign({ id, hold: () => afford(type) && gridFree() >= 1, at: () => flowAt(type, key), t,
       b: () => !afford(type) ? `${TOWERS[type].name} costs ${fmt(towerCost(type))} credits. Killing enemies earns credits.` : gridFree() < 1 ? 'When the grid is full, spend credits on upgrading towers.' : flowText(type, first), done: () => has(type), leave: shut }, x || {});
     const tapTw = (id, get, t, b, x) => { const S = Object.assign({ id, hold: 1, at: () => towerR(get()), t, b, done: () => !!get() && panT() === get() }, x || {}), e = S.enter; S.enter = () => { probeEnd(); if (e) e(); }; return S; }; // 6.6: with the probe selected a map tap sends it, so a tower step lets it go first
@@ -18239,7 +18251,7 @@ const UI = (() => {
       // ---------- Dec 1 2026: the one-round courses (data.js cbasics, cadvanced). The cards are the lessons' own, in one run; step ids
       // are unique in a plan. New lines are DRAFTS for Nic: the four ability cards (each now names the reason to use it: Nic, "make
       // sure the abilities have a needed use"), abOn, tapOC, and the links marked (draft). ----------
-      cbasics: [
+      cbasics: (() => { const tkIn = e => G.towers.some(t => t.s && t.s.dmg > 0 && Math.hypot(t.cx - e.x, t.cy - e.y) <= t.s.range * 0.8); return [ // tkIn: a Shellback well inside a tower's range
         intro('in', 'Field Basics', ''),
         // elements
         { id: 'open', hold: 1, at: () => flowAt('coil', 'a'), t: 'The build menu', b: 'Tap the marked tile.', done: () => panel && panel.kind === 'build' },
@@ -18251,12 +18263,12 @@ const UI = (() => {
         build('missile', 'missile', 'b', 'Splash', 'Swarmers next: fast packs. Splash clears them. Tap the marked tile.', { when: () => after(1), skip: () => W() >= 2 }),
         info('reson', null, 'Resonance', 'Towers of different elements side by side resonate: +8% damage each.', { when: () => after(1), skip: () => W() >= 2 }),
         // power: the grid is full now (3 of 3)
-        { id: 'pOpen', when: () => after(1), skip: () => W() >= 2 || (G.reactorN || 0) >= 1, hold: 1, at: () => flowAt('pulse', 'p'), t: 'Need more?', b: 'Tap the marked tile.', done: () => panel && panel.kind === 'build' },
+        { id: 'pOpen', when: () => after(1), skip: () => W() >= 2 || (G.reactorN || 0) >= 1, hold: 1, at: () => flowAt('pulse', 'p'), t: 'The grid is full', b: () => `Power ${gridUsed()}/${gridCap()}: every tower draws power, so there is none left to build with. Tap the marked tile.`, done: () => panel && panel.kind === 'build' },
         { id: 'reactor', skip: () => W() >= 2 || (G.reactorN || 0) >= 1, hold: () => G.credits >= reactorCost(), at: sel('#panel [data-act=reactor]'), t: 'Expand the reactor', b: () => `With the grid full, the build menu sells +1 power: ${fmt(reactorCost())} credits. Tap it.`, done: () => (G.reactorN || 0) >= 1, back: () => !(panel && panel.kind === 'build') && 'pOpen', leave: () => closePanel() },
         tapTw('tapOC', () => G.towers.find(t => t.type === 'coil') || G.towers.find(t => t.type !== 'cryo'), 'Your best tower', 'Tap the Arc Coil.', { when: () => after(1), skip: () => W() >= 2 || G.towers.some(t => t.oc >= 1) }),
         { id: 'oc', skip: () => W() >= 2 || G.towers.some(t => t.oc >= 1), hold: 1, at: sel('#panel [data-act=oc][data-v="1"]'), t: 'Overcharge +1', b: `Each step: +${Math.round(OVERCHARGE.dmg * 100)}% damage for 1 power. Tap +1.`, done: () => G.towers.some(t => t.oc >= 1), back: () => !panT() && 'tapOC' },
         info('ocDone', sel('#hud .hs.pwr'), 'Power spent', () => `${gridUsed()} of ${gridCap()} now. Tap the power readout any time to put all spare power into your top tower.`, { skip: () => W() >= 2, leave: shut }),
-        tapTw('tapC', () => G.towers.find(t => t.type === 'cryo'), 'Sell', 'This Cryo Emitter is in the way. Tap it.', { when: () => after(1), skip: () => W() >= 2 || !has('cryo') }),
+        tapTw('tapC', () => G.towers.find(t => t.type === 'cryo'), 'A tower in the wrong spot', 'This Cryo Emitter covers no road, and it draws 1 power. Tap it.', { when: () => after(1), skip: () => W() >= 2 || !has('cryo') }),
         info('mvOrSell', sel('#panel [data-act=frmove]'), 'Sell or Move?', () => `A tower in the wrong spot does not have to go. Move keeps it and all its upgrades for a small fee (${fmt(frMoveFee(panT()))} here; free at a checkpoint). Sell when you want the credits or the power back.`, { skip: () => W() >= 2 || !panT() || !q('#panel [data-act=frmove]') }),
         { id: 'sell', skip: () => W() >= 2 || !has('cryo'), hold: 1, at: sel('#panel [data-act=sell]'), t: 'Sell', b: 'Selling refunds 70% of what you put in (100% at a checkpoint). Tap Sell, then tap it again to confirm.', done: () => !has('cryo'), back: () => has('cryo') && !panT() && 'tapC' },
         info('pWrap', null, 'Upgrade or build?', 'Building needs power; upgrading needs only credits. When the grid is full, upgrade.', { when: () => after(1), skip: () => W() >= 2 }),
@@ -18267,8 +18279,8 @@ const UI = (() => {
           b: 'Phantoms are on the road, cloaked: your towers cannot target them. Scan reveals them and marks the biggest threat. Tap it.', done: () => G.scanT > 0 },
         { id: 'nova', when: () => W() === 2 && G.enemies.filter(e => e.type === 'swarmer' && onField(e)).length >= 7, skip: () => W() > 2 || (W() === 2 && G.spawningDone && G.enemies.filter(e => !e.dead && e.type === 'swarmer').length < 3), hold: 1, enter: () => { mem.n0 = G.charges.nova; }, at: sel('#abils [data-abil=nova]'), t: 'Nova',
           b: 'Swarmers are spread along the whole road, too far apart for one Strike. Nova takes a third of the health of every enemy on the map. Tap it.', done: () => G.charges.nova < mem.n0 },
-        { id: 'stasis', when: () => W() === 2 && G.enemies.some(e => e.type === 'tank' && !e.dead && e.L && e.d / e.L.len > 0.35), skip: () => W() > 2 || (W() === 2 && G.spawningDone && !G.enemies.some(e => !e.dead && e.type === 'tank')), hold: 1, enter: () => { mem.tk = G.enemies.find(e => e.type === 'tank' && !e.dead); }, at: sel('#abils [data-abil=stasis]'), t: 'Stasis',
-          b: 'Shellbacks are closing on the core, and your towers need more time. Stasis freezes every enemy for a few seconds. Tap it.', done: () => G.stasisT > 0 },
+        { id: 'stasis', when: () => W() === 2 && G.enemies.some(e => e.type === 'tank' && !e.dead && tkIn(e)), skip: () => W() > 2 || (W() === 2 && G.spawningDone && !G.enemies.some(e => !e.dead && e.type === 'tank')), hold: 1, enter: () => { mem.tk = G.enemies.find(e => e.type === 'tank' && !e.dead); }, at: sel('#abils [data-abil=stasis]'), t: 'Stasis',
+          b: 'Shellbacks are in range, but they have too much health: they will walk past before your towers finish them. Stasis freezes every enemy for a few seconds. Tap it.', done: () => G.stasisT > 0 },
         { id: 'frenzy', skip: () => W() > 2 || (W() === 2 && G.spawningDone && !G.enemies.some(e => !e.dead && e.type === 'tank')), hold: 1, at: sel('#abils [data-abil=overclock]'), t: 'Frenzy',
           b: 'They are frozen in range. Frenzy makes your towers fire faster for 8 seconds: use it now, while they cannot move. Tap it.', done: () => G.overclockT > 0 },
         info('charges', sel('#abils [data-abil=strike]'), 'Charges', 'Each bar refills over time. Crates and bosses give extra charges that stack.', { when: () => after(2) }),
@@ -18279,7 +18291,7 @@ const UI = (() => {
         info('lance', () => appRv(q('#prbar [data-pr=up]')) || appRv(q('#bProbe')), 'Upgrades', () => appRv(q('#prbar [data-pr=up]')) ? 'Upgrades make it tougher: Armor, Engine, and a Lance that shoots back. Buy them between waves.' : 'Tap Probe to select it, then Upgrades: Armor, Engine, and a Lance that shoots back. Buy them between waves.', { hold: 0, when: () => after(2) }),
         call('c3', 3, null, { when: () => after(2), tail: 2 }),
         end(),
-      ],
+      ]; })(),
       cadvanced: [
         intro('in', 'Advanced Threats', ''),
         // support towers, before Wave 1
@@ -18289,7 +18301,7 @@ const UI = (() => {
         call('c1', 1),
         info('paid', sel('#hud .hs.cr'), 'Paid', 'The Forge paid at the start of the wave. Early Forges pay for themselves.', { when: () => W() >= 1, skip: () => W() >= 2 }),
         // a storm, in the break before Wave 2
-        info('storm', () => appRv(q('#chips [data-storm]')) || appRv(q('#chips [data-more]')), 'A storm', 'This chip is the storm over your Missile: a Solar Flare. Thermal towers inside it glow and deal +40% damage.', { when: () => after(1) && G.storms.length > 0, skip: () => W() >= 2 || (after(1) && !G.storms.length) }),
+        info('storm', () => { const st = G.storms[0]; return st ? worldR(st.x, st.y, st.r) : null; }, 'A storm', 'A Solar Flare has formed over your towers. Thermal towers inside it glow and deal +40% damage.', { when: () => after(1) && G.storms.length > 0, skip: () => W() >= 2 || (after(1) && !G.storms.length) }),
         call('c2', 2, 'Send the wave. Watch the storm.', { when: () => after(1) }),
         info('fx', () => { const st = G.storms[0]; return st ? worldR(st.x, st.y, st.r) : null; }, 'It hits them too', 'Enemies under a Solar Flare burn. An Ion Storm strikes with lightning, a Cryo Front chills, a Void Tide Marks, Static Haze reveals cloaked enemies.', { when: () => W() === 2 && G.storms.length > 0 && G.enemies.some(e => !e.dead && e.st.burn), skip: () => after(2) || W() >= 3 || !G.storms.length }),
         { id: 'prBtn', when: () => W() >= 2 && prOK() && G.storms.length > 0 && !panel, skip: () => (G.stats.harvests || 0) > 0 || !prOK() || !G.storms.length || !!G.probe.storm || W() >= 3, hold: 1, at: sel('#bProbe'), t: 'Harvest it', b: 'Your probe can harvest a storm for an ability charge. Tap Probe.', done: () => !!prCmd || !!G.probe.storm },
@@ -18297,18 +18309,17 @@ const UI = (() => {
         { id: 'harvest', hold: 0, at: () => probeR(0.8), t: 'Harvesting', b: 'Six seconds inside gives one charge. A Solar Flare gives Frenzy. The arc around the storm shows how long is left.', done: () => (G.stats.harvests || 0) > 0, skip: () => !prOK() || W() >= 3 || !G.storms.length && !(G.stats.harvests > 0) },
         info('got', sel('#abils [data-abil=overclock]'), 'Frenzy +1', 'Harvested out, the storm breaks up and the probe flies home. Merged storms give one charge per type.', { hold: 0, when: () => (G.stats.harvests || 0) > 0, skip: () => W() >= 3 && !(G.stats.harvests > 0) }),
         // the Strain Assault, announced in the break before Wave 3
-        threatOpen('threat', 'Threat Board', 'The Threat chip is red: the swarm read your defense and bred a strain to beat it. Open it.', { when: () => after(2) && !!(G.assault && G.assault.state === 'warn'), skip: () => W() >= 3 || (after(2) && !G.assault), enter: () => probeEnd() }), // (the probe may still be selected from the harvest: a map tap would send it)
+        threatOpen('threat', 'Threat Board', 'The swarm read your defense and bred a strain to beat it. The Threat Board shows it. Open it.', { when: () => after(2) && !!(G.assault && G.assault.state === 'warn'), skip: () => W() >= 3 || (after(2) && !G.assault), enter: () => probeEnd() }), // (the probe may still be selected from the harvest: a map tap would send it)
         inThreat('arms', () => appRv(q('#modal .armrow')) || appRv(q('#modal .arms')), 'Arms Race', 'Your fire, the genes the swarm bred against it, how far each has spread (I, II, III) and why.', { okFn: null, ok: 'Next' }),
-        inThreat('dna', () => appRv(q('#modal .evlist .evrow')) || appRv(q('#modal .evlist')), 'Swarm DNA', 'Every gene in the swarm right now, with its counter.', { ok: 'Next', okFn: null, enter: scrollTo('#modal .evlist') }),
         inThreat('strain', () => appRv(q('#modal .asname')), 'The strain', 'Its name and genes, and why it chose them.', { ok: 'Next', okFn: null, enter: scrollTo('#modal .asname') }),
         inThreat('refit', () => appRv(q('#modal .note.hl')), 'Refit', 'Selling is free until it lands. Swap towers for the counters. Hold it and it breaks: +1 power and a bounty.', { enter: scrollTo('#modal .note.hl') }),
         { id: 'counter', when: () => after(2) && !!(G.assault && G.assault.state === 'warn'), hold: () => afford(asCtr()) && gridFree() >= 1, enter: () => { probeEnd(); mem.k0 = G.towers.filter(t => t.type === asCtr()).length; }, at: () => flowAt(asCtr(), 'c'), t: 'Build the counter',
           b: () => { const k = asCtr(), g = G.assault && GENES[G.assault.genes[0]]; return !afford(k) ? `${TOWERS[k].name} costs ${fmt(towerCost(k))} credits.` : gridFree() < 1 ? 'Sell a tower first: selling is free until it lands.' : `${TOWERS[k].name} counters ${g ? g.name : 'it'}. ${flowText(k, 'Tap the marked tile.')}`; },
           done: () => G.towers.filter(t => t.type === asCtr()).length > (mem.k0 | 0), skip: () => W() >= 3 || !G.assault || G.assault.state !== 'warn', leave: shut },
-        call('c3', 3, null, { when: () => after(2) }),
-        info('wrap', sel('#chips [data-threat]'), 'Hold it', 'During the assault the chip counts its units and your leaks.', { when: () => W() === 3 && !cleared(), skip: () => W() >= 4 || after(3), hold: 0 }),
+        call('c3', 3, 'The strain lands this wave. Send it.', { when: () => after(2) }),
+        info('wrap', sel('#chips [data-threat]'), 'Hold it', 'Let few enough through and the strain breaks. The top bar counts its units and your leaks.', { when: () => W() === 3 && !cleared(), skip: () => W() >= 4 || after(3), hold: 0 }),
         // Wave 4: the Remnant (before the Black Hole, which drags the towers together: the squad should meet them early)
-        call('c4', 4, 'Send the wave.', { when: () => after(3) }),
+        call('c4', 4, 'Next: the Remnant, old war machines. Send the wave.', { when: () => after(3) }),
         info('ward', () => { const e = G.enemies.find(o => !o.dead && o.type === 'warden'); return e ? moving(worldR(e.x, e.y, 1.6)) : null; }, 'Warden', 'The Remnant: old war machines, each with one trick. A Warden’s squad takes less damage near it. Kill the Warden first and the squad is stunned. A Strike on it works.', { when: () => W() === 4 && G.enemies.some(o => !o.dead && o.type === 'warden' && o.d > 2), skip: () => W() >= 5 || (W() === 4 && G.spawningDone && !G.enemies.some(o => !o.dead && o.type === 'warden')) }),
         info('husk', () => { const e = G.enemies.find(o => !o.dead && o.type === 'husk'); return e ? moving(worldR(e.x, e.y, 1)) : null; }, 'Husk', 'It stands back up once. Missiles, Burn or a Strike finish it for good.', { hold: 0, when: () => W() === 4 && G.enemies.some(o => !o.dead && o.type === 'husk' && o.d > 3), skip: () => W() >= 5 || (W() === 4 && G.spawningDone && !G.enemies.some(o => !o.dead && o.type === 'husk')) }),
         // the Black Hole, during Wave 5
@@ -18320,14 +18331,14 @@ const UI = (() => {
         info('crush', () => G.hole ? worldR(G.hole.x, G.hole.y, 2) : null, 'Crushed', () => `It dragged ${G.stats.gbombMax || 0} enemies to its center, stunned them and hit them hard.`, { hold: 0, when: () => (G.stats.gbombMax || 0) > 0, skip: () => !(G.stats.gbombMax > 0) && !(G.hole && G.hole.ph === 1) }),
         info('verdict', null, 'It collapsed', () => (G.stats.holesFed || 0) ? 'Fed: a White Hole. The Newborn Star stays on the field, and the towers it ate came back one level higher.' : 'Starved: it keeps the towers it ate for 2 waves, and it spat voidlings. Kill more enemies inside its field next time.', { when: () => !!G.tutHole && !G.tutHoleK && !(G.hole && G.hole.ph <= 1), skip: () => W() >= 6 }),
         // the checkpoint after Wave 5: the wormhole, the new road, and time to shop
-        info('cp', sel('#cpBanner'), 'Checkpoint', 'The wave before a wormhole lands is a checkpoint: the next wave waits 90 s. Selling refunds 100%, moving a tower is free, talents respec free, and Lift Off has no cooldown.', { when: () => !!G.checkpoint, skip: () => W() >= 6 }),
+        info('cp', sel('#cpBanner'), 'Checkpoint', 'The wave before a wormhole lands is a checkpoint. In a real run the next wave waits 90 s; here it waits for you. Selling refunds 100%, moving a tower is free, talents respec free, and Lift Off has no cooldown.', { when: () => !!G.checkpoint, skip: () => W() >= 6 }),
         info('hole', () => { const L = G.map.lanes[1]; return L ? worldR(L.pts[0].x, L.pts[0].y, 1) : null; }, 'A wormhole', () => `A new road opens here next wave. The map just grew to make room.${G.fr ? ` Nothing can be built within ${frWormR()} tiles of it.` : ''}`, { when: () => !!G.checkpoint && !!G.map.lanes[1], skip: () => W() >= 6 }),
         build('cover', 'pulse', 'n', 'Cover the new road', 'Tap the marked tile.', { when: () => !!G.checkpoint, skip: () => W() >= 6, at: () => flowAt('pulse', 'n', G.map.lanes[1]), enter: () => { mem.t0 = G.towers.length; }, done: () => G.towers.length > (mem.t0 || 0) }),
         { id: 'xOpen', when: () => !!G.checkpoint, skip: () => W() >= 6, hold: 1, enter: shut, at: sel('#bCash'), t: 'Exchange', b: 'A checkpoint is a good time to shop. The Score button opens the Exchange. Tap Score.', done: () => panel && panel.kind === 'cash' },
         info('items', sel('#panel'), 'Black Market', 'Three items, restocked after each boss wave. Prices climb as the run goes on.', { skip: () => !(panel && panel.kind === 'cash') }),
         info('cash', () => appRv(q('#panel .cashopts')) || appRv(q('#panel')), 'Cash In', 'Turns credits into score. Spend on towers first; cash in what is left.', { skip: () => !(panel && panel.kind === 'cash'), okFn: () => closePanel() }),
-        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The number after it is your Bounty Purse: XP you have not banked yet.`, { when: () => !!G.checkpoint, skip: () => W() >= 6 }),
-        { id: 'resume', when: () => !!G.checkpoint, skip: () => W() >= 6, hold: 0, at: sel('#bCall'), t: 'Start early', b: 'Tap Start. The sooner you start, the bigger the bonus.', done: () => !G.checkpoint },
+        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The XP number in the top bar is your Bounty Purse: XP you have not banked yet.`, { when: () => !!G.checkpoint, skip: () => W() >= 6 }),
+        { id: 'resume', when: () => !!G.checkpoint, skip: () => W() >= 6, hold: 0, at: sel('#bCall'), t: 'Start', b: 'Tap Start to send the boss wave. In a real run, the sooner you start, the bigger the bonus.', done: () => !G.checkpoint },
         // Wave 6: both roads, the Most Wanted, the bounty and Extract
         info('two', null, 'Two roads', 'Now enemies come down both. Towers between roads cover two at once.', { hold: 0, when: () => W() === 6, skip: () => W() >= 7 || after(6) || G.over }),
         { id: 'boss', when: () => G.enemies.some(e => e.boss && !e.gen && onField(e)), skip: () => G.huntChoice || G.over, hold: 1, ok: 'Fight', enter: () => { mem.boss = G.enemies.find(e => e.boss && !e.gen && onField(e)); }, at: () => enemyR(mem.boss), t: 'Most Wanted', b: 'Kill it to claim the bounty. If a boss reaches the core in a real run, the run ends.' },
@@ -18339,7 +18350,7 @@ const UI = (() => {
         info('purse', sel('#modal .pursebox'), 'The Bounty Purse', `Part of your XP rides here, and the bounty grew it. Extract banks all of it. Fall later and you keep only ${Math.round(PURSE.death * 100)}%.`, { modal: 'hunt', when: () => modalOpen === 'hunt', ok: 'Next' }),
         info('doors', sel('#modal .hopt.door'), 'Jump doors', 'A door is a new zone for 20 waves. Steady, Hot and Deadly multiply the purse more.', { modal: 'hunt', ok: 'Next' }),
         info('nem', null, 'Nemesis', 'A boss or strain that ends your run becomes your Nemesis. It comes back next run, stronger, for double the bounty.', { modal: 'hunt', ok: 'Next' }),
-        { id: 'choose', hold: 1, modal: 'hunt', at: sel('#modal [data-act=extract]'), t: 'Your call', b: 'Extract to bank it and end the run as a win, or take a door.', done: () => G.over || G.pushes > 0 },
+        { id: 'choose', hold: 1, modal: 'hunt', at: sel('#modal [data-act=extract]'), t: 'Extract', b: 'Extract banks the purse and ends the round as a win. In a real run you could take a door and push on. Tap Extract.', done: () => G.over || G.pushes > 0 },
         end(),
       ],
       // Nov 29 merge: Power + Overcharge + selling (from Upgrades). One story: the grid is full, so expand the reactor, Overcharge, or sell.
@@ -18393,7 +18404,7 @@ const UI = (() => {
           done: () => G.towers.filter(t => t.type === asCtr()).length > (mem.k0 | 0), skip: () => !G.assault || G.assault.state !== 'warn', leave: shut },
         call('c1', 1),
         info('mark', () => enemyR(mem.pe), 'Plating', 'Steel plates on its flanks: Plating. Pulse loses a third against it; Rail ignores it. Every gene has its own mark.', { when: () => !!geneEnemy('plating'), enter: () => { mem.pe = geneEnemy('plating'); }, skip: () => after(1) || W() >= 2 }),
-        info('wrap', sel('#chips [data-threat]'), 'Hold it', 'During the assault the chip counts its units and your leaks.', { when: () => W() >= 1 && !cleared(), hold: 0 }),
+        info('wrap', sel('#chips [data-threat]'), 'Hold it', 'Let few enough through and the strain breaks. The top bar counts its units and your leaks.', { when: () => W() >= 1 && !cleared(), hold: 0 }),
         { id: 'res', when: () => after(1), at: sel('#bCall'), t: 'Wave 2', b: 'The assault resolves when its last unit is gone.', done: () => W() >= 2, skip: () => W() >= 2, tail: 2 },
         info('keep', sel('#chips [data-threat]'), 'Keep reading it', 'The chip pulses when a gene climbs a tier. Open it between waves.', { when: () => after(2), tail: 1 }),
         end(),
@@ -18401,7 +18412,7 @@ const UI = (() => {
       // Nov 29 merge: Bosses + Bounties, one fight on the Most Wanted's board
       bosses: [
         intro('in', 'Bosses', 'A boss lands every 10 waves. If it reaches the core, the run ends. Spend spare credits on upgrades before it lands.'),
-        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The number after it is your Bounty Purse: XP you have not banked yet.`),
+        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The XP number in the top bar is your Bounty Purse: XP you have not banked yet.`),
         call('c1', 1, 'Send the waves.'),
         { id: 'boss', when: () => G.enemies.some(e => e.boss && !e.gen && onField(e)), skip: () => G.huntChoice || G.over, hold: 1, ok: 'Fight', enter: () => { mem.boss = G.enemies.find(e => e.boss && !e.gen && onField(e)); }, at: () => enemyR(mem.boss), t: 'Most Wanted', b: 'Kill it to claim the bounty.' },
         { id: 'phases', when: () => G.enemies.some(e => e.boss && onField(e)), hold: 1, ok: 'Next', enter: () => { mem.boss = G.enemies.find(e => e.boss && onField(e)); }, at: () => enemyR(mem.boss), t: () => mem.boss.bossName, b: 'Phases at 66% and 33%: each unleashes its power. The Hive Queen flies.' },
@@ -18412,7 +18423,7 @@ const UI = (() => {
         info('purse', sel('#modal .pursebox'), 'The Bounty Purse', `Part of your XP rides here, and the bounty grew it. Extract banks all of it. Fall later and you keep only ${Math.round(PURSE.death * 100)}%.`, { modal: 'hunt', when: () => modalOpen === 'hunt', ok: 'Next' }),
         info('doors', sel('#modal .hopt.door'), 'Jump doors', 'A door is a new zone for 20 waves. Steady, Hot and Deadly multiply the purse more.', { modal: 'hunt', ok: 'Next' }),
         info('nem', null, 'Nemesis', 'A boss or strain that ends your run becomes your Nemesis. It comes back next run, stronger, for double the bounty.', { modal: 'hunt', ok: 'Next' }),
-        { id: 'choose', hold: 1, modal: 'hunt', at: sel('#modal [data-act=extract]'), t: 'Your call', b: 'Extract to bank it and end the run as a win, or take a door.', done: () => G.over || G.pushes > 0 },
+        { id: 'choose', hold: 1, modal: 'hunt', at: sel('#modal [data-act=extract]'), t: 'Extract', b: 'Extract banks the purse and ends the round as a win. In a real run you could take a door and push on. Tap Extract.', done: () => G.over || G.pushes > 0 },
         info('esc', null, 'Late escalations', 'From Wave 50 each boss wave adds an escalation instead of a boon: the run gets stranger, and score and XP climb.', { when: () => G.pushes > 0 }),
         end(),
       ],
@@ -18479,11 +18490,11 @@ const UI = (() => {
       // Nov 29 merge: Ascend perks and Mastery + Techniques (and the Ascend card of the old Upgrades lesson)
       mastery: [
         intro('in', 'Ascend perks', 'This Rail Lance is LV 5. Ascending it adds damage and a perk you choose.'),
-        tapTw('tapR', () => G.towers.find(t => t.type === 'rail'), 'LV 5', 'Tap the Rail Lance.'),
+        tapTw('tapR', () => G.towers.find(t => t.type === 'rail'), 'Tower Mastery', 'This Rail Lance is LV 5, the last normal level. Past LV 5 a tower Ascends. Tap the Rail Lance.'),
         { id: 'asc', hold: 1, at: sel('#panel [data-act=up]'), t: 'Ascend', b: () => `Tap Ascend: ${fmt(upgradeCost(G.towers.find(t => t.type === 'rail')))} credits. The price doubles every step.`, done: () => G.towers.some(t => t.type === 'rail' && (t.asc || 0) >= 1), back: () => !panT() && 'tapR' },
         { id: 'perk', hold: 1, at: sel('#panel .perks'), t: 'Pick a perk', b: 'Three perks for this tower. Each changes how it works. Tap one.', done: () => G.towers.some(t => t.type === 'rail' && (t.asc || 0) >= 1 && !(t.ascPend > 0)), back: () => !panT() && 'tapR' },
         info('mast', null, 'Tower Mastery', 'Each tower type ranks up across runs from its share of your damage: a badge, +5% damage, gold trim, a fourth perk card, its own legendary.', { leave: shut }),
-        tapTw('tapP', () => G.towers.find(t => t.type === 'pulse'), 'A Pulse Blaster', 'Tap it.'),
+        tapTw('tapP', () => G.towers.find(t => t.type === 'pulse'), 'Techniques', 'A tower can learn a second way to fire: a Technique. Tap this Pulse Blaster.'),
         { id: 'fire', hold: 1, at: sel('#panel [data-act=fire]:not([data-v=""])'), t: 'Fire', b: 'Standard or Suppressor. Tap Suppressor.', done: () => G.towers.some(t => t.type === 'pulse' && t.fire), back: () => !panT() && 'tapP' },
         info('job', sel('#panel .firedesc'), 'A different job', 'Suppressor slows what it hits but deals less. Keep the other Pulse on Standard to finish them.', { leave: shut }),
         call('c1', 1, null, { tail: 2 }),
@@ -18670,8 +18681,18 @@ const UI = (() => {
       if ((S.skip && S.skip()) || (S.tail === 2 && tailGo())) { next(); idle(); return; }
       const bk = S.back && S.back(); if (bk) { go(bk); idle(); return; }
       if ((modalOpen && S.modal !== modalOpen) || (!modalOpen && S.modal) || (Tree.isOpen && !S.tree)) { held = false; hide(); return; }
-      held = !!(typeof S.hold === 'function' ? S.hold() : S.hold);
-      wAt = null; wMove = false; wDest = null; const r = S.at ? S.at() : null, panned = see(S, r); miss = !!S.at && !r && !(typeof S.ok === 'function' ? S.ok() : S.ok); // a read step with a button still works without its target
+      { const h0 = held; held = !!(typeof S.hold === 'function' ? S.hold() : S.hold);
+        // Dec 1 audit (Nic: "the engine is stopped so some of the towers look strange"): a card that pauses the game froze every effect in
+        // mid-air (a tower's drop, a kill's burst) for as long as the card stayed. The picture now runs on for 0.6 s (fxRun), then what
+        // is left is cleared.
+        if (held && !h0) { heldAt = performance.now(); heldClean = false; } else if (held && !heldClean && performance.now() - heldAt > 600) { heldClean = true; Render.settle(); } }
+      wAt = null; wMove = false; wDest = null; const r = S.at ? S.at() : null, panned = see(S, r);
+      // Dec 1 audit: the coach moved the camera for one card's map target and left it there, so later cards (a HUD button, a plain
+      // text card) sat over a board pushed half off the screen. A card with no map target brings the camera home again, unless the
+      // player has moved it since.
+      { const R = G && G.region, rk = R ? R.x0 + ',' + R.x1 + ',' + R.y0 + ',' + R.y1 + ',' + COLS + ',' + ROWS : ''; // the map grew (a wormhole is coming): show the whole board again
+        if (G && screen === 'game' && mem.rk !== undefined && mem.rk !== rk && !gl) { Render.resetCam(); updateZoomBtn(); panCU = -1; } mem.rk = rk; }
+      if (!wAt && !gl && panCU === camUser && panCU >= 0 && G && screen === 'game' && !Render.home && !panel && !S.modal && !S.tree) { panCU = -1; Render.resetCam(); updateZoomBtn(); } miss = !!S.at && !r && !(typeof S.ok === 'function' ? S.ok() : S.ok); // a read step with a button still works without its target
       // (a camera glide that has just started: the card is placed for where the target will be when the glide ends)
       const rp = panned && gl && r ? { x: r.x + gl.dx * (1 - gl.f), y: r.y + gl.dy * (1 - gl.f), w: r.w, h: r.h } : null; plOff = rp ? { dx: gl.dx * (1 - gl.f), dy: gl.dy * (1 - gl.f) } : { dx: 0, dy: 0 };
       const c = show2(S, typeof S.t === 'function' ? S.t() : S.t, typeof S.b === 'function' ? S.b() : S.b, r, typeof S.ok === 'function' ? S.ok() : S.ok, false, rp);
@@ -18702,7 +18723,10 @@ const UI = (() => {
         for (const t of G.towers) if (t.s && Math.hypot(e.x - t.cx, e.y - t.cy) <= t.s.range) return false; }
       return any;
     }
-    return { start, stop, tick, opened: id => !!(mem.op && mem.op[id]), get hold() { return on && held; }, get ff() { return walkFF() ? FF_X : 0; }, get on() { return on; }, get step() { return on && cur ? cur.id : null; }, get plan() { return plan; }, get miss() { return on && !!cur && miss; },
+    // Dec 1 audit: the probe hovered over the tile a card marked, and a tap on that tile selected the probe, not the tile: the step
+    // could not be done. While a card that is not about the probe holds the game, a map tap does not pick the probe.
+    const noProbeTap = () => on && held && !!cur && !/^pr[A-Z]|^harvest$|^lance$|^probe/.test(cur.id || '');
+    return { start, stop, tick, get noProbeTap() { return noProbeTap(); }, get fxRun() { return on && held && !heldClean; }, opened: id => !!(mem.op && mem.op[id]), get hold() { return on && held; }, get ff() { return walkFF() ? FF_X : 0; }, get on() { return on; }, get step() { return on && cur ? cur.id : null; }, get plan() { return plan; }, get miss() { return on && !!cur && miss; },
       get chain() { return on && cur ? lessonOf(i) : null; }, // 6.2: the lesson the current step belongs to (test/tutcadence.py)
       steps: p => (PLANS[p || plan] || []).map(s => s.id), plans: () => Object.keys(PLANS), taught, locked, lockTip,
       checks: () => (G && G.tut && plan === 'basic' ? ckState() : null), checkNames: () => CHECK.map(c => c[0]) }; // 6.5.2: test/tutcheck.py
@@ -18783,7 +18807,7 @@ const UI = (() => {
     const cpb = G.checkpoint ? cpBonus() : null;
     setT(cb.querySelector('b'), G.checkpoint ? (cpb.cr ? '+' + fmt(cpb.cr) : '') : canCall && !cb.disabled ? '+' + fmt(callBonus()) : '');
     setHid($('#cpBanner'), !G.checkpoint || !!G.reloc);
-    if (G.checkpoint && cpLive()) { const t = Math.max(0, Math.ceil(CP_HOLD - G.cpT)); setT($('#cpBanner b'), G.fr ? (G.frV >= 15 ? 'Checkpoint · Full refunds · Free moves · Free respec · Free Lift Off' : 'Checkpoint · Full refunds · Free respec · Free Lift Off') : 'Checkpoint · Full refunds · Free respec'); setT($('#cpBanner').querySelector('span'), `Wave ${G.checkpoint} in ${t}s · Start now for +${fmt(cpb.cr)} credits${cpb.sc ? ` and +${fmt(cpb.sc)} score` : ''}`); $('#cpFill').style.width = pct(cpb.f); }
+    if (G.checkpoint && cpLive()) { const t = Math.max(0, Math.ceil(CP_HOLD - G.cpT)); setT($('#cpBanner b'), G.fr ? (G.frV >= 15 ? 'Checkpoint · Full refunds · Free moves · Free respec · Free Lift Off' : 'Checkpoint · Full refunds · Free respec · Free Lift Off') : 'Checkpoint · Full refunds · Free respec'); setT($('#cpBanner').querySelector('span'), G.tut && G.tutS.manual ? `Wave ${G.checkpoint} waits for you · Tap Start when you are ready` : `Wave ${G.checkpoint} in ${t}s · Start now for +${fmt(cpb.cr)} credits${cpb.sc ? ` and +${fmt(cpb.sc)} score` : ''}`); $('#cpFill').style.width = pct(cpb.f); }
     else if (G.checkpoint) { const t = Math.max(0, Math.ceil(CP_WINDOW - G.cpT)); setT($('#cpBanner').querySelector('span'), cpb.f > 0 ? `Resume within ${t}s for +${fmt(cpb.cr)} credits and +${fmt(cpb.sc)} score` : 'Speed bonus expired · Full refunds and free respec still active'); $('#cpFill').style.width = pct(cpb.f); }
     $('#bCash').classList.toggle('on', !!(panel && panel.kind === 'cash')); $('#bCash').classList.toggle('nomkt', marketShut());
     const sp = $('#bSpeed'), ffOn = !!UI.walkFF; setT(sp.querySelector('b'), ffOn ? '»' : G.speed + '×'); sp.classList.toggle('fast', G.speed > 1 || ffOn);
@@ -18815,7 +18839,7 @@ const UI = (() => {
       btn.classList.toggle('aim', G.aimAbility === k);
       // v5.1.3: Scan lights up while cloaked enemies are on the field and it has a charge
       if (k === 'scan') { const hid = on && n > 0 && !(G.scanT > 0) && G.enemies.some(e => !e.dead && e.cloaked && !(e.revealed > 0)); btn.classList.toggle('want', hid);
-        if (hid && (G.scanHintW || 0) + 6 <= G.wave) { G.scanHintW = G.wave; toast('CLOAKED ENEMIES', 'Your towers can\'t see them. Scan reveals them and marks them for +15% damage', '#7dffb0', false, 'alert'); } }
+        if (hid && !(G.tut && G.tutS.manual) && (G.scanHintW || 0) + 6 <= G.wave) { /* not in a course round: its Scan card says this */ G.scanHintW = G.wave; toast('CLOAKED ENEMIES', 'Your towers can\'t see them. Scan reveals them and marks them for +15% damage', '#7dffb0', false, 'alert'); } }
     }
     const free = huntRun() ? 0 : pointsFree(); // a Hunt run's build is locked: no badge
     $('#bStats').classList.toggle('on', hudFull);
@@ -18945,7 +18969,7 @@ const UI = (() => {
         <p class="note hl">${live ? `${A.n - A.killed - A.leaked} of ${A.n} left · ${A.leaked} leaked of ${lim} allowed. Hold it and it breaks: +1 power and a bounty.` : tipify(`Selling is free until Wave ${A.w} starts. Swap towers for the counters above. Let few enough through and the strain breaks: +1 power and a bounty.`)}</p>`);
     }
     if (cap > 0) {
-      sec.push(`<div class="lbl">Swarm DNA · up to ${cap} gene${cap === 1 ? '' : 's'} per enemy${G.assaultNext && !(A && A.state !== 'done') ? ` · next Strain Assault about Wave ${G.assaultNext}` : ''}</div>
+      sec.push(`<div class="lbl">Swarm DNA · up to ${cap} gene${cap === 1 ? '' : 's'} per enemy${G.assaultNext && G.assaultNext < 900 && !(A && A.state !== 'done') ? ` · next Strain Assault about Wave ${G.assaultNext}` : ''}</div>
         <div class="evlist">${evoRowsHTML()}</div>`);
     } else sec.push(`<p class="note">${tipify(`The swarm starts to evolve at Wave ${evoCfg().start}: whatever your defense handles worst spreads through it.`)}</p>`);
     { const S = SECTOR_BY[G.sector], tw = Object.keys(G.twists || {}).map(id => { const X = TWISTS.find(t => t.id === id); return X ? X.name + (G.twists[id] > 1 ? ' ×' + G.twists[id] : '') : ''; }).filter(Boolean);
@@ -18957,10 +18981,12 @@ const UI = (() => {
   }
   let chipList = [];
   function fitChips(ch) {
+    /* Dec 1 audit: in Training the cards point at the Threat chip and the bounty chip; a long storm chip in front folded all of them into "+3 more", so the card pointed at nothing. There they go first. */
+    if (G && G.tut) for (const key of ['threat', 'wanted']) for (const k of [...ch.children].filter(k => k.dataset[key] !== undefined).reverse()) ch.prepend(k);
     const kids = [...ch.children]; if (!kids.length) return;
     const W = ch.clientWidth; let x = 0, hidden = 0;
     let used = 0;
-    for (const k of kids) { x += k.offsetWidth + 5; if (x > W - (hidden || kids.indexOf(k) < kids.length - 1 ? 72 : 0)) { k.hidden = true; hidden++; } else used += k.offsetWidth + 5; }
+    for (const k of kids) { x += k.offsetWidth + 5; if (x > W - (hidden || kids.indexOf(k) < kids.length - 1 ? (G && G.tut ? 30 : 72) : 0)) { k.hidden = true; hidden++; x -= G && G.tut ? k.offsetWidth + 5 : 0; } else used += k.offsetWidth + 5; }
     // 6.9: the overflow chip says what it is ("+3 more"); where even that does not fit (a small phone) it stays "+3"
     if (hidden) { const m = document.createElement('span'); m.className = 'evchip more'; m.dataset.more = '1'; m.textContent = '+' + hidden + ' more'; ch.appendChild(m); if (used + m.offsetWidth > W) m.textContent = '+' + hidden; }
   }
@@ -19607,7 +19633,7 @@ const UI = (() => {
     const title = esc(D.name);
     const combat = !(s.kind === 'eco' || s.kind === 'support' || s.kind === 'snare');
     const vbar = combat ? `<div class="vrow"><span class="lbl">${t.rank ? 'Veteran ' + roman(t.rank) : 'Rookie'}</span><div class="xpbar"><i style="width:${pct(clamp((t.vxp - prevVet) / Math.max(1, nextVet - prevVet), 0, 1))}"></i></div></div>` : '';
-    const idle = idleWaves(t) >= 2 ? `<div class="sts bad">Idle for ${idleWaves(t)} waves: nothing has come in range. Sell it and build where the enemies are.</div>` : '';
+    const idle = idleWaves(t) >= 2 && !G.tut ? /* Dec 1 audit: not in Training, where the coach places the towers and then asks the player to upgrade one */ `<div class="sts bad">Idle for ${idleWaves(t)} waves: nothing has come in range. Sell it and build where the enemies are.</div>` : '';
     const head = `<div class="ph tabbed"><canvas class="ico" width="24" height="24" data-ico="${t.type}"></canvas><div class="pt"><b>${title}</b><small>${t.name ? `<em class="vname">"${esc(t.name)}"</em> · ` : ''}<b class="lvtag" style="background:${lvTier(towerLevel(t)).col}">LV ${towerLevel(t)}</b>${spec ? ' · ' + esc(spec) : ''} · <span style="color:${EL[s.el].col}">${EL[s.el].name}</span></small></div><button class="x" data-act="close" aria-label="Close">✕</button>${tabsHTML(t.affixes.length ? t.affixes.length : '')}</div>`;
     const foot = `<div class="pfoot">${t.lvl === 3 ? `<button class="btn wide lvup" disabled>Choose a Specialization<small>${(panel.tab || 'act') === 'info' ? 'on the Actions tab' : 'above'}</small></button>` : up}
       <div class="row2"><button class="btn" data-act="reroll" ${costBtn(rc)}>Reroll · ${fmt(rc)}</button>${G.tokens > 0 ? `<button class="btn tokbtn" data-act="rerollTok">Reroll · 1 token<small>${G.tokens} left</small></button>` : ''}${G.fr ? (t === frDockT() ? '<button class="btn frmove" disabled>Move<small>Docked</small></button>' : `<button class="btn frmove" data-act="frmove" ${t.mvT > 0 ? 'disabled' : costBtn(frMoveFee(t))}>Move · ${frMoveFee(t) ? fmt(frMoveFee(t)) : 'Free'}${t.mvT > 0 ? '<small>Moving</small>' : !frMoveFee(t) ? '<small>Checkpoint</small>' : ''}</button>`) : ''}<button class="btn danger${sellArm === t ? ' armed' : ''}" data-act="sell">${sellArm === t ? 'Tap again' : 'Sell'} +${fmt(sellRefund(t))}${G.refit && !G.checkpoint ? '<small>Free refit · 100%</small>' : ''}</button></div></div>`;
@@ -19833,7 +19859,7 @@ const UI = (() => {
       if (prCmd && !inPanel && (P.task || P.storm || P.ret)) { probeEnd(); return true; }
       prBarUI(); return true;
     }
-    if (onP) { SFX.play('ui'); selectProbe(); return true; }
+    if (onP && !Coach.noProbeTap) { SFX.play('ui'); selectProbe(); return true; }
     let best = null, bd = 1e9;
     for (const s of G.sites || []) { if (s.done) continue; const d = Math.hypot(s.x - p.x, s.y - p.y); if (d <= (s.k === 'cloud' ? PROBE.cloudR : 1.2) && d < bd) { bd = d; best = s; } }
     if (best) { SFX.play('ui'); selectProbe(best.id); return true; }
@@ -20475,7 +20501,7 @@ const UI = (() => {
     if (!G) return;
     if (!G.over) G.paused = true;
     const cap = geneCap(G.wave);
-    modal(`<div class="card evo"><div class="ch"><h2>${intro ? 'The Swarm Evolves' : 'Swarm DNA'}</h2><span class="note">Wave ${G.wave} · up to ${cap} gene${cap === 1 ? '' : 's'} per enemy${G.assaultNext && !(G.assault && G.assault.state !== 'done') ? ` · next Strain Assault about Wave ${G.assaultNext}` : ''}</span><button class="x" data-act="close2" aria-label="Close">✕</button></div>
+    modal(`<div class="card evo"><div class="ch"><h2>${intro ? 'The Swarm Evolves' : 'Swarm DNA'}</h2><span class="note">Wave ${G.wave} · up to ${cap} gene${cap === 1 ? '' : 's'} per enemy${G.assaultNext && G.assaultNext < 900 && !(G.assault && G.assault.state !== 'done') ? ` · next Strain Assault about Wave ${G.assaultNext}` : ''}</span><button class="x" data-act="close2" aria-label="Close">✕</button></div>
       ${intro ? `<p class="note">${tipify("Enemies that get furthest pass their traits on. The traits your defense handles worst spread. Build the counter and they fade. Tap DNA in the top bar to see this again.")}</p>` : ''}
       ${(() => { const R = geneCap(G.wave) > 0 ? readDefence(Math.max(G.wave, 1)).slice(0, 2) : []; return R.length ? `<div class="lbl">What the swarm sees in your defense right now</div><ul class="aswhy">${R.map(x => `<li><b style="color:${GENES[x.g].col};font-weight:400">${GENES[x.g].name}${x.el ? ' · ' + EL[x.el].name : ''}</b>: ${esc(x.why)}</li>`).join('')}</ul>` : ''; })()}
       <div class="evlist">${evoRowsHTML()}</div>
@@ -22164,7 +22190,7 @@ const UI = (() => {
       if (Coach.locked(k)) { Coach.lockTip(ABILITIES[k].name.toUpperCase()); return; }
       if (!abilOnline(k)) { SFX.play('deny'); toast(ABILITIES[k].name.toUpperCase(), `Comes online at Wave ${ABILITIES[k].from}. ${ABILITIES[k].desc}`, '#8a8fa8', true, 'tip'); return; }
       if (!(G.charges[k] > 0)) { SFX.play('deny'); toast(ABILITIES[k].name.toUpperCase(), `Recharging · ${Math.ceil(G.abilCd[k] || 0)}s. Upgrade the core's Command Uplink or take Command talents for faster cooldowns`, '#8a8fa8', true, 'tip'); return; }
-      if (ABILITIES[k].target) { G.aimAbility = G.aimAbility === k ? null : k; if (G.aimAbility) { toast('ORBITAL STRIKE', 'Tap a target', '#ffb03a'); closePanel(); } }
+      if (ABILITIES[k].target) { G.aimAbility = G.aimAbility === k ? null : k; if (G.aimAbility) { if (!Coach.hold) toast('ORBITAL STRIKE', 'Tap a target', '#ffb03a'); closePanel(); } /* Dec 1 audit: under a coach card the notice sat on the card's text, and the card says it */ }
       else window.act('abil', k);
       updateHud();
     });
@@ -22369,6 +22395,7 @@ const UI = (() => {
     }
     // 6.6.1: the tip waits for the boss card to close (on iPad it sat over the card's Fight button for 3 s)
     if (slowTip && (!G || G.over)) slowTip = null;
+    if (slowTip && G && G.tut) slowTip = null; // (Dec 1 audit: in Training this notice landed on the coach's card and hid its button)
     if (slowTip && !modalOpen && screen === 'game') { toast(slowTip[0], slowTip[1], '#ffb03a', true, 'tip'); slowTip = null; }
     // 6.14 fix (Nic, Nov 14: the speed button flickered in boss fights): restore only once the boss is down. Before, this ran on the
     // next frame while the boss was still alive, and the line above slowed it again: 3x, 1x, 3x... every frame
@@ -22998,7 +23025,7 @@ window.__errN = 0;
       // card pick, a briefing) the halted field sits behind an 80% veil and is drawn every other frame, two animation steps at a time
       if (Tree.isOpen) { ART.frameStart(); ART.idle(1.5); }
       else if (halted && UI.modalOpen && !modalEl.classList.contains('side')) { veilOdd = !veilOdd; if (veilOdd) Render.draw(0, 2); else { ART.frameStart(); ART.idle(1.5); } }
-      else { const tD0 = performance.now(); Render.draw(halted && !(UI.beat > 0 && !G.paused && !UI.modalOpen) ? 0 : dt); if (!halted) { const ms = performance.now() - tD0; if (PFT.d.length < 4000) PFT.d.push(ms); if (window.__BS && window.__BS.d.length < 8000) window.__BS.d.push(ms); } } // 6.8: during a beat the effects keep moving over the frozen field
+      else { const tD0 = performance.now(); Render.draw(halted && !(UI.beat > 0 && !G.paused && !UI.modalOpen) && !(UI.coach.fxRun && !G.paused) ? 0 : dt); if (!halted) { const ms = performance.now() - tD0; if (PFT.d.length < 4000) PFT.d.push(ms); if (window.__BS && window.__BS.d.length < 8000) window.__BS.d.push(ms); } } // 6.8: during a beat the effects keep moving over the frozen field
     } else { if (UI.screen === 'hangar') skyTick(dt); ART.idle(4); } // menus: pre-render unit art in the background
     if (Tree.isOpen) Tree.draw();
     wakeT -= dt; if (wakeT <= 0) { wakeT = 2; if (!document.hidden) SFX.wake(); try { AudWatch.check(); } catch (e) {} } // iOS can leave the sound 'interrupted'; 6.5.5 the sound watchdog
