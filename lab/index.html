@@ -1724,7 +1724,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING: AUDIT + ONE-ROUND COURSES + SHARE CARD';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.21.3 + TRAINING AUDIT + PROBE LOOK';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -2391,6 +2391,7 @@ const PROBE = {
     scan: { name: 'Scanner', v: [5, 7, 9, 12], loot: 0.1 }, // vision tiles; +10% loot per level
   },
   upOrder: ['gun', 'hull', 'eng', 'rig', 'scan'],
+  mk: [0, 3, 7, 12], mkName: ['Mk I', 'Mk II', 'Mk III', 'Mk IV'], // Dec 2: the probe's look. Its mark is set by the total of the five upgrade lines (0..15). Cosmetic only (units.js probe).
   cost: [150, 400, 900],
   rb0: 120, rbW: 12, rbLv: 0.15, rbT: 40,         // rebuild: (120 + 12 × wave) × (1 + 15% per upgrade level), then 40 s in the yard
   home: 0.3,                                      // within 0.3 tiles of its dock beside the core: docked, cargo banks
@@ -13498,17 +13499,37 @@ const UNITS = (() => {
   }
   // 6.16.1 polish 40: the probe as a sprite (used only when FINE > 1; the old probe is nine flat squares drawn live in render.js).
   // The same ship, the same colours: a pale round hull, two blue side pods, a lit canopy toward its heading, an engine bell behind.
-  function probe(ang, hit) {
-    const ai = ((Math.round(ang / (Math.PI * 2) * 16) % 16) + 16) % 16, h = hit ? 1 : 0;
-    return get(`prb:${ai}:${h}`, () => { const HUL = ramp(h ? '#ff5a7a' : '#d8ecff', 0.9), TR = ramp('#3f8fe0', 0.8), DK = ramp('#1c3a66', 0.5), parts = [];
-      for (const s of [-1, 1]) { parts.push(P(seg(0, s * 4.5, 0, s * 9, 1.1, 1.6), 2, DK));
-        parts.push(P(S.tube(-5.5, 3.5, s * 9.6, 2.7, 0), 1, TR, { d: (x) => (Math.abs(x + 1) < 0.4 ? -0.8 : 0), e: (x) => x > 2.4 ? '#bfe4ff' : null }));
-        parts.push(P(S.dome(-5.6, s * 9.6, 1.5, 1.2), 2.2, DK)); }
-      parts.push(P(S.tube(-11, -6.5, 0, 2.8, 0), 2, DK, { e: (x) => x < -9.8 ? '#7fe8ff' : null }));
-      parts.push(P(S.dome(0, 0, 8, 7), 2, HUL, { d: (x, y) => (Math.abs(Math.hypot(x, y) - 5.8) < 0.35 ? -0.8 : 0) + (x < -1 && Math.abs(y) < 0.35 ? -0.6 : 0) }));
-      parts.push(P(S.ell(3.8, 0, 3.4, 2.9, 2.6), 6.6, ramp('#7fe8ff', 1), { e: (x, y) => Math.hypot(x - 2.8, y + 1) < 0.9 ? '#ffffff' : null }));
-      parts.push(P(S.dome(-3.4, -3.4, 1.2, 1.4), 7.6, ramp('#ffffff', 1))); parts.push(P(S.dome(-3.4, 3.4, 0.8, 0.8), 7.6, TR));
-      return raster(parts, 30, 30, ai / 16 * Math.PI * 2); });
+  // Dec 2 (Nic: "make the probe stand out a little more especially when it's next to the core... as you level it up let's maybe give
+  // it some different cosmetic skins that make it look more bad ass"): the ship now shows what it has. lv = the five upgrade lines
+  // (0..3 each). Lance: a barrel on the nose (two at 3). Engine: a bigger bell, then two, then three. Armor: trim-coloured plates.
+  // Rig: claws on the pods. Scanner: a bigger dish, then a mast. The total (0..15) sets the mark, PROBE_MK in data.js: Mk I orange,
+  // Mk II amber with longer pods, Mk III gold with swept fins, Mk IV a gold hull with a white-gold rim. All cosmetic; the sim does not read it.
+  const PRB_TRIM = ['#ff7a2a', '#ffa62e', '#ffd03a', '#ffe680']; // warm on purpose: blue and cyan vanished against the teal core (tried Dec 2)
+  function probe(ang, hit, lv, mk) {
+    const ai = ((Math.round(ang / (Math.PI * 2) * 16) % 16) + 16) % 16, h = hit ? 1 : 0, L = lv || {}, T = mk | 0;
+    const hu = L.hull | 0, en = L.eng | 0, gu = L.gun | 0, ri = L.rig | 0, sc = L.scan | 0;
+    return get(`prb:${ai}:${h}:${T}:${hu}${en}${gu}${ri}${sc}`, () => { const tc = PRB_TRIM[T], HUL = ramp(h ? '#ff5a7a' : ['#3a2a26', '#3a2a26', '#4a3018', '#b8861e'][T], 0.55), TR = ramp(tc, 0.8), DK = ramp('#16294a', 0.5), GUN = ramp('#5a6680', 0.7), parts = [];
+      const py = 10.6, p0 = -6 - T * 0.9, p1 = 4 + T * 0.9; // pod centre line; the pods get longer with the mark
+      if (T >= 2) for (const s of [-1, 1]) parts.push(P(S.poly([[p0 + 2, s * py], [p0 - 3.5, s * (py + 4.2 + (T - 2))], [p0 + 5.5, s * (py + 1)]], 1.4, 0.8), 1, TR)); // swept fins
+      for (const s of [-1, 1]) { parts.push(P(seg(0, s * 4.5, 0, s * (py - 0.6), 1.3, 1.7), 2, DK));
+        parts.push(P(S.tube(p0, p1, s * py, 3, 0), 1, TR, { d: (x) => (Math.abs(x + 1) < 0.4 ? -0.8 : 0), e: (x) => x > p1 - 1.1 ? '#ffffff' : null }));
+        parts.push(P(S.dome(p0 - 0.1, s * py, 1.7, 1.3), 2.2, DK));
+        if (ri) { parts.push(P(seg(p1 - 0.5, s * py, p1 + 2 + ri, s * (py - 1.2 - ri * 0.7), 1, 1.2), 2.4, GUN)); parts.push(P(S.dome(p1 + 2 + ri, s * (py - 1.2 - ri * 0.7), 1.1, 1), 2.6, ramp('#ffd84a', 1))); } } // Rig: a claw with a lit tip
+      // Engine: one bell, a bigger one, two, three
+      const bells = en >= 3 ? [[0, 3.2], [-4.4, 2.1], [4.4, 2.1]] : en === 2 ? [[-2.9, 2.6], [2.9, 2.6]] : [[0, en ? 3.5 : 2.9]];
+      for (const [by, br] of bells) parts.push(P(S.tube(-12.6 - en * 0.6, -7, by, br, 0), 2, DK, { e: (x) => x < -11.2 - en * 0.6 ? '#7fe8ff' : null }));
+      // Lance: a barrel on the nose, longer each level; two at level 3
+      if (gu) for (const gy of gu >= 3 ? [-1.9, 1.9] : [0]) parts.push(P(S.tube(6, 10.5 + gu * 1.6, gy, 1.2, 0), 3.2, GUN, { e: (x) => x > 9.3 + gu * 1.6 ? '#ff7a5a' : null }));
+      // Hull. Armor: trim-coloured side plates, then a tail plate, then a nose plate. Mk IV: a lit rim.
+      parts.push(P(S.dome(0, 0, 9, 7.6), 2, HUL, { d: (x, y) => (Math.abs(Math.hypot(x, y) - 6.5) < 0.38 ? -0.8 : 0) + (x < -1 && Math.abs(y) < 0.38 ? -0.6 : 0),
+        e: (x, y) => { const r = Math.hypot(x, y); if (h) return null; if (r > 8.0) return T >= 3 ? '#fff3b0' : tc; /* a lit rim in the mark's colour: the dark hull reads on the pale core, the rim reads on dark ground */
+          if (hu >= 1 && Math.abs(y) > 5.2 && r < 8.3 && Math.abs(x) < 4.6) return tc; if (hu >= 2 && x < -5.4 && r < 8.3) return tc; if (hu >= 3 && x > 6.3 && r < 8.3 && Math.abs(y) < 3.4) return tc; return null; } }));
+      parts.push(P(S.ell(4.2, 0, 3.7, 3.1, 2.8), 7.2, ramp('#7fe8ff', 1), { e: (x, y) => Math.hypot(x - 3.2, y + 1.1) < 1 ? '#ffffff' : null }));
+      // Scanner: the dish grows; a mast with a lit tip from level 2
+      parts.push(P(S.dome(-3.8, -3.8, 1.3 + sc * 0.45, 1.5 + sc * 0.3), 8.2, ramp(sc ? '#bfffe0' : '#ffffff', 1)));
+      if (sc >= 2) { parts.push(P(seg(-3.8, -3.8, -7.2 - (sc - 2) * 1.2, -6.6 - (sc - 2) * 1.2, 0.8, 1), 9.6, GUN)); parts.push(P(S.dome(-7.2 - (sc - 2) * 1.2, -6.6 - (sc - 2) * 1.2, 1, 1), 10.2, ramp('#46f0b0', 1))); }
+      parts.push(P(S.dome(-3.8, 3.8, 0.9, 0.9), 8.2, TR));
+      return raster(parts, 42, 42, ai / 16 * Math.PI * 2); });
   }
   function pirate(gold) {
     return get('pship:' + (gold ? 1 : 0), () => {
@@ -14416,13 +14437,14 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       R(b, X - 7, Y + 3 + bob, 2, 3, '#3a120c'); R(b, X + 5, Y + 3 + bob, 2, 3, '#3a120c');
     }
   }
+  const prMk = Pb => { const L = Pb.lv || {}, n = (L.hull | 0) + (L.eng | 0) + (L.gun | 0) + (L.rig | 0) + (L.scan | 0); let m = 0; for (let i = 0; i < PROBE.mk.length; i++) if (n >= PROBE.mk[i]) m = i; return m; };
   function drawProbe(v) {
     for (const s of G.sites || []) if (s.g.length && prIn(s.x, s.y, 140, v)) for (const g of s.g) drawGuard(g);
     const Pb = G.probe; if (!Pb || !Pb.alive) return;
     const X = Pb.x * TILE, Y = Pb.y * TILE - (Pb.home ? 4 : 8), a = Pb.home ? -0.6 : Pb.ang, ca = Math.cos(a), sa = Math.sin(a), hit = G.time - Pb.hitT < 0.12;
     if (!prIn(Pb.x, Pb.y, 30, v)) return;
     if (!Pb.home) R(b, X - 4, Pb.y * TILE + 3, 8, 2, 'rgba(0,0,0,0.3)');
-    if (FINE > 1) blit(UNITS.probe(a, hit), X, Y); // 6.16.1 polish 40: with fine sprites the probe is a drawn ship (units.js probe); the squares below are the old one
+    if (FINE > 1) blit(UNITS.probe(a, hit, Pb.lv, prMk(Pb)), X, Y); // 6.16.1 polish 40: with fine sprites the probe is a drawn ship (units.js probe); the squares below are the old one
     else {
       for (const o of [-1, 1]) { R(b, X - sa * 5 * o - 2 - ca, Y + ca * 5 * o - 2 - sa, 4, 4, '#1c3a66'); R(b, X - sa * 5 * o - 1 - ca, Y + ca * 5 * o - 1 - sa, 3, 3, PR_COL.trim); } // side pods
       D(b, X, Y, 5, '#1c3a66'); D(b, X, Y, 4, hit ? '#ff5a7a' : PR_COL.body); D(b, X - 1, Y - 1, 2, '#ffffff'); R(b, X - 1 + ca * 2.5, Y - 1 + sa * 2.5, 3, 3, PR_COL.glow); // body (dark outline), cockpit toward its heading
@@ -15788,6 +15810,9 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         if (tx != null && Math.hypot(tx - Pb.x, ty - Pb.y) > 0.4) { const ex = bx2s(tx * TILE), ey = by2s(ty * TILE);
           c.setLineDash([5, 5]); c.lineDashOffset = -frame / 2; c.lineWidth = prSelOn ? 2 : 1.5; c.strokeStyle = hexA(Pb.ret ? PAL.core : PR_COL.probe, prSelOn ? 0.9 : 0.5); c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
           c.strokeStyle = hexA(Pb.ret ? PAL.core : PR_COL.probe, 0.85); c.lineWidth = 1.5; c.beginPath(); c.moveTo(ex - 5, ey - 5); c.lineTo(ex + 5, ey + 5); c.moveTo(ex + 5, ey - 5); c.lineTo(ex - 5, ey + 5); c.stroke(); } }
+      if (Pb.alive && Pb.home && !prSelOn) { // Dec 2 (Nic: the probe is "hard to see" next to the core): docked, it sits in a slow turning ring of four arcs in its mark's colour
+        const hy = by2s(Pb.y * TILE - 4), rr = Math.max(8, 0.44 * TILE * ws), a0 = frame / 50, col = ['#ff8a3a', '#ffb040', '#ffd84a', '#fff0a0'][prMk(Pb)];
+        c.lineWidth = 1.5; c.strokeStyle = hexA(col, 0.6 + 0.25 * Math.sin(frame / 14)); for (let q = 0; q < 4; q++) { c.beginPath(); c.arc(sx, hy, rr, a0 + q * 1.5708 + 0.3, a0 + q * 1.5708 + 1.27); c.stroke(); } }
       if (Pb.alive && prSelOn && prPendAt) { const ex = bx2s(prPendAt.x * TILE), ey = by2s(prPendAt.y * TILE), a = 0.55 + 0.4 * Math.sin(frame / 4); // 6.16.7: an open-space order waits for its second tap
         c.setLineDash([3, 6]); c.lineWidth = 1.5; c.strokeStyle = hexA(PAL.amber, 0.5); c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
         c.lineWidth = 2; c.strokeStyle = hexA(PAL.amber, a); c.beginPath(); c.arc(ex, ey, Math.max(11, 0.55 * TILE * ws), 0, 6.283); c.stroke(); c.fillStyle = hexA(PAL.amber, a); c.fillRect(ex - 2, ey - 2, 4, 4); }
@@ -17617,7 +17642,11 @@ const UI = (() => {
   // has to wait is asked again next frame (its seen flag is set only when it shows). UI state only: nothing is written to G.
   const TEACH_GAP = 30;
   const TEACH_NOW = { boss: 1, wormhole: 1, hole: 1, hole22: 1 }; // 6.5: the Black Hole card explains the event while it is on the map // 6.2: these warn about the next wave, so they never wait behind the 30 s gap
-  let teachG = null, teachAt = -1e9, teachTap = 0, camUser = 0; // camUser: camera moves made by the player (the Training camera step)
+  let teachG = null, teachAt = -1e9, teachTap = 0, camUser = 0;
+  /* Dec 2 (Nic: "Don't let the look around card dismiss until the user has panned in all 4 directions and zoom"): what the player's own camera moves add up to, by drag direction (px) and zoom (log of the factor). Counted from the gesture, not from the camera, so a clamped camera still counts. */
+  const camDid = { l: 0, r: 0, u: 0, d: 0, z: 0 };
+  function camNote(dx, dy, k) { camUser++; if (dx < 0) camDid.l -= dx; else camDid.r += dx; if (dy < 0) camDid.u -= dy; else camDid.d += dy; if (k > 0) camDid.z += Math.abs(Math.log(k)); }
+  const camLeft = () => [['l', 'left'], ['r', 'right'], ['u', 'up'], ['d', 'down']].filter(o => camDid[o[0]] < 30).map(o => o[1]).concat(camDid.z < 0.12 ? ['zoom'] : []); // camUser: camera moves made by the player (the Training camera step)
   const teachClock = () => { if (teachG !== G) { teachG = G; teachAt = -1e9; } return G ? G.time : 0; };
   function teachBusy() {
     if (!G) return false;
@@ -17659,7 +17688,7 @@ const UI = (() => {
     if (G.towers.some(t => t.pending > 0) && introCard('vet', 'Veterans', 'Towers that fight earn ranks. Tap the Ready button at the top right to pick each one a mutation.')) return;
     if (G.charges.stasis > 0 && G.abilOn && G.abilOn.stasis && introCard('abil', 'Abilities', 'The buttons on the left are abilities. Each recharges on its own timer (the bar fills); crates and bosses give extra charges that stack.', 'abilities')) return;
     // 5.8: one card for every other system, the first time it matters in a real run
-    if (G.wave >= 2 && G.towers.length && !G.towers.some(t => t.lvl >= 2) && G.towers.some(t => G.credits >= upgradeCost(t)) && introCard('upg', 'Upgrades', 'Tap a tower to upgrade it: more damage and a random bonus. The arrow over a tower means you can afford it.')) return;
+    if (G.wave >= 2 && G.towers.length && !G.towers.some(t => t.lvl >= 2) && G.towers.some(t => G.credits >= upgradeCost(t)) && introCard('upg', 'Upgrades', 'Tap a tower to upgrade it: more damage and a random bonus. The arrow marks your lowest-level tower that you can afford to upgrade. It picks the cheapest one first.')) return;
     if (G.towers.length >= 3 && gridFree() < 1 && introCard('power', 'Power full', 'Every tower draws 1 power. Upgrade towers instead, or expand the reactor from the build menu.', 'power')) return;
     if (G.wave >= 6 && G.towers.length >= 3 && gridFree() >= 2 && introCard('spare', 'Spare power', 'Overcharge your best tower: open it and tap +1, or tap the power readout.', 'power')) return;
     if (G.map.lanes.some(L => L.openWave && L.openWave > G.wave) && introCard('wormhole', 'Wormhole', 'A new road opens soon. The wave before it is a checkpoint: sell for full refunds and move towers to cover it.', 'wormholes')) return;
@@ -18152,8 +18181,8 @@ const UI = (() => {
         build('build1', 'pulse', 'a', 'Build a tower', 'Tap the marked tile beside the road.', { hold: 1 }),
         { id: 'call1', hold: 1, at: sel('#bCall'), t: 'Start the wave', b: 'At 0 the next wave starts on its own. Tap Next to send Wave 1 now. Calling the next wave early pays bonus credits.', done: () => G.wave >= 1 || G.next <= 0 },
         // the camera (6.2), once the first wave is under way
-        { id: 'camera', ls: 'camera', hold: 1, nodim: 1, ok: 'Got it', when: () => W() >= 1, skip: () => W() >= 3, enter: () => { mem.cu0 = camUser; }, done: () => camUser - mem.cu0 > 12, t: 'Look around',
-          b: 'Drag to pan. Pinch to zoom. Edge arrows point at points of interest off screen: tap the arrow to be taken to that POI.' },
+        { id: 'camera', ls: 'camera', hold: 1, nodim: 1, ok: 'Got it', when: () => W() >= 1, skip: () => W() >= 3, enter: () => { for (const k in camDid) camDid[k] = 0; }, done: () => !camLeft().length, t: 'Look around',
+          b: () => { const L = camLeft(), pans = L.filter(s => s !== 'zoom'); return 'Drag to pan. Pinch to zoom. Edge arrows point at points of interest off screen: tap the arrow to be taken to that POI. ' + (L.length === 5 ? 'Try it now: drag left, right, up and down, then zoom.' : 'Still to try: ' + (pans.length ? 'drag ' + pans.join(', ') : '') + (pans.length && L.includes('zoom') ? ', then ' : '') + (L.includes('zoom') ? 'zoom' : '') + '.'); } },
         info('credits', sel('#hud .hs.cr'), 'Credits', 'Kills and certain events earn credits. Spend them on towers and upgrades. Your final score converts into XP after the run.', { ls: 'money', hold: 0, when: () => G.kills >= 1, skip: () => W() >= 3 }),
         build('build2', 'pulse', 'b', 'A second tower', 'Build another one on the marked tile.', { ls: 'power', when: () => after(1) || W() >= 2, skip: () => W() >= 3, done: () => G.towers.length >= 2,
           at: () => flowAt(pick && TUT.towers.includes(pick) ? pick : 'pulse', 'b'), b: () => afford('pulse') ? flowText(pick && TUT.towers.includes(pick) ? pick : 'pulse', 'Build another tower on the marked tile.') : `Towers start at ${towerCost('pulse')} credits. Earn credits by killing enemies.` }),
@@ -18167,7 +18196,7 @@ const UI = (() => {
           done: () => mem.ut && towerLevel(mem.ut) > mem.b4.lvl, back: () => !panT() && 'tapTower' },
         info('upDone', sel('#panel .lvtag'), 'Upgraded', () => upLine(mem.ut, mem.b4) + ' Upgrades cost credits, not power.', { when: () => !!panT(), skip: () => W() >= 3 || !panT(), ok: 'Next' }),
         { id: 'affix', hold: 1, at: sel('#panel [data-act=tab][data-v=info]'), t: 'Tower Bonuses', b: 'Every tower upgrade rolls a random bonus: an affix. Tap Details to see all current affixes a tower has. These are random modifiers that can be rerolled with credits or tokens.', skip: () => W() >= 3 || !panT(), done: () => panel && panel.tab === 'info' },
-        info('affixes', () => appRv(q('#panel .affs')) || appRv(q('#panel .pbody')), 'Affixes', 'Rare affixes are gold or purple. An arrow over a tower means you can afford its next upgrade.', { hold: 0, skip: () => W() >= 3 || !panT(), okFn: () => { mem.affix = 1; if (panel) { panel.tab = 'act'; renderPanel(); } }, enter: scrollTo('#panel .affs'), leave: shut }),
+        info('affixes', () => appRv(q('#panel .affs')) || appRv(q('#panel .pbody')), 'Affixes', 'Rare affixes are gold or purple. The arrow over a tower marks your lowest-level tower that you can afford to upgrade. It picks the cheapest one first.', { hold: 0, skip: () => W() >= 3 || !panT(), okFn: () => { mem.affix = 1; if (panel) { panel.tab = 'act'; renderPanel(); } }, enter: scrollTo('#panel .affs'), leave: shut }),
         // the core and its Battery (6.6: before Lift Off, which docks a second gun beside it)
         { id: 'tapCore', ls: 'core', enter: () => { shut(); probeEnd(); }, when: () => W() >= 3 && !G.frFly, skip: () => W() >= 5 || G.core.wLvl >= 2, hold: () => G.credits >= coreWeaponCost(), at: () => worldR(G.core.x, G.core.y, 1.1), t: 'Upgrade the core',
           b: () => G.credits >= coreWeaponCost() ? 'The core has a gun of its own. It is online from this wave. Tap the core.' : `The core's Battery costs ${fmt(coreWeaponCost())} credits.`, done: () => panel && panel.kind === 'core' },
@@ -18596,9 +18625,11 @@ const UI = (() => {
     const CARD_SOFT = '#bLift, #bProbe, #prbar, #bReady, #bEnt, #cpBanner, #asbar';
     const MV_PREF = [[12, 4, 12], [34, 60, 34], [8, 0, 8]]; // moving target: the cost of each slot [row][left, centre, right]
     let pl = { key: '', step: '', ix: -1, t: 0 }, plOff = { dx: 0, dy: 0 }; // plOff: a camera glide that has just started (the screen will shift by this much)
+    /* Dec 2 (Nic, phone shot of "The Fusion Map" card at the left screen edge: "This card clips into the Dynamic Island"): over a full-screen page (Talents, the hangar, a modal) the card used the whole app, from x = 0. It now stays inside the phone's safe area (the --sal/--sar/--sat/--sab insets), like the game screen's stage already does. */
+    function safeR() { let pr = document.getElementById('safeProbe'); if (!pr) { pr = document.createElement('div'); pr.id = 'safeProbe'; pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:var(--sal);right:var(--sar);top:var(--sat);bottom:var(--sab);'; $('#app').appendChild(pr); } return appR(pr); }
     function place(S, r) {
       const card = el.querySelector('.ccard'), app = $('#app');
-      const AW = app.clientWidth, AH = app.clientHeight, full = S.modal || S.tree || tour() || screen !== 'game', st = full ? { x: 0, y: 0, w: AW, h: AH } : appR($('#stage')) || { x: 0, y: 0, w: AW, h: AH };
+      const AW = app.clientWidth, AH = app.clientHeight, full = S.modal || S.tree || tour() || screen !== 'game', st = full ? safeR() || { x: 0, y: 0, w: AW, h: AH } : appR($('#stage')) || { x: 0, y: 0, w: AW, h: AH };
       const pn = !full && panel ? layR($('#panel')) : null, m = 6;
       // with a side panel open, the card lives in the free part of the stage and narrows to fit it (667 wide: the spec buttons stay clear)
       const fr = pn ? (pn.x > st.x + st.w / 2 ? { x: st.x, w: pn.x - st.x } : { x: pn.x + pn.w, w: st.x + st.w - pn.x - pn.w }) : null;
@@ -19808,7 +19839,7 @@ const UI = (() => {
       return `<button class="mkt" data-act="prup" data-v="${k}" ${max ? 'disabled' : costBtn(c)} style="--c:${PR_UPCOL[k]}"><b>${PROBE.up[k].name} ${max ? 'MAX' : lv + 1}</b><span>${prUpTxt(k)}</span><em>${max ? 'Max' : fmt(c)}</em></button>`; }).join('');
     const foot = `<div class="pfoot">${!P.alive ? `<button class="btn primary wide" data-act="prbuild" ${P.rb > 0 ? 'disabled' : costBtn(prRebuildCost())}>${P.rb > 0 ? 'Rebuilding' : `Rebuild · ${fmt(prRebuildCost())}`}</button>`
       : `<div class="row2"><button class="btn" data-act="prhome" ${P.home || P.ret ? 'disabled' : ''}>Recall</button><button class="btn" data-act="close">Done</button></div>`}</div>`;
-    return `${head}${site}${stats}${how}<div class="lbl">Upgrades</div><div class="mktlist">${ups}</div>${foot}`;
+    return `${head}${site}${stats}${how}<div class="lbl">Upgrades · ${(() => { const n = PROBE.upOrder.reduce((s, k) => s + P.lv[k], 0); let m = 0; PROBE.mk.forEach((v, i) => { if (n >= v) m = i; }); return PROBE.mkName[m] + (m < 3 ? ` · ${PROBE.mk[m + 1] - n} more for ${PROBE.mkName[m + 1]}` : ' · final look'); })()}</div><div class="mktlist">${ups}</div>${foot}`;
   }
   // the full panel: upgrades, cargo, the site in focus, rebuild. With the probe selected, closing it returns to the bar
   function openProbe(siteId) {
@@ -20208,12 +20239,12 @@ const UI = (() => {
     p.x = (e.clientX / UIS); p.y = (e.clientY / UIS);
     if (gesture.kind === 'pinch' && ptrs.size >= 2) {
       const [a, b] = [...ptrs.values()], d = Math.max(20, Math.hypot(a.x - b.x, a.y - b.y));
-      Render.zoomAt((a.x + b.x) / 2 - (r.left / UIS), (a.y + b.y) / 2 - (r.top / UIS), d / gesture.d); camUser++;
+      Render.zoomAt((a.x + b.x) / 2 - (r.left / UIS), (a.y + b.y) / 2 - (r.top / UIS), d / gesture.d); camNote(0, 0, d / gesture.d);
       gesture.d = d; updateZoomBtn();
     } else if (gesture.kind === 'tap' || gesture.kind === 'pan') {
       gesture.moved += Math.abs(dx) + Math.abs(dy);
       if (gesture.moved > 12) gesture.kind = 'pan';
-      if (gesture.kind === 'pan') { Render.panBy(dx, dy); updateZoomBtn(); camUser++; if (e.pointerType === 'mouse') $('#cv').style.cursor = 'grabbing'; }
+      if (gesture.kind === 'pan') { Render.panBy(dx, dy); updateZoomBtn(); camNote(dx, dy, 0); if (e.pointerType === 'mouse') $('#cv').style.cursor = 'grabbing'; }
     }
   }
   // v5.0.1 mouse hover: faint corners on the tile under the cursor, a range ring on towers, and a pointer cursor on anything you can click
@@ -20272,7 +20303,7 @@ const UI = (() => {
       G.aimAbility = null; Render.aim = null; updateHud();
       return;
     }
-    const tx = Math.floor(p.x), ty = Math.floor(p.y);
+    let tx = Math.floor(p.x), ty = Math.floor(p.y);
     if (G.placing === 'beacon') {
       if (tx === G.map.core.x && ty === G.map.core.y) { window.act('beaconCancel'); SFX.play('sell', {}); toast('NODE BEACON', 'Canceled and refunded', '#6ae2ff', true); updateHud(); return; }
       if (window.act('beacon', tx, ty)) { SFX.play('ui'); toast('POWER NODE PLANTED', 'Towers built here draw no power and hit harder', '#6ae2ff'); updateHud(); }
@@ -20296,9 +20327,11 @@ const UI = (() => {
     if (!cc && G.probe && probeTap(p)) return; // 6.5: send the selected probe, or select it (the probe or a loot site)
     if (!cc && !inRegion(tx, ty, G.region)) { closePanel(); return; }
     if (cc) { const kind = cc.kind, m = window.act('cache', cc.x, cc.y); if (m) { toast(kind === 'gold' ? 'GOLDEN SALVAGE' : kind === 'cursed' ? 'CURSED SALVAGE' : 'SALVAGE', m, kind === 'gold' ? '#ffd84a' : kind === 'cursed' ? '#ff4d6a' : '#ffe14d'); updateHud(); if (panel) renderPanel(); } return; }
-    const isCore = tx === G.map.core.x && ty === G.map.core.y;
+    let isCore = tx === G.map.core.x && ty === G.map.core.y;
     const t = G.towerAt[tIdx(tx, ty)];
     if (!isCore && !t) { const en = enemyAt(p); if (en) { SFX.play('ui'); if (panel && panel.kind === 'enemy' && panel.e === en) { closePanel(); return; } openEnemy(en); return; } }
+    /* Dec 2 (Nic: "make the tappable box larger for the core. Right now you have to hit the center of it"): the core's art is about 2.7 tiles wide but only its centre tile took the tap. Now a tap within 1 tile of its centre selects it, unless a tower stands on the tapped tile (the tower wins) or an enemy was tapped. The outer half of each neighbour tile still selects that tile, so building beside the core works as before. Off while a coach card holds the game: its marked tile can be beside the core. */
+    if (!isCore && !t && !Coach.hold && Math.hypot(p.x - (G.map.core.x + 0.5), p.y - (G.map.core.y + 0.5)) < 1) { isCore = true; tx = G.map.core.x; ty = G.map.core.y; }
     SFX.play('ui');
     // with a panel open, tapping empty ground (or the selected tile again) dismisses it;
     // towers and the core still switch straight to their own panel
@@ -20317,7 +20350,7 @@ const UI = (() => {
     const r = $('#cv').getBoundingClientRect();
     // v5.0.1: scale by how far the wheel moved, so trackpads (small deltas, pinch = ctrl+wheel) zoom smoothly and mouse notches still step
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, k = Math.exp(-clamp(dy, -120, 120) * (e.ctrlKey ? 0.01 : 0.0012));
-    Render.zoomAt((e.clientX / UIS) - (r.left / UIS), (e.clientY / UIS) - (r.top / UIS), k); camUser++;
+    Render.zoomAt((e.clientX / UIS) - (r.left / UIS), (e.clientY / UIS) - (r.top / UIS), k); camNote(0, 0, k);
     updateZoomBtn();
   }
   // right click: cancel whatever is in progress (aiming an ability, placing a beacon), otherwise close the open panel
@@ -22278,7 +22311,7 @@ const UI = (() => {
       if (modalOpen || Tree.isOpen || e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase(), P = 70;
       const pan = { arrowleft: [P, 0], a: [P, 0], arrowright: [-P, 0], d: [-P, 0], arrowup: [0, P], w: [0, P], arrowdown: [0, -P], s: [0, -P] }[k];
-      if (pan) { e.preventDefault(); Render.panBy(pan[0], pan[1]); updateZoomBtn(); camUser++; return; }
+      if (pan) { e.preventDefault(); Render.panBy(pan[0], pan[1]); updateZoomBtn(); camNote(pan[0], pan[1], 0); return; }
       const L = Render.layout;
       if (k === '=' || k === '+') { Render.zoomAt(L.W / 2, L.H / 2, 1.2); updateZoomBtn(); return; }
       if (k === '-' || k === '_') { Render.zoomAt(L.W / 2, L.H / 2, 1 / 1.2); updateZoomBtn(); return; }
