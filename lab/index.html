@@ -1724,7 +1724,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + TESTFLIGHT BUILD 2 CANDIDATE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V10';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -10747,7 +10747,7 @@ const SFX = (() => {
       mute: {}, fx: { reverb: 0.5, echo: 0.5, tone: 0.5, tape: 0, pump: 0.5 }, favs: [], favOnly: false, calmBpm: 72, bossThemes: true, tape0: 1 }; // 6.5.2: Tape & Vinyl off by default (Nic)
     const CHN = ['pads', 'keys', 'arp', 'bass', 'drums', 'lead'];
     let cfg = JSON.parse(JSON.stringify(DEF));
-    const VCUR = 9; // Nov 28: version 9 = version 8 + a melody shape per song (arch, climb, fall, pendulum); 8: version 8 = version 7 + a melody voice per song (rollMel8: instrument, pace, smooth or angular line); 7: version 7 = version 6 + a written theme per song (makeTheme); 6: Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
+    const VCUR = 10; // Dec 2: version 10 = version 9 + a complete-song floor (coreE), fewer slow melodies and shorter held notes; fallback: VCUR = 9. // Nov 28: version 9 = version 8 + a melody shape per song (arch, climb, fall, pendulum); 8: version 8 = version 7 + a melody voice per song (rollMel8: instrument, pace, smooth or angular line); 7: version 7 = version 6 + a written theme per song (makeTheme); 6: Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
     let bossNow = null, bossPhase = 0, bossRet = null; // 6.3: the boss on the field (UI.tick), its phase, and what to go back to after the fight
     let P = null, lastG = '', lastF = '', bar = 0, s16 = 0, forceNext = null, favIdx = 0, tempoNow = 0, EV = null;
     const pieceLog = [];
@@ -10755,7 +10755,7 @@ const SFX = (() => {
     const live = () => cfg.custom ? cfg : Object.assign({}, DEF, { calmBpm: cfg.calmBpm, favs: cfg.favs });
     // effective energy: the Energy knob, pushed by the battle as far as Follow allows
     let leanM = false; // 6.16.1 lean sound, level 3: the calm arrangement (fewer parts play), whatever the battle or the boss asks for
-    const effE = () => { const c = live(), e = Math.max(0, Math.min(1, c.energy + c.follow * (battle - 0.4) * 0.85)), r = P && P.boss ? Math.min(1, 0.55 + 0.45 * e + (P.phSeen || 0) * 0.08) : e; return leanM ? Math.min(r, 0.35) : r; }; // 6.3: a boss theme never drops below 'driving'; Follow still pushes it, and each boss phase adds more
+    const effE = () => { const c = live(), e = Math.max(0, Math.min(1, c.energy + (scene === 'menu' ? 0 : c.follow * (battle - 0.4) * 0.85))), /* Dec 2 (Nic hears thin songs "mostly in the hangar"): in the menu Follow battle does nothing, so the Studio plays at the Energy slider. It used to read the menu as a calm battle (0.15) and pull Energy down by 0.21 */ r = P && P.boss ? Math.min(1, 0.55 + 0.45 * e + (P.phSeen || 0) * 0.08) : e; return leanM ? Math.min(r, 0.35) : r; }; // 6.3: a boss theme never drops below 'driving'; Follow still pushes it, and each boss phase adds more
     // FX knobs are relative to the genre: 50% is the genre's own sound, 0% dry, 100% double (or the genre value + 0.5)
     const fxK = (x, def, span) => Math.max(0, x <= 0.5 ? def * x * 2 : def + (x - 0.5) * 2 * span);
 
@@ -11150,11 +11150,11 @@ const SFX = (() => {
       const X = VX[g] || {}, F = GENRES[g].flavours[f] || {}, Ld = S.lead; if (!Ld) return null;
       const own = F.lead && F.lead.kind, fam = (X.leads || []).concat(own ? [own, own] : []); let kind = Ld.kind;
       if (fam.length && own) kind = pick(fam); // (styles without an instrument of their own already drew one in varyRecipe)
-      const pace = pick(['slow', 'slow', 'slow', 'mid', 'mid', 'mid', 'mid', 'busy', 'busy', 'busy']), smooth = chance(0.5) ? 1 : 0, short = pace !== 'slow' && chance(0.3) ? 1 : 0, full = smooth && chance(0.6);
+      const pace = pick(ver >= 10 ? ['slow', 'slow', 'mid', 'mid', 'mid', 'mid', 'mid', 'mid', 'mid', 'busy', 'busy', 'busy', 'busy', 'busy'] /* version 10: slow in 1 song of 7, was 3 of 10 */ : ['slow', 'slow', 'slow', 'mid', 'mid', 'mid', 'mid', 'busy', 'busy', 'busy']), smooth = chance(0.5) ? 1 : 0, short = pace !== 'slow' && chance(0.3) ? 1 : 0, full = smooth && chance(0.6);
       const lo = chance(0.6) ? 12 : 5, L2 = Object.assign({}, Ld, { kind });
       if (kind !== 'bell' && kind !== 'glass' && kind !== 'bleep' && kind !== 'chip' && Ld.oct >= 76) L2.oct = Ld.oct - lo;
       if (full && (Ld.scale === 'pent' || Ld.scale === 'pentmajor')) L2.scale = 'mode';
-      S.lead = L2; const M = { kind, pace, smooth, short }; if (ver >= 9) M.shape = pick(['arch', 'arch', 'climb', 'fall', 'pend']); return M; // version 9: the melody's shape
+      S.lead = L2; const M = { kind, pace, smooth, short }; if (ver >= 10 && g !== 'ambient') M.hold = 8; /* version 10: a slow melody holds a note half a bar at most, a whole bar only in Ambient */ if (ver >= 9) M.shape = pick(['arch', 'arch', 'climb', 'fall', 'pend']); return M; // version 9: the melody's shape
     }
     function themeRhythm(gk, pace) {
       const rs = HOOK_R[gk] || HOOK_R.sparse, hits = Array(16).fill(0); let odd = 0, tot = 0; const counts = [];
@@ -11180,7 +11180,7 @@ const SFX = (() => {
     }
     function makeTheme(Ld, M8) {
       if (!Ld) return [null, null]; const pace = M8 && M8.pace, smooth = M8 && M8.smooth;
-      const gk = HOOK_R[Ld.grammar] ? Ld.grammar : 'sparse', Gm = GRAMMAR[gk] || GRAMMAR.sparse, maxL = pace === 'slow' ? 16 : Math.max(...Gm.len), cut = M8 && M8.short ? 0.5 : 1; // (version 8: a slow melody holds its notes; a short one plays them clipped)
+      const gk = HOOK_R[Ld.grammar] ? Ld.grammar : 'sparse', Gm = GRAMMAR[gk] || GRAMMAR.sparse, maxL = pace === 'slow' ? (M8.hold || 16) : Math.max(...Gm.len), cut = M8 && M8.short ? 0.5 : 1; // (version 8: a slow melody holds its notes; a short one plays them clipped)
       const mk = (on, ds, off) => on.map((st, i) => ({ st: st + off, d: ds[i], len: Math.max(1, Math.ceil(cut * Math.min(maxL, (i + 1 < on.length ? on[i + 1] : 16) - st))) }));
       const sig = smooth ? 2 : M8 ? pick([3, 3, 4, 5]) : pick([2, 3, 3, 4, 5]), shape = M8 && M8.shape; let updown = chance(0.7) ? 1 : -1, s0 = pick([0, 2, 4]) + (updown < 0 ? 3 : 0);
       if (shape === 'climb') { updown = 1; s0 = pick([-2, 0, 0, 1]); } else if (shape === 'fall') { updown = -1; s0 = pick([6, 7, 7, 8]); }
@@ -11589,14 +11589,22 @@ const SFX = (() => {
     // a voice's density from effective energy and the phrase: fires when the step's level >= 10 - density*10
     function density(vk) {
       if (P.comp) { const ph0 = phAt(bar); return ph0.drums === 0 ? 0 : 1; } // 5.5.6: every lit cell plays
-      const E = effE(), ph = phAt(bar), base = E * 1.15 - 0.15 + ph.d;
+      const E = 'KSCH'.includes(vk) ? coreE() : effE(), ph = phAt(bar), base = E * 1.15 - 0.15 + ph.d;
       const bias = { K: 0.2, S: 0.15, C: 0.1, H: 0.05, O: -0.05, R: 0, D: -0.15, P: -0.1 }[vk] || 0;
       return Math.max(0, Math.min(1, base + bias)) * (ph.drums === 0 ? 0 : ph.drums || 1);
     }
     // 6.16.1 (version 3): a breakdown takes the energy down (-0.35 to -0.6) and mutes drums and bass by design. On a calm field that put
     // every other part under its threshold too, so nothing played: the audit measured 11 s of silence in Chiptune NES and Speedrun,
     // 5 s in Disco and Tech House, 4 s in Acid and Neuro at energy 0.3. In a breakdown the parts its phase allows now play softly.
-    const lvl = (thr) => { if (P.comp) return 0.85; const ph0 = phAt(bar), E = Math.max(0, effE() + ph0.d); return E >= thr ? Math.min(1, 0.55 + (E - thr) * 1.5) : P.v >= 3 && (ph0.brk || effE() >= thr) ? 0.45 : 0; }; // ...and a part the field's own energy allows keeps playing softly through a quiet section (Chiptune's intro and outro were 11 s of nothing)
+    // Dec 2, version 10 (Nic: "songs that feel incomplete... a lot of drone with long notes"). Measured over 480 whole songs: at Energy 0.2 to 0.3
+    // 68 of 200 songs never played their melody (every Lo-fi, Downtempo, Chiptune and Dub song), and 87 never had 4 parts at once; at 0.5 none
+    // lacked a melody. Energy switched whole parts off. Now the song's core (kick, snare, clap, hats, bass, chords, pads, melody) is arranged as
+    // if Energy were at least CORE_E; under its own threshold a core part plays softly (0.5). Phase offsets (intro, breakdown) still thin a
+    // section, and the extras (arps, open hats, percussion, rides) still follow the real Energy. Not for composed songs, boss themes, or lean sound.
+    const CORE_E = 0.5, coreOn = () => P.v >= 10 && !P.comp && !P.boss && !leanM, coreE = () => coreOn() ? Math.max(effE(), CORE_E) : effE();
+    const lvl = (thr, core) => { if (P.comp) return 0.85; const ph0 = phAt(bar);
+      if (core && coreOn() && effE() < CORE_E) { const real = Math.max(0, effE() + ph0.d); if (real < thr && CORE_E + ph0.d >= thr) return 0.5; }
+      const E = Math.max(0, effE() + ph0.d); return E >= thr ? Math.min(1, 0.55 + (E - thr) * 1.5) : P.v >= 3 && (ph0.brk || effE() >= thr) ? 0.45 : 0; }; // ...and a part the field's own energy allows keeps playing softly through a quiet section (Chiptune's intro and outro were 11 s of nothing)
 
     function scheduleStep(t) {
       if (API._fault) { API._fault = 0; throw new Error('test fault'); }
@@ -11613,8 +11621,8 @@ const SFX = (() => {
       if (s16 === 0 && ch.first) {
         const v = voice(ch.deg, ch.q), bars = ch.bars || P.loop.bars, len = bars * 16 * sp16;
         P.cur = { deg: ch.deg, q: ch.q, v, root: chordRoot(ch.deg) };
-        if (S.pad && ph.pad && lvl(S.pad.lv || 0) > 0) pad(v, t, len, 0.9 * (ph.brk ? 1.25 : 1), S.pad.kind);
-        if (S.keys && S.keys.rhythm === 'gate' && ph.keys && lvl(S.keys.lv || 0) > 0) gateChord(v, t, sp16, bars, lvl(S.keys.lv || 0));
+        if (S.pad && ph.pad && lvl(S.pad.lv || 0, 1) > 0) pad(v, t, len, 0.9 * (ph.brk ? 1.25 : 1), S.pad.kind);
+        if (S.keys && S.keys.rhythm === 'gate' && ph.keys && lvl(S.keys.lv || 0, 1) > 0) gateChord(v, t, sp16, bars, lvl(S.keys.lv || 0, 1));
       }
       const C0 = P.cur; if (!C0) { s16++; return; }
       const bassRoot = (() => { let r = C0.root; while (r > 47) r -= 12; while (r < 33) r += 12; return r; })();
@@ -11663,7 +11671,7 @@ const SFX = (() => {
         else f.setValueAtTime(18000, T0);
       }
       // ---- bass ----
-      const bassOn = S.bass && (ph.bass === undefined || ph.bass) && lvl(S.bass.lv || 0) > 0 && !(P.dropouts && P.dropouts.bass) && !(S.form === 'dnb' && lastBarOfPh && s16 >= 8) && !hop;
+      const bassOn = S.bass && (ph.bass === undefined || ph.bass) && lvl(S.bass.lv || 0, 1) > 0 && !(P.dropouts && P.dropouts.bass) && !(S.form === 'dnb' && lastBarOfPh && s16 >= 8) && !hop;
       if (bassOn) {
         const pat = P.bassPat, st = (S.bass.line === 'reese' || S.bass.len32 ? (bar % 2) * 16 : 0) + s16;
         for (let i = 0; i < pat.length; i++) { const b = pat[i]; if (b.st !== st) continue;
@@ -11674,8 +11682,8 @@ const SFX = (() => {
       }
       // ---- keys ----
       const K = S.keys;
-      if (K && K.rhythm !== 'gate' && (ph.keys === undefined || ph.keys) && lvl(K.lv || 0) > 0 && !(P.dropouts && P.dropouts.keys) && !hop) {
-        const kl = lvl(K.lv || 0) * (ph.keys === 0.5 ? 0.6 : 1);
+      if (K && K.rhythm !== 'gate' && (ph.keys === undefined || ph.keys) && lvl(K.lv || 0, 1) > 0 && !(P.dropouts && P.dropouts.keys) && !hop) {
+        const kl = lvl(K.lv || 0, 1) * (ph.keys === 0.5 ? 0.6 : 1);
         if (K.rhythm === 'arp') { if (s16 % 1 === 0) { const ns = C0.v.slice(0, 3); for (let h = 0; h < 2; h++) chipNote(ns[(s16 * 2 + h) % ns.length] + 12, tt + h * sp16 / 2, sp16 * 0.45, 0.5 * kl, 0.125, L.keys, 'keys'); } }
         else if (P.keysPat.includes(s16)) {
           const kind = K.kind;
@@ -11698,7 +11706,7 @@ const SFX = (() => {
           if (A0.kind === 'glass') { const gn = P.v >= 4 && !P.comp && !P.boss && ns[idx] + 12 > 79 ? ns[idx] : ns[idx] + 12; /* (version 4 songs only: saved songs keep their notes) */ lead(gn, tt, 1.2, 0.5 * lvl(A0.lv), 'glass', 'arp'); } else pluck(ns[idx] + (A0.kind === 'juno' ? 0 : 12), tt, 0.55 * lvl(A0.lv)); }
       }
       // ---- lead (motif-based phrases) ----
-      const Ld = S.lead, ll = Ld ? lvl(P.v2 && Ld.lv2 != null ? Ld.lv2 : Ld.lv) * (ph.lead === 0.5 ? (barInPh >= 4 ? 1 : 0) : ph.lead) : 0;
+      const Ld = S.lead, ll = Ld ? lvl(P.v2 && Ld.lv2 != null ? Ld.lv2 : Ld.lv, 1) * (ph.lead === 0.5 ? (barInPh >= 4 ? 1 : 0) : ph.lead) : 0;
       if (P.boss) bossLead(tt, ph, barInPh, ll); // 6.3: the theme's own hook, exact notes
       else if (Ld && ll > 0 && !(P.dropouts && P.dropouts.lead)) {
         let mot = (ph.motif || (barInPh >= 6 && phIdx % 2 === 1)) ? P.motifs[1] : P.motifs[0], up = 0; const st = (barInPh % (P.mel4 ? 4 : 2)) * 16 + s16; // version 7: a 4-bar theme
@@ -21447,15 +21455,15 @@ const UI = (() => {
       ['Keep a boss theme', 'The heart works on a boss theme too. The theme then plays in My Tracks like any song. In Compose, boss themes do not stop your song.'],
     ] },
     shape: { rows: [
-      ['Energy', 'How full the music is: Still, Chill, Groove, Peak. Low energy thins the music to its core; high energy brings in more parts and picks the harder styles of each genre.'],
-      ['Follow battle', 'How much the fight moves Energy. At 100% a calm menu pulls it down and a boss wave pushes it up. At 0% the music stays where you set it.'],
+      ['Energy', 'How full the music is: Still, Chill, Groove, Peak. Every new song keeps its drums, bass, chords and melody. Low energy plays them softly and leaves out the extra parts; high energy brings in more parts and picks the harder styles of each genre.'],
+      ['Follow battle', 'How much the fight moves Energy. At 100% a quiet moment pulls it down and a boss wave pushes it up. At 0% the music stays where you set it. In the hangar the music always plays at your Energy.'],
       ['Tempo', 'BPM for the genre playing now. Each genre keeps its own. The slider is grayed out for composed songs and boss themes. They carry their own tempo.'],
       ['Song length', 'Short changes song about every minute. Standard is a radio edit (intro, build, drop, outro), about 3 minutes. Long is an extended mix, about 5. The song playing takes the new shape at once.'],
       ['Reset sound', 'Back to the default mix. Keeps My Tracks, your Compose song, the song length and the boss theme switch.'],
       ['Mixer', 'Pads, Keys, Arps, Bass, Drums and Lead, up to 125%. Drag a fader; double-tap it for 100%. Tap a name to mute that part. The thin bar inside a fader is its live level.'],
       ['Effects', 'Reverb, Echo, Tape & Vinyl and Pump. The middle is the genre’s own amount; left takes it down to off, right adds up to double. Pump makes the music duck on each kick. For darker or brighter music, use the EQ tab.'],
     ], adv: [
-      ['Energy plus Follow', 'The music runs at Energy, plus Follow times how hard the battle is. The menu reads as calm, so with Follow high the hangar sounds thinner than the slider says, and a boss wave fuller.'],
+      ['Energy plus Follow', 'In a run the music plays at Energy, plus Follow times how hard the battle is, so a boss wave sounds fuller. In the hangar it plays at Energy alone.'],
       ['Composed songs', 'A composed song always plays every part you wrote. Energy and Follow shape the radio’s songs, not yours.'],
       ['Boss themes', 'A boss theme never plays below Groove. Energy and Follow push it higher. Each boss phase adds more.'],
       ['Mute to compare', 'A muted part comes back at its old level, so muting is quicker than dragging a fader down and back.'],
