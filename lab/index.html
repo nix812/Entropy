@@ -1732,7 +1732,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + PRUNE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + TERMS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -1834,7 +1834,7 @@ if(a==='fill'&&pick.length){done(function(){fill(pick.slice());});}});
       <div id="etip" hidden></div>
       <div id="ticker" hidden></div>
       <div id="watchbar" hidden><em>Replay</em><b></b><button class="btn small" data-act="watchEnd">Exit</button></div>
-      <div id="mdeck" hidden><button class="mdb" id="bTrkBack" aria-label="Tap to replay this song, double-tap for the last song" data-svg="prev"></button><button class="mdname" id="mdName" aria-label="Open the Music Studio"><b></b><span></span></button><button class="mdb mdlike" id="bTrkLike" aria-label="Keep this song in My Tracks" aria-pressed="false" data-svg="heartO"></button><button class="mdb" id="bTrkNext" aria-label="Next song" data-svg="next"></button></div>
+      <div id="mdeck" hidden><button class="mdb" id="bTrkBack" aria-label="Tap to replay this track, double-tap for the last track" data-svg="prev"></button><button class="mdname" id="mdName" aria-label="Open the Music Studio"><b></b><span></span></button><button class="mdb mdlike" id="bTrkLike" aria-label="Keep this song in My Tracks" aria-pressed="false" data-svg="heartO"></button><button class="mdb" id="bTrkNext" aria-label="Next song" data-svg="next"></button></div>
       <div id="zoneBan" hidden><em>Entering</em><h3></h3><span></span></div>
       <div class="cpbanner" id="cpBanner" hidden><b>Checkpoint · Full refunds · Free respec</b><span></span><i class="cpbar"><i id="cpFill"></i></i></div>
     </div>
@@ -10477,7 +10477,7 @@ const SFX = (() => {
         drums: { K: '9000000605000000', S: '0000900203009000', H: '6040604060406040', P: '0000000000000030' },
         fill: 'drop', bass: { kind: 'dub', line: 'dubby', lv: 0.2 }, pad: { kind: 'strings', lv: 0 }, keys: { kind: 'rhodes', rhythm: 'comp', lv: 0.3 }, arp: null,
         lead: { kind: 'theremin', grammar: 'long', scale: 'mode', lv: 0.55, oct: 74 }, mix: { rev: 0.5, revS: 2.2, echo: 0.3, div: 0.75, fb: 0.4, side: 0.15, tone: 9000, tape: 0.45, crackle: 0.45, pump: 0.15 } },
-      synthwave: { trim: 1.25, name: 'Synthwave', short: 'Synth', col: '#ff5fa8', bpm: [88, 104, 128], swing: 0.5, human: 0, form: 'dance', keyR: [45, 52],
+      synthwave: { trim: 1.25, name: 'Synthwave', col: '#ff5fa8', bpm: [88, 104, 128], swing: 0.5, human: 0, form: 'dance', keyR: [45, 52],
         blurb: 'Gated-reverb snares, 8th-note saw bass, Juno arps and a big 80s lead',
         flavours: {
           outrun: { name: 'Outrun', hard: 0.6, modes: ['aeolian'], drums: { K: '9000900090009000' }, loops: [C([0, 5, 2, 6]), C([0, 6, 5, 3], ['m', '6', 'M', 'm']), C([0, 5, 6, 5], ['m', 'M7', 'M', 'M7']), C([5, 6, 4, 5], ['M', 'M', 'm', 'M'])] },
@@ -21252,7 +21252,7 @@ const UI = (() => {
   let stSoloed = false, studioRaf = 0, studioBack = null, stTab = 'listen', stEdit = -1, stDelArm = -1, stPaste = false, stGrid = 'drums', stTaps = [], stSig = '', stStep = -1, stSnd = -1, stInCompose = false, stRadio = null, stOverArm = false;
   const ST_FX = [['reverb', 'Reverb'], ['echo', 'Echo'], ['tape', 'Tape & Vinyl']]; /* Dec 3 prune (Nic): Pump is gone from the panel; the engine holds it at the genre's own amount */ // Nov 28: Tone went into the EQ tab
   // Dec 3 (Nic, not a musician: "Lead" told him nothing; he wants every layer adjustable): plain names with a hint, and Drums as three faders
-  const ST_CH = [['lead', 'Melody', 'the tune'], ['keys', 'Chords', 'short chords'], ['pads', 'Long notes', 'held chords'], ['arp', 'Fast notes', 'quick patterns'], ['bass', 'Bass', 'low notes'], ['kick', 'Kick', 'the thump'], ['snare', 'Snare', 'and clap'], ['hats', 'Hats', 'and percussion']];
+  const ST_CH = [['lead', 'Lead', 'the melody'], ['keys', 'Keys', 'chords'], ['pads', 'Pads', 'held chords'], ['arp', 'Arp', 'fast notes'], ['bass', 'Bass', 'low notes'], ['kick', 'Kick', 'the thump'], ['snare', 'Snare', 'and clap'], ['hats', 'Hi-hats', 'and percussion']]; /* Dec 3 (Nic: "I want this to appear professional"): studio words on the buttons, the plain words stay as hints */
   const mixV = (m, k) => m[k] === undefined ? 1 : m[k];
   const ST_VIBES = [['journey', 'Journey', null], ['calm', 'Calm', ['ambient', 'lofi', 'downtempo']], ['club', 'Club', ['house', 'techno', 'trance', 'dnb']], ['retro', 'Retro', ['synthwave', 'chiptune']], ['all', 'Everything', null]];
   const energyWord = v => v < 0.15 ? 'Still' : v < 0.4 ? 'Chill' : v < 0.7 ? 'Groove' : 'Peak';
@@ -21292,7 +21292,7 @@ const UI = (() => {
         <button class="stb" id="stPauseB" data-act="stPause" aria-label="Pause music" data-svg="${M.paused ? 'play' : 'pause'}"></button>
         <button class="stb" data-act="stSkip" aria-label="Next piece" data-svg="next"></button>
         <button class="stb ${M.repeat ? 'on' : ''}" id="stRepB" data-act="stRepeat" aria-label="Repeat this piece" data-svg="repeat"></button>
-        <button class="stb keep ${p.saved ? 'on' : ''}" id="stKeepB" data-act="stKeep" aria-label="Keep this piece" data-svg="${p.saved ? 'heart' : 'heartO'}"></button>
+        <button class="stb keep ${p.saved ? 'on' : ''}" id="stKeepB" data-act="stKeep" aria-label="Favorite this track" data-svg="${p.saved ? 'heart' : 'heartO'}"></button>
         <button class="stb" data-act="stShareNow" aria-label="Copy a share code for this piece" data-svg="share"></button>
       </div></div>`;
   }
@@ -21316,10 +21316,10 @@ const UI = (() => {
         ${stBossHTML()}
       </div>
       <div class="stcol">
-        <div class="lbl stl">My Tracks <em class="dim">${c.favs.length ? c.favs.length + ' kept' : ''}</em></div>
+        <div class="lbl stl">My Tracks <em class="dim">${c.favs.length ? c.favs.length + ' favorites' : ''}</em></div>
         <div class="strow">${c.favs.length ? `<button class="chip ${c.favOnly ? 'on' : ''}" data-act="stFavOnly">Only my tracks</button>` : ''}<button class="chip" data-act="stPaste">Paste a code</button></div>
         ${stPaste ? `<div class="strow"><input id="stCode" class="stcode" placeholder="Paste a TRACK code" autocomplete="off" spellcheck="false"><button class="btn small" data-act="stCodeGo">Add</button></div>` : ''}
-        ${(c.favs.forEach(warmCode), '')}${c.favs.length ? `<div class="stfavs">${favs}</div>` : '<p class="note">Tap the heart while a piece plays to keep it here. Kept tracks remember your sound settings, and you can share them as codes.</p>'}
+        ${(c.favs.forEach(warmCode), '')}${c.favs.length ? `<div class="stfavs">${favs}</div>` : '<p class="note">Tap the heart while a track plays to add it here. Favorites remember your mix, and you can share them as codes.</p>'}
       </div></div>`;
   }
   // ---- 6.3 Boss themes: one fixed song per boss. In fights they replace the radio (switch: config.bossThemes); here you can
@@ -21345,9 +21345,9 @@ const UI = (() => {
         <p class="note sthint">Energy: how full the music is. In a run the battle pushes it up and down from where you set it.${p.comp ? ' A composed track sets its tempo in Compose.' : ''}</p>
       </div>
       <div class="stcol">
-        <div class="lbl stl">Mixer <em class="dim">tap a name to mute · hold it to hear that part alone</em></div>
+        <div class="lbl stl">Mixer <em class="dim">tap a name to mute · hold it to solo</em></div>
         <div class="mixer">${ST_CH.map(([k, l, h]) => `<div class="fch" data-ch="${k}"><span class="fval">${Math.round(mixV(vis.mix, k) * 100)}</span><div class="fader" data-ch="${k}" style="--p:${(mixV(vis.mix, k) / 1.25).toFixed(3)}"><i class="frail"></i><i class="ffill"></i><i class="fmeter"></i><i class="fnotch"></i><i class="fknob"></i></div><button class="fmute ${vis.mute && vis.mute[k] ? 'm' : ''}" data-act="stMute" data-v="${k}"><b>${l}</b><i>${h}</i></button></div>`).join('')}<div class="mxleg">${ST_CH.map(([k, l, h]) => l + (h.startsWith('and') ? ' ' : ': ') + h).join(' · ')}</div></div>
-        <div class="strow stsnd"><button class="chip" data-act="stMixReset">Reset mixer</button>${M.isSaved() ? `<button class="chip" data-act="stResave">Save sound to this song</button><span class="dim">${esc(p.name || '')} is in My Tracks. This replaces the sound it stored.</span>` : `<span class="dim">Keep the song (the heart) and it stores this sound. You can change it later.</span>`}</div>
+        <div class="strow stsnd"><button class="chip" data-act="stMixReset">Reset mixer</button>${M.isSaved() ? `<button class="chip" data-act="stResave">Save mix to this track</button><span class="dim">${esc(p.name || '')} is in My Tracks. This replaces the mix it stored.</span>` : `<span class="dim">Favorite the track (the heart) and it stores this mix. You can change it later.</span>`}</div>
       </div>
       <div class="stcol">
         <div class="lbl stl">Effects <em class="dim">middle = the genre's own</em></div>
@@ -21366,7 +21366,7 @@ const UI = (() => {
       <div class="stcol">
         <div class="lbl stl">Presets</div>
         <div class="strow steqp">${ST_EQP.map(([k, l]) => `<button class="chip ${pn === k && !stEqC ? 'on' : ''}" data-act="stEqP" data-v="${k}">${l}</button>`).join('')}<button class="chip ${stEqC || !pn ? 'on' : ''}" data-act="stEqC">Custom</button></div>
-        <p class="note sthint">The EQ shapes the music for your speaker or headphones. It changes every song, and it does not change the sound effects. Your setting stays when you reset the Studio.</p>
+        <p class="note sthint">The EQ shapes the music for your speaker or headphones. It changes every track, and it does not change the sound effects. Your setting stays when you reset the Studio.</p>
       </div>
       <div class="stcol" ${stEqC || !pn ? '' : 'hidden'}>
         <div class="lbl stl">Bands <em class="dim">middle = no change</em></div>
@@ -21406,15 +21406,15 @@ const UI = (() => {
   }
   function stComposeHTML() {
     const M = SFX.music, c = studioCfg(), d = c.draft, G5 = M.GENRES;
-    if (!d) return `<div class="stcompose empty"><p class="note">Your first song starts here. Pick a style: it gives you a beat, a bassline and chords to build on. Then change anything, draw a melody, and save it to My Tracks.</p>
+    if (!d) return `<div class="stcompose empty"><p class="note">Your first track starts here. Pick a style: it gives you a beat, a bassline and chords to build on. Then change anything, draw a melody, and save it to My Tracks.</p>
       <div class="cpstyles">${cpStyles().map(([g, f]) => `<button class="cpsty" style="--c:${G5[g].col}" data-act="cpStart" data-g="${g}" data-f="${f}"><b>${esc(G5[g].short || G5[g].name)}</b><small>${esc(M.flavName(g, f))}</small></button>`).join('')}</div>
-      ${stRadio ? `<div class="strow"><button class="btn small" data-act="cpFrom">Or remix the last radio song (${esc(stRadio.name)})</button></div>` : ''}</div>`;
+      ${stRadio ? `<div class="strow"><button class="btn small" data-act="cpFrom">Or remix the last radio track (${esc(stRadio.name)})</button></div>` : ''}</div>`;
     const G0 = G5[d.genre];
     const mood = M.MOODS.find(m => m[0] === d.mode) || M.MOODS[4], bass = M.BASSES.find(b => d.bass && b[0] === d.bass[0] && b[1] === d.bass[1]), lead = M.LEADS.find(l => l[0] === d.lead) || M.LEADS[0];
     const st = (k, lab, val, col) => `<div class="cpst"><span class="lbl">${lab}</span><button class="stb" data-act="cpStep" data-k="${k}" data-v="-1" aria-label="Previous ${lab}">${svgIcon('left', 14)}</button><b ${col ? `style="color:${col}"` : ''}>${val}</b><button class="stb" data-act="cpStep" data-k="${k}" data-v="1" aria-label="Next ${lab}">${svgIcon('right', 14)}</button></div>`;
     return `<div class="stcompose">
       <div class="cpleft">
-        <button class="cpnamebtn" data-act="cpRename" aria-label="Rename song"><b>${esc(d.name || 'My Track')}</b><i data-svg="edit"></i></button>
+        <button class="cpnamebtn" data-act="cpRename" aria-label="Rename track"><b>${esc(d.name || 'My Track')}</b><i data-svg="edit"></i></button>
         <div class="cpsteps">
           ${st('style', 'Style', esc((G0.short || G0.name) + ' · ' + M.flavName(d.genre, d.flav)), G0.col)}
           ${st('mood', 'Mood', mood[1])}
@@ -21424,14 +21424,14 @@ const UI = (() => {
           ${st('bass', 'Bass', bass ? bass[2] : 'Style')}
           ${st('lead', 'Lead', lead[1])}
         </div>
-        <div class="strow"><button class="btn small ${stOverArm ? 'danger' : ''}" data-act="cpOver">${stOverArm ? 'Sure? Unsaved changes go' : 'New song'}</button></div>
+        <div class="strow"><button class="btn small ${stOverArm ? 'danger' : ''}" data-act="cpOver">${stOverArm ? 'Sure? Unsaved changes go' : 'New track'}</button></div>
       </div>
       <div class="cpright">
         <div class="strow cpgt"><button class="chip ${stGrid === 'drums' ? 'on' : ''}" data-act="cpGrid" data-v="drums">Drums</button><button class="chip ${stGrid === 'melody' ? 'on' : ''}" data-act="cpGrid" data-v="melody">Melody</button>
           ${stGrid === 'melody' ? `<button class="chip ${d.melAbs ? 'on' : ''}" data-act="cpMelAbs">${d.melAbs ? 'Fixed notes' : 'Follow chords'}</button><button class="chip" data-act="cpDice"><i data-svg="dice"></i>Roll</button>${d.mel && d.mel.some(x => x !== null) ? '<button class="chip" data-act="cpMelClr">Clear</button>' : ''}` : '<button class="chip" data-act="cpDrumReset">Reset</button><button class="chip" data-act="cpDrumClr">Clear</button>'}
           <button class="btn small ${SFX.music.held ? 'primary' : ''} cpplay" id="cpPlayB" data-act="stPause">${SFX.music.held ? 'Play' : 'Stop'}</button><button class="btn small cpsave" data-act="cpSave">Save</button></div>
         <div id="cpGridBox">${cpGridHTML()}</div>
-        <p class="note sthint">${stGrid === 'melody' ? (d.melAbs ? 'Fixed notes: each row is a note of the key (named on the left) and stays put while the chords move, the way a songwriter writes a hook. Tap to place, tap again to remove.' : d.mel === null ? 'The faint notes are a rolled melody. Tap the grid to make it yours, or roll again.' : d.mel.some(x => x !== null) ? 'Your melody, one bar looping. Higher rows are higher notes; they move with the chords, so every note fits. Tap a lit square to remove it.' : 'No melody yet. Tap the grid to write one (it always fits the chords), or Roll one.') : 'One bar, looping. Each column is a step; the white column is where the song is right now. Every lit square plays: tap one to switch it on or off.'}</p>
+        <p class="note sthint">${stGrid === 'melody' ? (d.melAbs ? 'Fixed notes: each row is a note of the key (named on the left) and stays put while the chords move, the way a songwriter writes a hook. Tap to place, tap again to remove.' : d.mel === null ? 'The faint notes are a rolled melody. Tap the grid to make it yours, or roll again.' : d.mel.some(x => x !== null) ? 'Your melody, one bar looping. Higher rows are higher notes; they move with the chords, so every note fits. Tap a lit square to remove it.' : 'No melody yet. Tap the grid to write one (it always fits the chords), or Roll one.') : 'One bar, looping. Each column is a step; the white column is where the track is right now. Every lit square plays: tap one to switch it on or off.'}</p>
       </div>
     </div>`;
   }
@@ -21471,7 +21471,7 @@ const UI = (() => {
   }
   function cpApply(rerender) { // the draft changed: save it and hear it
     const M = SFX.music, c = studioCfg(); studioSave(); M.editing = stTab === 'compose';
-    if (M.held || M.paused || !(M.piece && M.piece.comp)) cpPlay(true); else M.compose(c.draft); // any change plays your song
+    if (M.held || M.paused || !(M.piece && M.piece.comp)) cpPlay(true); else M.compose(c.draft); // any change plays your track
     if (rerender === 'grid') { const gb = $('#cpGridBox'); if (gb) gb.innerHTML = cpGridHTML(); } else if (rerender) openStudio();
   }
   // ---- 6.2 the ? sheet (Nic: "a ? button that has all the details regarding the music overlay and some advanced notes"). It covers the
@@ -21480,46 +21480,46 @@ const UI = (() => {
   let stHelp = null; // null, or the help tab showing
   const ST_HELP = {
     listen: { rows: [
-      ['Now playing', 'The bar at the top stays put on every tab: song name, genre and style, key, tempo, the section it is in (intro, groove, drop) and how far through it is.'],
-      ['Back', 'The previous song. The Studio remembers the last 40 this session.'],
+      ['Now playing', 'The bar at the top stays put on every tab: track name, genre and style, key, tempo, the section it is in (intro, groove, drop) and how far through it is.'],
+      ['Back', 'The previous track. The Studio remembers the last 40 this session.'],
       ['Pause', 'Silences the music. Game sounds keep playing.'],
-      ['Skip', 'A new song now, from the genres you have on.'],
-      ['Repeat', 'This song plays again when it ends instead of moving on. Lasts until you close the game.'],
-      ['Keep (the heart)', 'Adds the song to My Tracks with your current sound. Tap again to take it out.'],
-      ['Share', 'Copies a track code for the song playing.'],
+      ['Skip', 'A new track now, from the genres you have on.'],
+      ['Repeat', 'This track plays again when it ends instead of moving on. Lasts until you close the game.'],
+      ['Favorite (the heart)', 'Adds the track to My Tracks with your current mix. Tap again to take it out.'],
+      ['Share', 'Copies a track code for the track playing.'],
       ['Journey', 'The first chip in Genres. Journey plays all ten genres, picked to match the battle: a quiet field gets the slow genres, a hard fight the fast ones, and no genre comes back until three others have played. Tap a genre to pick it alone; tap more to add them. Tap Journey again to go back.'],
-      ['Genres', 'Tap one to add it to the radio; it plays at once. Tap it again to take it out (one always stays on). Tap the only genre that is on to hear a new song of it.'],
-      ['My Tracks', 'Every song you keep. The play button plays it, the pencil opens a composed song in Compose, share copies its code, ✕ deletes it (tap twice). Tap a name to rename it.'],
-      ['Only my tracks', 'The radio plays your kept songs in turn instead of new ones.'],
+      ['Genres', 'Tap one to add it to the radio; it plays at once. Tap it again to take it out (one always stays on). Tap the only genre that is on to hear a new track of it.'],
+      ['My Tracks', 'Every track you keep. The play button plays it, the pencil opens a composed track in Compose, share copies its code, ✕ deletes it (tap twice). Tap a name to rename it.'],
+      ['Only my tracks', 'The radio plays your favorites in turn instead of new ones.'],
       ['Paste a code', 'Adds a friend’s TRACK code to My Tracks and plays it.'],
       ['Boss themes', 'Each of the 13 bosses has its own theme. Beat a boss to unlock its theme here. Tap a theme to play it.'],
       ['Play in boss fights', 'On: a boss theme plays while that boss is on the field. A short sting plays when you kill it. Then your music comes back. Off: the radio keeps playing.'],
     ], adv: [
-      ['Seeds', 'Every song grows from a seed. The same seed, genre and style always give the same chords, melody and drums, on any device. A kept song or a code is that seed plus a name, so it plays back exactly.'],
-      ['Variety', 'Each genre has 4 styles. Every new song writes its own chord progression in its style, with a second one for the breakdown, its own bassline and groove around the genre’s kick and snare, its own tempo and key, and its own four-bar theme: an idea, the idea again with an open ending, a contrast, and the way home. Songs kept before version 6.3 play exactly as before.'],
-      ['Sound', 'Each new song also has a sound of its own, named next to the genre: Velvet (soft, dark, roomy), Crisp (quick and clear), Wide (thick and spacious), Close (dry and up front) or Tape (warm and a little worn). No name: the style’s own sound. Some songs also change the line-up: no pads, keys or arp up front, the lead featured, or drums cut back to kick and snare.'],
-      ['Likes keep the sound', 'Keeping a song also stores your sound: Energy, the mixer, mutes, effects and that genre’s tempo. Playing it brings that sound back, so your Shape sliders move to match.'],
-      ['Likes on the battlefield', 'The heart on the Music deck (tap the Music tile at the top of the left rail) keeps the song playing into the same My Tracks list.'],
-      ['Build a playlist', 'Keep songs as they come up, rename and delete to taste, then turn on Only my tracks. My Tracks holds 80; past that the oldest drops off.'],
-      ['Starting sound', 'The Studio starts on Journey with every genre at its own tempo and every effect at the genre’s own amount. Reset everything, on the Shape page of this help, goes back to that.'],
-      ['Boss fights', 'With Play in boss fights on, the theme of the first boss on the field plays. A new boss phase moves the theme to its Final section, 1 semitone higher. After the kill, your song continues from the section it was in. If it was near its end, a new song starts.'],
-      ['Boss fights, switch off', 'During a boss, new songs avoid major keys. The default mix also switches to Trip Hop.'],
-      ['Keep a boss theme', 'The heart works on a boss theme too. The theme then plays in My Tracks like any song. In Compose, boss themes do not stop your song.'],
+      ['Seeds', 'Every track grows from a seed. The same seed, genre and style always give the same chords, melody and drums, on any device. A favorite or a code is that seed plus a name, so it plays back exactly.'],
+      ['Variety', 'Each genre has 4 styles. Every new track writes its own chord progression in its style, with a second one for the breakdown, its own bassline and groove around the genre’s kick and snare, its own tempo and key, and its own four-bar theme: an idea, the idea again with an open ending, a contrast, and the way home. Tracks saved before version 6.3 play exactly as before.'],
+      ['Sound', 'Each new track also has a sound of its own, named next to the genre: Velvet (soft, dark, roomy), Crisp (quick and clear), Wide (thick and spacious), Close (dry and up front) or Tape (warm and a little worn). No name: the style’s own sound. Some tracks also change the line-up: no pads, keys or arp up front, the lead featured, or drums cut back to kick and snare.'],
+      ['Favorites keep the mix', 'A favorite also stores your mix: Energy, the mixer, mutes, effects and that genre’s tempo. Playing it brings that mix back, so the sliders on the Mix tab move to match.'],
+      ['Favorites on the battlefield', 'The heart on the Music deck (tap the Music tile at the top of the left rail) keeps the track playing into the same My Tracks list.'],
+      ['Build a playlist', 'Favorite tracks as they come up, rename and delete to taste, then turn on Only my tracks. My Tracks holds 80; past that the oldest drops off.'],
+      ['Starting sound', 'The Studio starts on Journey with every genre at its own tempo and every effect at the genre’s own amount. Reset everything, on the Mix page of this help, goes back to that.'],
+      ['Boss fights', 'With Play in boss fights on, the theme of the first boss on the field plays. A new boss phase moves the theme to its Final section, 1 semitone higher. After the kill, your track continues from the section it was in. If it was near its end, a new track starts.'],
+      ['Boss fights, switch off', 'During a boss, new tracks avoid major keys. The default mix also switches to Trip Hop.'],
+      ['Favorite a boss theme', 'The heart works on a boss theme too. The theme then plays in My Tracks like any track. In Compose, boss themes do not stop your track.'],
     ] },
     shape: { rows: [
-      ['Energy', 'How full the music is: Still, Chill, Groove, Peak. Every new song keeps its drums, bass, chords and melody. Low energy plays them softly and leaves out the extra parts; high energy brings in more parts and picks the harder styles of each genre.'],
-      ['Tempo', 'BPM for the genre playing now. Each genre keeps its own. The slider is grayed out for composed songs and boss themes. They carry their own tempo.'],
-      ['Reset everything', 'The button below. Back to Journey and the default sound: Energy, Tempo, the mixer and the effects. Keeps My Tracks, your Compose song, the EQ and the boss theme switch.'],
-      ['Mixer', 'One fader for each part of the song, up to 125%: Melody (the tune), Chords, Long notes (held chords behind the song), Fast notes (quick repeating patterns), Bass, Kick, Snare and clap, Hats and percussion. Drag anywhere in the column of a fader, up or down; the handle follows your finger from where it is. The number above is the level; the handle catches at 100 (the line across), and a double-tap sets 100. Tap a name to mute that part. Hold a name to hear that part alone. The bright bar in the rail is the live level of that part.'],
-      ['Reset mixer', 'Sets every fader to 100 and clears every mute. It changes nothing else: Energy, Tempo, effects and EQ stay. A song in My Tracks keeps the sound it stored until you press Save sound to this song.'],
-      ['Save sound to this song', 'When the song that is playing is in My Tracks, this button under the mixer stores the sound as it is now with that song: the mixer, mutes, Energy and effects.'],
+      ['Energy', 'How full the music is: Still, Chill, Groove, Peak. Every new track keeps its drums, bass, chords and melody. Low energy plays them softly and leaves out the extra parts; high energy brings in more parts and picks the harder styles of each genre.'],
+      ['Tempo', 'BPM for the genre playing now. Each genre keeps its own. The slider is grayed out for composed tracks and boss themes. They carry their own tempo.'],
+      ['Reset everything', 'The button below. Back to Journey and the default sound: Energy, Tempo, the mixer and the effects. Keeps My Tracks, your Compose track, the EQ and the boss theme switch.'],
+      ['Mixer', 'One fader for each part of the track, up to 125%: Lead (the melody), Keys (chords), Pads (held chords behind the track), Arp (fast repeating notes), Bass, Kick, Snare and clap, Hi-hats and percussion. Drag anywhere in the column of a fader, up or down; the handle follows your finger from where it is. The number above is the level; the handle catches at 100 (the line across), and a double-tap sets 100. Tap a name to mute that part. Hold a name to solo it: you hear that part alone. The bright bar in the rail is the live level of that part.'],
+      ['Reset mixer', 'Sets every fader to 100 and clears every mute. It changes nothing else: Energy, Tempo, effects and EQ stay. A track in My Tracks keeps the mix it stored until you press Save mix to this track.'],
+      ['Save mix to this track', 'When the track that is playing is in My Tracks, this button under the mixer stores the mix as it is now with that track: the mixer, mutes, Energy and effects.'],
       ['Effects', 'Reverb, Echo, and Tape & Vinyl. The middle is the genre’s own amount; left takes it down to off, right adds up to double. For darker or brighter music, use the EQ tab.'],
     ], adv: [
       ['Energy and the battle', 'In a run the music plays at Energy, plus how hard the battle is, so a quiet moment sounds lighter and a boss wave fuller. In the hangar it plays at Energy alone.'],
-      ['Composed songs', 'A composed song always plays every part you wrote. Energy shapes the radio’s songs, not yours.'],
+      ['Composed tracks', 'A composed track always plays every part you wrote. Energy shapes the radio’s tracks, not yours.'],
       ['Boss themes', 'A boss theme never plays below Groove. Energy pushes it higher. Each boss phase adds more.'],
       ['Mute to compare', 'A muted part comes back at its old level, so muting is quicker than dragging a fader down and back.'],
-      ['Keep after shaping', 'A kept song saves this whole panel. Set the sound first, then press the heart.'],
+      ['Favorite after mixing', 'A favorite saves this whole panel. Set the mix first, then press the heart.'],
     ], recipes: [
       ['Focus', 'Ambient and Lo-fi only, Energy at Chill, Reverb and Tape & Vinyl right of middle.'],
       ['Tension', 'Techno, Trance and DnB only, Energy at Peak, Echo down. Boss waves hit hardest.'],
@@ -21529,14 +21529,14 @@ const UI = (() => {
     eq: { rows: [
       ['Presets', 'Flat changes nothing. Phone speaker cuts the deep bass a phone cannot play and lifts the parts it can. Headphones adds a little bass and air. Bass boost, Warm and Bright do what they say.'],
       ['Custom', 'Tap Custom for five sliders, from deep bass on top to air at the bottom. Right adds up to 12 dB, left takes up to 12 dB away. The middle is no change.'],
-      ['Music only', 'The EQ shapes the music, not the sound effects. It works on every song, and Reset everything keeps it.'],
+      ['Music only', 'The EQ shapes the music, not the sound effects. It works on every track, and Reset everything keeps it.'],
     ], adv: [
       ['Loudness', 'A boost turns the music down a little first, so a big boost does not distort.'],
       ['Small steps', 'A few dB is usually enough. Cut what is too much before you boost what is missing.'],
     ] },
     compose: { rows: [
-      ['Start', 'Pick a style to start a song: you get its beat, bassline and chords, and no melody yet. Or remix the last radio song.'],
-      ['Name', 'Tap the name to rename your song.'],
+      ['Start', 'Pick a style to start a track: you get its beat, bassline and chords, and no melody yet. Or remix the last radio track.'],
+      ['Name', 'Tap the name to rename your track.'],
       ['Style', 'Genre and flavour. Changing it resets drums, bass, lead and tempo to that style’s own.'],
       ['Mood', 'The scale: Bright, Dreamy, Bluesy, Soulful, Moody, Dark, Exotic. If the chords don’t fit the new mood, they change to ones that do.'],
       ['Key', 'The home note. Everything moves with it.'],
@@ -21544,17 +21544,17 @@ const UI = (() => {
       ['Chords', 'Progressions that fit the mood, written as numerals (I V vi IV). ×2 means two bars on each chord.'],
       ['Bass', 'Twenty bass lines. Style means the style’s own.'],
       ['Lead', 'The instrument that plays the melody. None silences it.'],
-      ['Drums', 'One bar of 16 steps, looping, one row per drum. Every lit square plays; tap to switch it. The white column is where the song is. Reset brings back the style’s beat; Clear empties the grid.'],
+      ['Drums', 'One bar of 16 steps, looping, one row per drum. Every lit square plays; tap to switch it. The white column is where the track is. Reset brings back the style’s beat; Clear empties the grid.'],
       ['Melody', 'Eight rows; higher rows are higher notes. Follow chords: rows are steps above each chord’s root, so every note fits. Fixed notes: rows are notes of the key (named on the left) and stay put while the chords move. Faint squares are a rolled melody: tap the grid to make it yours. Roll writes a new one; Clear removes it.'],
-      ['Play / Stop', 'Your song loops while you work. Walking into Compose stops the radio; any change starts your song; leaving brings the radio back.'],
-      ['Save', 'Adds the song to My Tracks with your current sound.'],
-      ['New song', 'Starts again from the style list. Tap twice: unsaved changes go.'],
+      ['Play / Stop', 'Your track loops while you work. Walking into Compose stops the radio; any change starts your track; leaving brings the radio back.'],
+      ['Save', 'Adds the track to My Tracks with your current sound.'],
+      ['New track', 'Starts again from the style list. Tap twice: unsaved changes go.'],
     ], adv: [
-      ['Live edits', 'Changes are heard at once while your song plays. Your draft is saved as you go: close the Studio and it is still here.'],
+      ['Live edits', 'Changes are heard at once while your track plays. Your draft is saved as you go: close the Studio and it is still here.'],
       ['Safe or bold', 'Follow chords can’t clash: notes on strong beats snap to the chord. Fixed notes is how a hook works: the same notes over moving chords, so some land as tension. Give it a slow loop with few chords.'],
       ['Groove', 'A kick on 1, 5, 9 and 13 is four on the floor. A kick on 1 with the snare on 9 is a half-time feel. Hats on every other step drive it; Shaker or Ride add motion without weight.'],
-      ['Saved songs', 'A saved song keeps everything: style, mood, key, tempo, chords, parts, drums, melody and your sound. Its code carries all of it, so a friend hears exactly your song.'],
-      ['Editing a kept song', 'The pencil in My Tracks opens a saved song as your draft. Save adds a new copy; the old one stays until you delete it.'],
+      ['Saved tracks', 'A saved track keeps everything: style, mood, key, tempo, chords, parts, drums, melody and your mix. Its code carries all of it, so a friend hears exactly your track.'],
+      ['Editing a favorite', 'The pencil in My Tracks opens a saved track as your draft. Save adds a new copy; the old one stays until you delete it.'],
     ], recipes: [
       ['Uplifting', 'Bright, chords I V vi IV, Piano or Bell lead.'],
       ['Melancholy', 'Moody, Lo-fi style, Upright bass, a sparse melody in Follow chords.'],
@@ -21566,7 +21566,7 @@ const UI = (() => {
     const k = ST_HELP[stHelp] ? stHelp : 'listen', H = ST_HELP[k];
     const dl = L => `<dl class="shdl">${L.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
     return `<div class="sthelp" role="dialog" aria-label="How the Music Studio works"><div class="shh"><b>How it works</b>
-      <div class="chips sttabs">${[['listen', 'Listen'], ['shape', 'Shape'], ['eq', 'EQ'], ['compose', 'Compose']].map(([v, l]) => `<button class="chip ${k === v ? 'on' : ''}" data-act="stHelpTab" data-v="${v}">${l}</button>`).join('')}</div>
+      <div class="chips sttabs">${[['listen', 'Listen'], ['shape', 'Mix'], ['eq', 'EQ'], ['compose', 'Compose']].map(([v, l]) => `<button class="chip ${k === v ? 'on' : ''}" data-act="stHelpTab" data-v="${v}">${l}</button>`).join('')}</div>
       <button class="stb shx" data-act="stHelpX" aria-label="Back to the Studio">✕</button></div>
       <div class="shbody" data-tab="${k}"><div class="shcols"><section><h3 class="ssec">Controls</h3>${dl(H.rows)}${k === 'shape' ? '<button class="btn small" data-act="stReset">Reset everything</button>' : ''}</section>
       <section class="shadv"><h3 class="ssec">Advanced</h3>${dl(H.adv)}${H.recipes ? `<h3 class="ssec">Moods to try</h3>${dl(H.recipes)}` : ''}</section></div></div></div>`;
@@ -21577,7 +21577,7 @@ const UI = (() => {
     if (G && !G.over) G.paused = true;
     const M = SFX.music, c = M.config, p = M.piece || {}, G5 = M.GENRES, tg = p.genre && G5[p.genre] ? p.genre : 'lofi';
     if (stTab === 'compose' && !c.composer) stTab = 'listen';
-    const tabs = [['listen', 'Listen'], ['shape', 'Shape'], ['eq', 'EQ']].concat(c.composer ? [['compose', 'Compose']] : []);
+    const tabs = [['listen', 'Listen'], ['shape', 'Mix'], ['eq', 'EQ']].concat(c.composer ? [['compose', 'Compose']] : []);
     const prev = $('#modal .card.studio .cbody'), keep = prev ? prev.scrollTop : 0, wasTab = prev ? prev.dataset.tab : '';
     const hPrev = $('#modal .sthelp .shbody'), hKeep = hPrev && hPrev.dataset.tab === stHelp ? hPrev.scrollTop : 0;
     modal(`<div class="card studio" style="--gc:${G5[tg].col}"><div class="ch"><h2>Music Studio</h2><div class="chips sttabs">${tabs.map(([k, l]) => `<button class="chip ${stTab === k ? 'on' : ''}" data-act="stTab" data-v="${k}">${l}</button>`).join('')}</div><button class="stb sthq" data-act="stHelp" aria-label="How the Music Studio works">?</button><button class="x" data-act="stClose" aria-label="Close">✕</button>
@@ -21631,10 +21631,10 @@ const UI = (() => {
       if (sig !== stSig) {
         { const tk = M.track; if (tk) warmCode(tk); }
         const changed = stSig && stSig.split('|').slice(0, 3).join('|') !== sig.split('|').slice(0, 3).join('|'); stSig = sig;
-        if (stInCompose) { // the bar is about your song, never the radio
+        if (stInCompose) { // the bar is about your track, never the radio
           const G1 = dr && M.GENRES[dr.genre], md = dr && (M.MOODS.find(m => m[0] === dr.mode) || [0, ''])[1];
-          $('#stName').textContent = dr ? dr.name : 'New song';
-          $('#stGen').textContent = dr ? `Your song · ${M.held ? 'stopped: press play' : 'playing'}` : 'Pick a style to begin';
+          $('#stName').textContent = dr ? dr.name : 'New track';
+          $('#stGen').textContent = dr ? `Your track · ${M.held ? 'stopped: press play' : 'playing'}` : 'Pick a style to begin';
           $('#stKey').textContent = dr ? `${(G1.short || G1.name)} · ${M.NOTE[dr.key % 12]} ${md} · ${dr.bpm} BPM` : 'The radio is off while you compose';
           const cb = $('#cpPlayB'); if (cb) { cb.textContent = M.held ? 'Play' : 'Stop'; cb.classList.toggle('primary', M.held); }
         } else { $('#stName').textContent = p.name; $('#stGen').textContent = p.genreName + ' · ' + p.flavName + (p.sound ? ' · ' + p.sound : '') + (p.comp ? ' · composed' : ''); }
@@ -21684,7 +21684,7 @@ const UI = (() => {
       case 'stGenre': {
         studioTouch();
         const g = b.dataset.v; if (c.journey) { c.journey = false; c.genres = [g]; } // Nov 28: with Journey on, tapping a genre picks that genre alone (no genre was lit)
-        else if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); else { stPlayNow({ genre: g }); openStudio(); return true; } } /* Dec 3 prune: the play arrow is gone; a tap on the only genre plays a new song of it */
+        else if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); else { stPlayNow({ genre: g }); openStudio(); return true; } } /* Dec 3 prune: the play arrow is gone; a tap on the only genre plays a new track of it */
         else c.genres = c.genres.concat([g]);
         M.apply(); studioSave();
         // a newly picked genre should be heard right away
@@ -21696,8 +21696,8 @@ const UI = (() => {
       case 'stBossT': { c.bossThemes = c.bossThemes === false; studioSave(); openStudio(); return true; }
       case 'stEqC': stEqC = true; SFX.play('ui'); openStudio(); return true;
       case 'stEqP': { const P = ST_EQP.find(x => x[0] === b.dataset.v); if (P) { stEqC = false; SFX.setEQ(P[2]); PROF.settings.eq = SFX.eq; Save.save(); SFX.play('ui'); openStudio(); } return true; }
-      case 'stMixReset': { studioTouch(); for (const [k] of ST_CH) c.mix[k] = 1; c.mix.drums = 1; c.mute = {}; SFX.music.solo = null; SFX.music.apply(); studioSave(); SFX.play('ui'); openStudio(); toast('MIXER RESET', 'Every part at 100, nothing muted', '#ffb238'); return true; } /* Dec 3 (Nic): one tap back to the defaults; the kept song keeps its stored sound until Save sound */
-      case 'stResave': { const f = M.resave(); if (f) { studioSave(); toast('SOUND SAVED', f.name + ' · mixer, mutes, Energy and effects', '#ff5fa8'); } return true; }
+      case 'stMixReset': { studioTouch(); for (const [k] of ST_CH) c.mix[k] = 1; c.mix.drums = 1; c.mute = {}; SFX.music.solo = null; SFX.music.apply(); studioSave(); SFX.play('ui'); openStudio(); toast('MIXER RESET', 'Every part at 100, nothing muted', '#ffb238'); return true; } /* Dec 3 (Nic): one tap back to the defaults; the kept track keeps its stored sound until Save sound */
+      case 'stResave': { const f = M.resave(); if (f) { studioSave(); toast('MIX SAVED', f.name + ' · mixer, mutes, Energy and effects', '#ff5fa8'); } return true; }
       case 'stMute': if (stSoloed) { stSoloed = false; return true; } studioTouch(); c.mute[b.dataset.v] = !c.mute[b.dataset.v]; b.classList.toggle('m', !!c.mute[b.dataset.v]); M.apply(); studioSave(); return true;
       case 'stSkip': stPlayNow(); SFX.play('ui'); return true;
       case 'stBack': { const n = M.back(); if (n) stPlayNow(M.queued); if (n) toast('BACK TO', n, '#ff5fa8'); return true; }
@@ -21705,7 +21705,7 @@ const UI = (() => {
       case 'stRepeat': M.repeat = !M.repeat; toast(M.repeat ? 'REPEAT ON' : 'REPEAT OFF', M.repeat ? 'This piece plays again when it ends' : 'A new piece follows this one', '#ff5fa8'); return true;
       case 'stKeep': {
         if (M.isSaved()) { M.unsave(); toast('REMOVED', 'Taken out of My Tracks', '#ff5fa8'); }
-        else { const f = M.save(); if (f) toast('KEPT', f.name + ' · with your sound settings', '#ff5fa8'); }
+        else { const f = M.save(); if (f) toast('FAVORITE', f.name + ' · with your mix', '#ff5fa8'); }
         studioSave(); if (stTab === 'listen') openStudio(); return true;
       }
       case 'stPlay': { const f = c.favs[+b.dataset.v]; if (f) { stPlayNow(f); toast('NOW PLAYING', f.name, '#ff5fa8'); } return true; }
@@ -21727,17 +21727,17 @@ const UI = (() => {
         return true;
       }
       // ---- composer ----
-      case 'cpStart': { // a new song from a style: its beat, bassline, chords and sound, and no melody yet
+      case 'cpStart': { // a new track from a style: its beat, bassline, chords and sound, and no melody yet
         const g = b.dataset.g, f = b.dataset.f, G0 = M.GENRES[g], F = G0.flavours[f] || {};
         const n = c.favs.filter(t => t.comp).length + 1, mode = (F.modes || ['aeolian'])[0], own = (F.loops || []).find(L1 => M.loopOK(L1, mode));
-        const d = { v: 1, genre: g, flav: f, seed: (Math.random() * 4294967296) >>> 0, name: 'Song ' + n, mode, key: Math.floor(Math.random() * 12), loop: JSON.parse(JSON.stringify(own || cpLoops(g, mode)[0])), mel: [], melSeed: (Math.random() * 4294967296) >>> 0 };
+        const d = { v: 1, genre: g, flav: f, seed: (Math.random() * 4294967296) >>> 0, name: 'Track ' + n, mode, key: Math.floor(Math.random() * 12), loop: JSON.parse(JSON.stringify(own || cpLoops(g, mode)[0])), mel: [], melSeed: (Math.random() * 4294967296) >>> 0 };
         cpDefaults(d); if (d.lead === 'none') d.lead = 'bell';
         c.draft = d; stGrid = 'drums'; stOverArm = false; M.editing = true; cpApply(true); return true;
       }
-      case 'cpFrom': { const cp = M.compFromPiece(); if (cp) { cp.name = 'Song ' + (c.favs.filter(t => t.comp).length + 1); c.draft = cp; stGrid = 'drums'; stOverArm = false; M.editing = true; cpApply(true); } return true; }
+      case 'cpFrom': { const cp = M.compFromPiece(); if (cp) { cp.name = 'Track ' + (c.favs.filter(t => t.comp).length + 1); c.draft = cp; stGrid = 'drums'; stOverArm = false; M.editing = true; cpApply(true); } return true; }
       case 'cpOver': { if (!stOverArm) { stOverArm = true; openStudio(); return true; } stOverArm = false; c.draft = null; studioSave(); M.setHold(true); openStudio(); return true; }
       case 'cpDrumClr': { const d = c.draft; if (d) { for (const k in d.drums) d.drums[k] = '0'.repeat(16); cpApply('grid'); } return true; }
-      case 'cpRename': { const d = c.draft; if (d) askText({ title: 'Name Your Song', value: d.name, max: 24, ok: 'Rename', onDone: v => { v = v.trim().slice(0, 24); if (v) { d.name = v; studioSave(); if (M.piece && M.piece.comp) M.setName(v); openStudio(); } } }); return true; }
+      case 'cpRename': { const d = c.draft; if (d) askText({ title: 'Name Your Track', value: d.name, max: 24, ok: 'Rename', onDone: v => { v = v.trim().slice(0, 24); if (v) { d.name = v; studioSave(); if (M.piece && M.piece.comp) M.setName(v); openStudio(); } } }); return true; }
       case 'cpSave': { const d = c.draft; if (!d) return true; M.saveComp(d); studioSave(); toast('SAVED TO MY TRACKS', d.name, '#ff5fa8'); return true; }
       case 'cpGrid': stGrid = b.dataset.v; openStudio(); return true;
       case 'cpStep': {
@@ -22276,7 +22276,7 @@ const UI = (() => {
     const deckFill = () => { const M = SFX.music, p = M.piece, d = $('#mdeck'); if (!d || !p) return; const col = (M.GENRES[p.genre] || {}).col || '#59f0b4';
       d.style.setProperty('--mc', col); d.querySelector('.mdname b').textContent = p.name;
       const sp = d.querySelector('.mdname span'); if (performance.now() > deckNoteT) { sp.textContent = `${p.genreName} · ${p.section}${M.paused ? ' · paused' : ''}`; sp.classList.remove('liked'); }
-      const lk = $('#bTrkLike'), on = M.isSaved(); if (lk && lk.dataset.on !== String(on)) { lk.dataset.on = on; lk.innerHTML = svgIcon(on ? 'heart' : 'heartO'); lk.classList.toggle('on', on); lk.setAttribute('aria-pressed', on); lk.setAttribute('aria-label', on ? 'Remove this song from My Tracks' : 'Keep this song in My Tracks'); } };
+      const lk = $('#bTrkLike'), on = M.isSaved(); if (lk && lk.dataset.on !== String(on)) { lk.dataset.on = on; lk.innerHTML = svgIcon(on ? 'heart' : 'heartO'); lk.classList.toggle('on', on); lk.setAttribute('aria-pressed', on); lk.setAttribute('aria-label', on ? 'Remove this track from My Tracks' : 'Favorite this track'); } };
     const deckShow = on => { const d = $('#mdeck'); d.hidden = !on; $('#bMusic').classList.toggle('on', on); clearTimeout(deckT); if (on) { deckFill(); deckT = setTimeout(() => deckShow(false), 5000); } };
     UI.deckFill = deckFill; UI._trackCode = trackCode; UI._readTrackCode = readTrackCode; // 6.3: for test/mus63.py
     $('#bMusic').onclick = () => { SFX.init(); SFX.play('ui'); deckShow($('#mdeck').hidden); };
@@ -22284,7 +22284,7 @@ const UI = (() => {
     // 6.2 (Nic: "let people like songs to their playlist there while they're on the battle field"): Keep, as in the Studio
     $('#bTrkLike').onclick = () => {
       SFX.init(); const M = SFX.music; if (!M.piece) return; let line = '';
-      if (M.isSaved()) { M.unsave(); line = 'Removed from My Tracks'; } else if (M.save()) line = 'Kept in My Tracks';
+      if (M.isSaved()) { M.unsave(); line = 'Removed from My Tracks'; } else if (M.save()) line = 'Added to My Tracks';
       studioSave(); SFX.play('ui'); deckShow(true);
       const d = $('#mdeck'), sp = d && d.querySelector('.mdname span'), lk = $('#bTrkLike');
       deckFill(); if (sp && line) { sp.textContent = line; sp.classList.add('liked'); deckNoteT = performance.now() + 1800; }
@@ -22293,7 +22293,7 @@ const UI = (() => {
     $('#bTrkNext').onclick = () => { SFX.init(); const M = SFX.music; M.setPaused(false); M.jump(null); deckShow(true); setTimeout(deckFill, 60); };
     $('#bTrkBack').onclick = () => {
       SFX.init(); const M = SFX.music, now = performance.now(); deckShow(true);
-      if (now - trkBackT < TRK_DBL) { clearTimeout(trkBackTimer); trkBackT = 0; if (M.back()) { M.setPaused(false); M.jump(M.queued); setTimeout(deckFill, 60); } else toast('NO EARLIER SONG', 'This is the first song this session', '#ff5fa8'); return; }
+      if (now - trkBackT < TRK_DBL) { clearTimeout(trkBackTimer); trkBackT = 0; if (M.back()) { M.setPaused(false); M.jump(M.queued); setTimeout(deckFill, 60); } else toast('NO EARLIER TRACK', 'This is the first track this session', '#ff5fa8'); return; }
       trkBackT = now; trkBackTimer = setTimeout(() => { trkBackT = 0; M.setPaused(false); M.restart(); setTimeout(deckFill, 60); }, TRK_DBL);
     };
     $('#stage').addEventListener('pointerdown', e => { if (!$('#mdeck').hidden && !e.target.closest('#mdeck')) deckShow(false); }, true); // a tap on the field puts it away
