@@ -1568,16 +1568,23 @@ input[type=range]:active::-webkit-slider-thumb { background: #fff; transform: sc
 .stshape.steq { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); }
 .steqp { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; } .steqp .chip { min-height: 32px; padding: 0 10px; }
 .mixer { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; background: #05060c; padding: 8px 5px 5px; box-shadow: inset 0 0 0 1px var(--line); }
-.fch { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-.fader { position: relative; width: 30px; height: 150px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line2); touch-action: none; cursor: ns-resize; }
-.fader .fmeter { position: absolute; left: 3px; bottom: 0; width: 5px; height: 0; background: linear-gradient(to top, var(--core) 60%, var(--warn) 85%, var(--bad)); transition: height 0.06s linear; }
-.fader .ffill { position: absolute; left: 11px; right: 3px; bottom: 0; background: var(--gc, var(--amber)); opacity: 0.32; }
-.fader .fknob { position: absolute; left: 8px; right: -2px; height: 8px; margin-bottom: -4px; background: var(--ink); box-shadow: 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
+.fch { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+/* Dec 3 (Nic: the faders were hard to hit, off centre, and the live level sat inside them): the touch box is the column (48 px at most), the
+   rail and the handle are centred, and the live level is a thin bar in the middle of the rail. --p is the fader (0..1), --m the level (0..1). */
+.fader { position: relative; width: 100%; max-width: 48px; height: 150px; touch-action: none; cursor: ns-resize; --pad: 10px; }
+.fader .frail { position: absolute; left: 50%; width: 12px; margin-left: -6px; top: var(--pad); bottom: var(--pad); background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line2); pointer-events: none; }
+.fader .ffill { position: absolute; left: 50%; width: 10px; margin-left: -5px; bottom: calc(var(--pad) + 1px); height: calc((100% - 2 * var(--pad) - 2px) * var(--p, 0.8)); background: var(--gc, var(--amber)); opacity: 0.3; pointer-events: none; }
+.fader .fmeter { position: absolute; left: 50%; width: 4px; margin-left: -2px; bottom: calc(var(--pad) + 1px); height: calc((100% - 2 * var(--pad) - 2px) * var(--m, 0)); background: linear-gradient(to top, var(--core) 60%, var(--warn) 85%, var(--bad)); pointer-events: none; }
+.fader .fnotch { position: absolute; left: 50%; width: 26px; margin-left: -13px; height: 1px; bottom: calc(var(--pad) + (100% - 2 * var(--pad)) * 0.8); background: var(--line2); pointer-events: none; }
+.fader .fknob { position: absolute; left: 50%; width: 30px; margin-left: -15px; height: 14px; bottom: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--p, 0.8) - 7px); background: var(--ink); box-shadow: 0 2px 0 rgba(0,0,0,0.55), inset 0 -3px 0 rgba(0,0,0,0.18); pointer-events: none; }
+.fader .fknob::after { content: ''; position: absolute; left: 4px; right: 4px; top: 6px; height: 2px; background: #1a1c2c; }
+.fader.drag .fknob { background: var(--gc, var(--amber)); } .fader.drag .frail { box-shadow: inset 0 0 0 1px var(--gc, var(--amber)); }
+.fch:has(.fmute.m) .fader { opacity: 0.35; }
+.fval { font-family: var(--f-pix); font-size: 7px; color: var(--dim, #8a90b0); height: 8px; line-height: 8px; pointer-events: none; } .fader.drag + .fval, .fch:has(.fader.drag) .fval { color: var(--ink); }
 .fmute { font-family: var(--f-pix); font-size: 7px; text-transform: uppercase; background: var(--panel2); border: 0; width: 100%; min-height: 30px; padding: 0 1px; box-shadow: inset 0 0 0 1px var(--line2); overflow: hidden; }
 .fmute.m { background: var(--bad); color: #1a0008; box-shadow: none; text-decoration: line-through; }
 .fmute { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 38px; line-height: 1.1; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } .fmute b { font-weight: normal; } .fmute i { font-style: normal; font-family: var(--f-ui, inherit); font-size: 8px; text-transform: none; opacity: 0.6; letter-spacing: 0; white-space: nowrap; }
 .fmute.solo { background: var(--amber); color: #1a1000; box-shadow: none; } .strow.stsnd { align-items: center; gap: 8px; margin-top: 6px; } .strow.stsnd .dim { font-size: 11px; }
-.fader { width: 26px; }
 .mixer { container-type: inline-size; } .mixer .mxleg { grid-column: 1 / -1; font-size: 10px; line-height: 1.35; color: var(--dim, #8a90b0); padding: 2px 3px 0; } .fmute i { display: none; }
 @container (min-width: 540px) { .fmute i { display: block; } .mixer .mxleg { display: none; } }
 /* v5.5.14 music: a tile in the dead space at the top of the left rail with a live five-bar equalizer in the genre's colour;
@@ -1729,7 +1736,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + MIXER';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + MIXER 2';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -21346,7 +21353,7 @@ const UI = (() => {
       </div>
       <div class="stcol">
         <div class="lbl stl">Mixer <em class="dim">tap a name to mute · hold it to hear that part alone</em></div>
-        <div class="mixer">${ST_CH.map(([k, l, h]) => `<div class="fch" data-ch="${k}"><div class="fader" data-ch="${k}"><i class="fmeter"></i><i class="ffill" style="height:${Math.round((mixV(vis.mix, k) / 1.25) * 100)}%"></i><i class="fknob" style="bottom:${Math.round((mixV(vis.mix, k) / 1.25) * 100)}%"></i></div><button class="fmute ${vis.mute && vis.mute[k] ? 'm' : ''}" data-act="stMute" data-v="${k}"><b>${l}</b><i>${h}</i></button></div>`).join('')}<div class="mxleg">${ST_CH.map(([k, l, h]) => l + (h.startsWith('and') ? ' ' : ': ') + h).join(' · ')}</div></div>
+        <div class="mixer">${ST_CH.map(([k, l, h]) => `<div class="fch" data-ch="${k}"><span class="fval">${Math.round(mixV(vis.mix, k) * 100)}</span><div class="fader" data-ch="${k}" style="--p:${(mixV(vis.mix, k) / 1.25).toFixed(3)}"><i class="frail"></i><i class="ffill"></i><i class="fmeter"></i><i class="fnotch"></i><i class="fknob"></i></div><button class="fmute ${vis.mute && vis.mute[k] ? 'm' : ''}" data-act="stMute" data-v="${k}"><b>${l}</b><i>${h}</i></button></div>`).join('')}<div class="mxleg">${ST_CH.map(([k, l, h]) => l + (h.startsWith('and') ? ' ' : ': ') + h).join(' · ')}</div></div>
         <div class="strow stsnd">${M.isSaved() ? `<button class="chip" data-act="stResave">Save sound to this song</button><span class="dim">${esc(p.name || '')} is in My Tracks. This replaces the sound it stored.</span>` : `<span class="dim">Keep the song (the heart) and it stores this sound. You can change it later.</span>`}</div>
       </div>
       <div class="stcol">
@@ -21511,7 +21518,7 @@ const UI = (() => {
       ['Tempo', 'BPM for the genre playing now. Each genre keeps its own. The slider is grayed out for composed songs and boss themes. They carry their own tempo.'],
       ['Song length', 'Short changes song about every minute. Standard is a radio edit (intro, build, drop, outro), about 3 minutes. Long is an extended mix, about 5. The song playing takes the new shape at once.'],
       ['Reset sound', 'Back to the default mix. Keeps My Tracks, your Compose song, the song length and the boss theme switch.'],
-      ['Mixer', 'One fader for each part of the song, up to 125%: Melody (the tune), Chords, Long notes (held chords behind the song), Fast notes (quick repeating patterns), Bass, Kick, Snare and clap, Hats and percussion. Drag a fader; double-tap it for 100%. Tap a name to mute that part. Hold a name to hear that part alone. The thin bar inside a fader is its live level.'],
+      ['Mixer', 'One fader for each part of the song, up to 125%: Melody (the tune), Chords, Long notes (held chords behind the song), Fast notes (quick repeating patterns), Bass, Kick, Snare and clap, Hats and percussion. Drag anywhere in the column of a fader, up or down; the handle follows your finger from where it is. The number above is the level; the handle catches at 100 (the line across), and a double-tap sets 100. Tap a name to mute that part. Hold a name to hear that part alone. The bright bar in the rail is the live level of that part.'],
       ['Save sound to this song', 'When the song that is playing is in My Tracks, this button under the mixer stores the sound as it is now with that song: the mixer, mutes, Energy and effects.'],
       ['Effects', 'Reverb, Echo, Tape & Vinyl and Pump. The middle is the genre’s own amount; left takes it down to off, right adds up to double. Pump makes the music duck on each kick. For darker or brighter music, use the EQ tab.'],
     ], adv: [
@@ -21606,9 +21613,9 @@ const UI = (() => {
       // moves only with a drag of 6 px or more, by how far the finger moves from where it went down. Double-tap still sets 100%.
       const k = f.dataset.ch; let y0 = 0, v0 = 1, moved = false;
       const set = ev => { const r = f.getBoundingClientRect(), dy = y0 - ev.clientY; if (!moved && Math.abs(dy) < 6) return; moved = true;
-        const v = clamp(v0 + dy / r.height * 1.25, 0, 1.25); studioTouch(); c.mix[k] = Math.round(v * 100) / 100; f.querySelector('.ffill').style.height = (v / 1.25 * 100) + '%'; f.querySelector('.fknob').style.bottom = (v / 1.25 * 100) + '%'; SFX.music.apply(); };
+        let v = clamp(v0 + dy / (r.height - 20) * 1.25, 0, 1.25); if (Math.abs(v - 1) < 0.03) v = 1; /* a small catch at 100% */ studioTouch(); c.mix[k] = Math.round(v * 100) / 100; f.style.setProperty('--p', (v / 1.25).toFixed(3)); f.classList.add('drag'); const fv = f.parentNode.querySelector('.fval'); if (fv) fv.textContent = Math.round(v * 100); SFX.music.apply(); };
       f.onpointerdown = ev => { ev.preventDefault(); f.setPointerCapture(ev.pointerId); y0 = ev.clientY; v0 = mixV(c.mix, k); moved = false; f.onpointermove = set; };
-      f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; if (moved) studioSave(); };
+      f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; f.classList.remove('drag'); if (moved) studioSave(); };
       f.ondblclick = () => { studioTouch(); c.mix[k] = 1; SFX.music.apply(); studioSave(); openStudio(); };
     }
     const ren = $('#stRenIn'); if (ren) { ren.focus(); ren.select(); const done = () => { if (ren._done) return; ren._done = 1; const i = +ren.dataset.i, f = c.favs[i]; if (f && ren.value.trim()) { f.name = ren.value.trim().slice(0, 24); const p0 = SFX.music.piece; if (p0 && p0.seed === f.seed && !f.comp === !p0.comp) SFX.music.setName(f.name); } stEdit = -1; studioSave(); openStudio(); }; ren.onkeydown = e => { if (e.key === 'Enter') done(); if (e.key === 'Escape') { stEdit = -1; openStudio(); } }; ren.onblur = () => setTimeout(done, 0); }
@@ -21654,7 +21661,7 @@ const UI = (() => {
       const ky = $('#stKey'); if (ky && !stInCompose) ky.textContent = p.key + ' · ' + p.now + ' BPM';
       const br = $('#stBar'); if (br) br.style.width = ((p.bar + p.step / 16) / p.bars * 100) + '%';
       const se = $('#stSec'); if (se) se.textContent = M.held ? '' : M.paused ? 'Paused' : p.section;
-      if (stTab === 'shape') { const mt = M.meters(); for (const f of document.querySelectorAll('#modal .fader')) { const v = Math.min(1, Math.sqrt(mt[f.dataset.ch] || 0) * 2.6); f.firstChild.style.height = Math.round(v * 100) + '%'; } }
+      if (stTab === 'shape') { const mt = M.meters(); for (const f of document.querySelectorAll('#modal .fader')) { const v = Math.min(1, Math.sqrt(mt[f.dataset.ch] || 0) * 2.6); f.style.setProperty('--m', v.toFixed(2)); } }
       if (stTab === 'compose') { // playhead on the grid while the draft plays
         const step = p.comp && !M.paused && !M.held ? p.step : -1;
         if (step !== stStep) { for (const el of document.querySelectorAll('#cpGridBox .cell.ph')) el.classList.remove('ph'); if (step >= 0) for (const el of document.querySelectorAll(`#cpGridBox .cell[data-c="${step}"]`)) el.classList.add('ph'); stStep = step; }
