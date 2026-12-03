@@ -1783,7 +1783,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + FIT';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + NAMES';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -10505,7 +10505,7 @@ const SFX = (() => {
         bass: { kind: 'sub', line: 'long', lv: 0.15 }, pad: { kind: 'warm', lv: 0 }, keys: null, arp: null,
         lead: { kind: 'bell', grammar: 'drone', scale: 'pentmajor', lv: 0.25, oct: 79 }, mix: { rev: 1.05, revS: 5.5, echo: 0.35, div: 1.5, fb: 0.45, side: 0, tone: 12000, tape: 0.15, crackle: 0, pump: 0 } },
       lofi: { trim: 1.1, name: 'Lo-fi Hip Hop', short: 'Lo-fi', col: '#ffb877', bpm: [70, 80, 90], swing: 0.58, human: 12, form: 'song', keyR: [45, 52],
-        blurb: 'Dusty swung drums, jazz chords on a warm Rhodes, tape wobble and crackle',
+        blurb: 'Dusty swung drums, jazz chords on a warm electric piano, tape wobble and crackle',
         flavours: {
           jazzhop: { name: 'Jazzhop', hard: 0.5, modes: ['ionian', 'dorian'], loops: [C([1, 4, 0, 0], ['m', '7']), C([1, 4, 0, 3]), C([0, 5]), C([3, 2, 5, 5]), C([1, 4, 0, 5])] },
           boombap: { name: 'Boom Bap', ftrim: 0.78, hard: 0.75, modes: ['aeolian', 'dorian'], bpmX: 1.08, swing: 0.6, keys: { kind: 'piano', rhythm: 'comp', lv: 0 }, drums: { K: '90000000090000009000000009009000', S: '0000900000009000', H: '7070707070707070' }, loops: [C([0, 5], [], 2), C([0, 3, 5, 4], ['m7', 'm7', 'M7', 'm7']), C([0, 0, 5, 5], ['m', 'm7', 'M7', '6'])] }, // 6.3
@@ -10556,7 +10556,7 @@ const SFX = (() => {
         fill: 'kickdrop', bass: { kind: 'sub', line: 'deep', lv: 0.1 }, pad: { kind: 'warm', lv: 0.3 }, keys: { kind: 'stab', rhythm: 'deep', lv: 0 }, arp: null,
         lead: { kind: 'piano', grammar: 'riff', scale: 'pent', lv: 0.7, oct: 72 }, mix: { rev: 0.35, revS: 1.8, echo: 0.35, div: 0.75, fb: 0.35, side: 0.5, tone: 15000, tape: 0.1, crackle: 0, pump: 0.5 } },
       techno: { trim: 1.4, name: 'Techno', col: '#6ae2ff', bpm: [122, 128, 140], swing: 0.5, human: 0, form: 'dance', keyR: [41, 48],
-        blurb: 'Relentless kick, rims and 909 hats, parallel stabs into long echoes, or a squelching 303',
+        blurb: 'Relentless kick, rims and crisp machine hats, parallel stabs into long echoes, or a squelching acid line',
         flavours: {
           detroit: { name: 'Detroit', hard: 0.5, filterLoop: 1, modes: ['aeolian', 'dorian'], bpmX: 0.97, swing: 0.56, keys: { kind: 'stab', rhythm: 'techno', lv: 0 }, pad: { kind: 'strings', lv: 0.3 }, loops: [C([0], [], 2), C([0, 6]), C([0, 0, 3, 3]), C([0, 2], [], 2)] },
           minimal: { name: 'Dub Techno', hard: 0.35, modes: ['aeolian', 'dorian'], keys: { kind: 'stab', rhythm: 'dubtechno', lv: 0 }, drums: { C: '0000000000000000', H: '0000000000000000', P: '0040040040040000' }, mixO: { echo: 0.65, fb: 0.6, div: 0.75, rev: 0.6, revS: 5 }, loops: [C([0], [], 4), C([0, 6], [], 2)] },
@@ -10593,10 +10593,10 @@ const SFX = (() => {
         fill: 'dnb', bass: { kind: 'sub', line: 'twostep', lv: 0.1 }, pad: { kind: 'warm', lv: 0 }, keys: { kind: 'rhodes', rhythm: 'liquid', lv: 0 }, arp: null,
         lead: { kind: 'bell', grammar: 'sparse', scale: 'pent', lv: 0.55, oct: 79 }, mix: { rev: 0.55, revS: 2.6, echo: 0.3, div: 1, fb: 0.35, side: 0.35, tone: 15000, tape: 0.05, crackle: 0, pump: 0.3 } },
       chiptune: { trim: 1.2, name: 'Chiptune', short: 'Chip', col: '#ffe14d', bpm: [112, 150, 180], swing: 0.5, human: 0, form: 'song', keyR: [48, 55], chip: 1,
-        blurb: 'NES pulse leads, triangle bass and kick, noise drums, chords as fast arpeggios',
+        blurb: '8-bit pulse leads, triangle bass and kick, noise drums, chords as fast arpeggios',
         flavours: {
-          nes: { name: 'NES', hard: 0.75, modes: ['ionian', 'mixolydian', 'aeolian'], loops: [C([0, 5, 3, 4]), C([0, 4, 5, 3]), C([0, 3, 4, 0]), C([5, 6, 0, 0], ['M', 'M', 'M', 'M']), C([0, 5, 6, 0])] },
-          gameboy: { name: 'Game Boy', hard: 0.5, ftrim: 1.45, modes: ['dorian', 'aeolian', 'ionian'], bpmX: 0.85, lead: { duty: 0.125 }, bass: { kind: 'wave', line: 'chip' }, loops: [C([0, 6, 5, 6]), C([0, 3, 0, 4]), C([0, 5, 3, 4])] },
+          nes: { name: '8-bit', hard: 0.75, modes: ['ionian', 'mixolydian', 'aeolian'], loops: [C([0, 5, 3, 4]), C([0, 4, 5, 3]), C([0, 3, 4, 0]), C([5, 6, 0, 0], ['M', 'M', 'M', 'M']), C([0, 5, 6, 0])] },
+          gameboy: { name: 'Handheld', hard: 0.5, ftrim: 1.45, modes: ['dorian', 'aeolian', 'ionian'], bpmX: 0.85, lead: { duty: 0.125 }, bass: { kind: 'wave', line: 'chip' }, loops: [C([0, 6, 5, 6]), C([0, 3, 0, 4]), C([0, 5, 3, 4])] },
           speedrun: { name: 'Speedrun', hard: 0.95, modes: ['aeolian', 'harmonic'], bpmX: 1.12, lead: { duty: 0.125, grammar: 'riff' }, drums: { K: '9000900090009000', S: '0000900000009009', H: '6060606060606060' }, loops: [C([0, 3, 4, 0], ['m', 'm', 'M', 'm']), C([0, 5, 3, 4], ['m', 'M', 'm', 'M']), C([0, 0, 5, 4], ['m', 'm', 'M', 'M'])] }, // 6.3
           saveroom: { name: 'Save Room', hard: 0.15, ftrim: 0.85, modes: ['ionian', 'lydian'], bpmX: 0.62, drums: { K: '9000000000000000', S: '0000000090000000', H: '0000600000006000' }, bass: { kind: 'tri', line: 'long' }, loops: [C([0, 3], [], 2), C([0, 5, 3, 4], [], 2)] },
         },
@@ -11896,7 +11896,7 @@ const SFX = (() => {
     // root, so it follows the chords) or a melody seed for an automatic one, and a tempo.
     const MOODS = [['ionian', 'Bright'], ['lydian', 'Dreamy'], ['mixolydian', 'Bluesy'], ['dorian', 'Soulful'], ['aeolian', 'Moody'], ['phrygian', 'Dark'], ['harmonic', 'Exotic']];
     const BASSES = [['sub', 'long', 'Sub'], ['upright', 'lofi', 'Upright'], ['dub', 'dubby', 'Dub'], ['sawoct', 'octave', 'Octaves'], ['sub', 'deep', 'Deep'], ['sawoct', 'disco', 'Disco'],
-      ['organ', 'organ', 'Organ'], ['sub', 'rumble', 'Rumble'], ['acid', 'acid', 'Acid 303'], ['saw', 'rolling', 'Rolling'], ['saw', 'offbeat', 'Offbeat'], ['sub', 'twostep', 'Two-step'],
+      ['organ', 'organ', 'Organ'], ['sub', 'rumble', 'Rumble'], ['acid', 'acid', 'Acid'], ['saw', 'rolling', 'Rolling'], ['saw', 'offbeat', 'Offbeat'], ['sub', 'twostep', 'Two-step'],
       ['reese', 'reese', 'Reese'], ['tri', 'chip', 'Chip'], ['dub', 'dub', 'Dub roots'],
       ['upright', 'walk', 'Walking'], ['sawoct', 'gallop', 'Gallop'], ['wobble', 'reese', 'Wobble'], ['acid', 'rolling', 'Psy'], ['tri', 'dub', 'Chip dub']]; // 6.3: the new styles' basses
     const LEADS = [['none', 'None'], ['bell', 'Bell', 'sparse'], ['flute', 'Flute', 'sparse'], ['piano', 'Piano', 'riff'], ['theremin', 'Theremin', 'long'], ['saw', 'Saw', 'anthem'],
@@ -12073,6 +12073,7 @@ const SFX = (() => {
       compFromPiece, drumsFor, loopsFor, numerals, loopOK, triadQ, MODES, MOODS, BASSES, LEADS, DRUM_ROWS, NOTE,
       autoMel() { if (!P || !P.motifs || !P.motifs[0]) return null; const o = Array(16).fill(null); for (const n of P.motifs[0]) if (n.st < 16) { let d = n.d; while (d < 0) d += 7; while (d > 7) d -= 7; o[n.st] = d; } return o; },
       meters() { const o = {}; for (const c of CHN.concat(DRN)) o[c] = meterOf(AN[c]); return o; },
+      _flat() { if (comp) { comp.threshold.value = 0; comp.ratio.value = 1; comp.knee.value = 0; } }, /* tests: no music compressor, so a soloed part can be measured against the mix */
       get _sendMiss() { return sendMiss; }, get _sendMissBy() { return sendMissBy; }, get solo() { return solo; }, set solo(k) { solo = k || null; applyGenreMix(false); },
       spectrum(arr) { if (outAn) outAn.getByteFrequencyData(arr); },
       get energyNow() { return effE(); },
@@ -21610,7 +21611,7 @@ const UI = (() => {
     ], recipes: [
       ['Uplifting', 'Bright, chords I V vi IV, Piano or Bell lead.'],
       ['Melancholy', 'Moody, Lo-fi style, Upright bass, a sparse melody in Follow chords.'],
-      ['Menace', 'Dark, Techno or Drum & Bass, Acid 303 or Reese bass.'],
+      ['Menace', 'Dark, Techno or Drum & Bass, Acid or Reese bass.'],
       ['Floaty', 'Dreamy, a two-chord loop, Glass or Theremin lead, few drums.'],
     ] },
   };
