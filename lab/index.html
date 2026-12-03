@@ -1659,6 +1659,57 @@ body.panel-r #mdeck { top: 48px; max-width: calc(100% - min(270px, 46%) - 20px);
   .stb { width: 44px; height: 44px; } .sttr { gap: 2px; } /* 6.16 polish: 44 px on phones too (was 36) */
   .stcompose { grid-template-columns: minmax(0, 1fr); } .cpright { order: -1; } /* the grid first on small phones */
 }
+/* Dec 3 FIT (Nic: "I want everything to fit on a non scrolled page. It's not intuitive that users can scroll on these"): the Studio page
+   never scrolls. Each tab fills the body; the faders take the height that is left; only the My Tracks list scrolls, inside its own
+   box, with a fade at the bottom while there is more. On a phone on its side the title goes and the player bar is lower. */
+.card.studio > .cbody { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 6px; }
+.card.studio > .cbody > * { flex: 1 1 auto; min-height: 0; }
+.card.studio .stcol { display: flex; flex-direction: column; min-height: 0; }
+.card.studio .stlisten, .card.studio .stshape { grid-template-rows: minmax(0, 1fr); }
+.card.studio .stlisten { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
+.card.studio .stgen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card.studio .stblurb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card.studio .stfavs { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; margin-top: 4px; }
+.card.studio .stfavs.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); }
+.card.studio .stshape { grid-template-columns: minmax(0, 0.72fr) minmax(0, 2fr) minmax(0, 0.72fr); gap: 12px; }
+.card.studio .stshape.steq { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); }
+.card.studio .mixer { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.card.studio .fch { min-height: 0; }
+.card.studio .fader { height: auto; flex: 1 1 0; min-height: 56px; }
+.card.studio .mixer .mxleg { display: none; }
+@container (min-width: 400px) { .card.studio .fmute i { display: block; } }
+.card.studio .strow.stsnd { flex-direction: column; align-items: stretch; gap: 5px; margin-top: auto; } .card.studio .strow.stsnd .chip { min-height: 34px; } .card.studio .strow.stsnd .dim { font-size: 13px; line-height: 1.25; }
+.stbossp { display: flex; flex-direction: column; }
+.stbossh { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .stbossh .chip { min-height: 34px; flex: none; }
+.stbossp .stboss { grid-template-columns: repeat(5, minmax(0, 1fr)); flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(0, 1fr); max-height: 260px; } .stbossp .cpsty { min-height: 0; justify-content: center; }
+.card.studio .stcompose { padding-top: 6px; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(200px, 0.6fr) minmax(0, 1fr); gap: 12px; }
+.card.studio .stcompose.empty { display: flex; flex-direction: column; gap: 6px; } .card.studio .stcompose.empty .note { margin: 0; } .card.studio .cpgen { grid-template-columns: repeat(5, minmax(0, 1fr)); flex: none; }
+.card.studio .stcompose.empty .cpstyles { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 2px 0; }
+.card.studio .cpleft, .card.studio .cpright { display: flex; flex-direction: column; min-height: 0; }
+.cptop { display: flex; gap: 5px; margin-bottom: 4px; } .cptop .cpnamebtn { margin: 0; min-height: 34px; flex: 1 1 0; min-width: 0; width: auto; } .cptop .btn { flex: none; min-height: 34px; }
+.card.studio .cpsteps { flex: 1 1 0; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 3px; margin: 0; max-height: 290px; }
+.card.studio .cpst { padding: 1px 2px 1px 8px; min-height: 0; } .card.studio .cpst .stb { height: 100%; max-height: 32px; min-height: 20px; }
+.card.studio #cpGridBox { flex: 1 1 0; min-height: 0; display: flex; } .card.studio .cpgrid { flex: 1 1 auto; min-height: 0; max-height: 330px; }
+.card.studio .cpgrid .cprow { flex: 1 1 0; min-height: 0; } .card.studio .cpgrid .cprow.cph { flex: none; } .card.studio .cpgrid .cell { height: 100%; min-height: 12px; }
+.card.studio .cpright .sthint { margin: 4px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-height: 520px) {
+  .card.studio > .ch h2 { display: none; } .card.studio .sttabs { margin-left: 0; }
+  .card.studio > .ch { padding-bottom: 5px !important; gap: 6px; }
+  .card.studio .stnow { padding: 3px 6px; margin-top: 2px; } .card.studio #stViz { height: 40px; }
+  .card.studio .stl { margin: 4px 0 3px; }
+  .card.studio .stlisten, .card.studio .stshape { gap: 10px; }
+  .card.studio .stshape { grid-template-columns: minmax(0, 0.72fr) minmax(0, 2fr) minmax(0, 0.72fr); }
+  .card.studio > .ch .sthq { width: 36px; height: 36px; } .card.studio .stl em { white-space: nowrap; }
+  .card.studio .stshape.steq { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); }
+  .card.studio .stlisten { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .card.studio .gch { min-height: 36px; } .card.studio .stgen { gap: 5px; }
+  .card.studio .stshape .sthint { display: none; }
+  .card.studio .st2 { margin-bottom: 2px; }
+  .card.studio .mixer { padding-top: 5px; }
+  .card.studio .stcompose { grid-template-columns: minmax(190px, 0.6fr) minmax(0, 1fr); } .card.studio .cpright { order: 0; } .card.studio .cpright .sthint { display: none; }
+  .card.studio .cpst b { font-size: 15px; }
+  .card.studio .cpgt { flex-wrap: nowrap; gap: 4px; margin-bottom: 4px; } .card.studio .cpgt .chip { padding: 0 8px; white-space: nowrap; } .card.studio .cpgt .cpplay { display: none; } /* the bar above already has play and stop */
+}
 /* 6.5.2 ui652: bigger tap areas in the Music Studio and the pause menu. Invisible hit boxes reach into the gaps around each control
    (half the gap, so neighbours never overlap); the look does not change, except pause menu buttons 44 px tall on phones (were 33) */
 .sttabs .chip, .stvibe .chip, .sttr .stb { position: relative; }
@@ -1732,7 +1783,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + TERMS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + FIT';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -21252,7 +21303,7 @@ const UI = (() => {
   let stSoloed = false, studioRaf = 0, studioBack = null, stTab = 'listen', stEdit = -1, stDelArm = -1, stPaste = false, stGrid = 'drums', stTaps = [], stSig = '', stStep = -1, stSnd = -1, stInCompose = false, stRadio = null, stOverArm = false;
   const ST_FX = [['reverb', 'Reverb'], ['echo', 'Echo'], ['tape', 'Tape & Vinyl']]; /* Dec 3 prune (Nic): Pump is gone from the panel; the engine holds it at the genre's own amount */ // Nov 28: Tone went into the EQ tab
   // Dec 3 (Nic, not a musician: "Lead" told him nothing; he wants every layer adjustable): plain names with a hint, and Drums as three faders
-  const ST_CH = [['lead', 'Lead', 'the melody'], ['keys', 'Keys', 'chords'], ['pads', 'Pads', 'held chords'], ['arp', 'Arp', 'fast notes'], ['bass', 'Bass', 'low notes'], ['kick', 'Kick', 'the thump'], ['snare', 'Snare', 'and clap'], ['hats', 'Hi-hats', 'and percussion']]; /* Dec 3 (Nic: "I want this to appear professional"): studio words on the buttons, the plain words stay as hints */
+  const ST_CH = [['lead', 'Lead', 'the melody'], ['keys', 'Keys', 'chords'], ['pads', 'Pads', 'held chords'], ['arp', 'Arp', 'fast notes'], ['bass', 'Bass', 'low notes'], ['kick', 'Kick', 'the thump'], ['snare', 'Snare', 'and clap'], ['hats', 'Hi-hats', 'and perc.']]; /* Dec 3 (Nic: "I want this to appear professional"): studio words on the buttons, the plain words stay as hints */
   const mixV = (m, k) => m[k] === undefined ? 1 : m[k];
   const ST_VIBES = [['journey', 'Journey', null], ['calm', 'Calm', ['ambient', 'lofi', 'downtempo']], ['club', 'Club', ['house', 'techno', 'trance', 'dnb']], ['retro', 'Retro', ['synthwave', 'chiptune']], ['all', 'Everything', null]];
   const energyWord = v => v < 0.15 ? 'Still' : v < 0.4 ? 'Chill' : v < 0.7 ? 'Groove' : 'Peak';
@@ -21310,10 +21361,9 @@ const UI = (() => {
     }).join('');
     return `<div class="stlisten">
       <div class="stcol">
-        <div class="lbl stl">Genres <em class="dim">${stJourney() ? 'Journey: all ten, picked by the battle' : 'tap to add or remove · ▶ plays one now'}</em></div>
+        <div class="lbl stl">Genres <em class="dim">${stJourney() ? 'Journey: all ten, picked by the battle' : 'tap to add or remove'}</em></div>
         <div class="stgen"><div class="gw jw ${stJourney() ? 'on' : ''}" style="--c:#ffb23f"><button class="gch" data-act="stVibe" data-v="journey" aria-pressed="${stJourney()}">Journey</button></div>${M.GENRE_IDS.map(g => `<div class="gw ${sel.includes(g) ? 'on' : ''}" style="--c:${G5[g].col}"><button class="gch" data-act="stGenre" data-v="${g}">${esc(G5[g].short || G5[g].name)}</button></div>`).join('')}</div>
         <p class="note stblurb" id="stBlurb"><span style="color:${G5[tg].col}">${esc(G5[tg].name)}</span> ${esc(G5[tg].blurb.toLowerCase())}.</p>
-        ${stBossHTML()}
       </div>
       <div class="stcol">
         <div class="lbl stl">My Tracks <em class="dim">${c.favs.length ? c.favs.length + ' favorites' : ''}</em></div>
@@ -21326,8 +21376,7 @@ const UI = (() => {
   // play the ones you have beaten (PROF.codex.bosses counts kills).
   function stBossHTML() {
     const M = SFX.music, c = studioCfg(), on = c.bossThemes !== false, met = M.BOSS_IDS.filter(id => PROF.codex.bosses[id]);
-    return `<div class="lbl stl">Boss themes <em class="dim">${met.length} of ${M.BOSS_IDS.length} unlocked</em></div>
-      <div class="strow"><button class="chip ${on ? 'on' : ''}" data-act="stBossT" aria-pressed="${on}">Play in boss fights: ${on ? 'On' : 'Off'}</button></div>
+    return `<div class="stbossh"><div class="lbl stl">Boss themes <em class="dim">${met.length} of ${M.BOSS_IDS.length} unlocked · beat a boss to unlock its theme</em></div><button class="chip ${on ? 'on' : ''}" data-act="stBossT" aria-pressed="${on}">Play in boss fights: ${on ? 'On' : 'Off'}</button></div>
       <div class="stboss">${M.BOSS_IDS.map(id => { const T = M.BOSS_THEMES[id];
         return PROF.codex.bosses[id] ? `<button class="cpsty" style="--c:#ff4d6a" data-act="stBossP" data-v="${id}" aria-label="Play the ${esc(T.name)} theme"><b>${esc(T.name)}</b><small>${esc(T.title)}</small></button>`
           : `<button class="cpsty lockd" style="--c:#6a6584" disabled aria-label="Locked boss theme"><b>Locked</b><small>Beat this boss</small></button>`; }).join('')}</div>`;
@@ -21341,16 +21390,16 @@ const UI = (() => {
       <div class="stcol">
         <div class="lbl stl">Feel</div>
         ${slider('stEnergy', 'Energy', vis.energy, 0, 1, 0.01, energyWord(vis.energy))}
-        ${slider('stTempo', `Tempo · <span style="color:${G5[g].col}">${esc(p.comp ? 'composed' : p.boss ? 'boss theme' : G5[g].short || G5[g].name)}</span>`, bpm, p.boss ? Math.min(bpm, G5[g].bpm[0]) : G5[g].bpm[0], p.boss ? Math.max(bpm, G5[g].bpm[2]) : G5[g].bpm[2], 1, bpm + ' BPM', 0, p.comp || p.boss)}
+        ${slider('stTempo', p.comp ? 'Tempo · composed' : p.boss ? 'Tempo · boss' : 'Tempo', bpm, p.boss ? Math.min(bpm, G5[g].bpm[0]) : G5[g].bpm[0], p.boss ? Math.max(bpm, G5[g].bpm[2]) : G5[g].bpm[2], 1, bpm + ' BPM', 0, p.comp || p.boss)}
         <p class="note sthint">Energy: how full the music is. In a run the battle pushes it up and down from where you set it.${p.comp ? ' A composed track sets its tempo in Compose.' : ''}</p>
+        <div class="strow stsnd"><button class="chip" data-act="stMixReset">Reset mixer</button>${M.isSaved() ? `<button class="chip" data-act="stResave">Save mix to this track</button>` : `<span class="dim">The heart stores this mix with the track.</span>`}</div>
       </div>
       <div class="stcol">
         <div class="lbl stl">Mixer <em class="dim">tap a name to mute · hold it to solo</em></div>
         <div class="mixer">${ST_CH.map(([k, l, h]) => `<div class="fch" data-ch="${k}"><span class="fval">${Math.round(mixV(vis.mix, k) * 100)}</span><div class="fader" data-ch="${k}" style="--p:${(mixV(vis.mix, k) / 1.25).toFixed(3)}"><i class="frail"></i><i class="ffill"></i><i class="fmeter"></i><i class="fnotch"></i><i class="fknob"></i></div><button class="fmute ${vis.mute && vis.mute[k] ? 'm' : ''}" data-act="stMute" data-v="${k}"><b>${l}</b><i>${h}</i></button></div>`).join('')}<div class="mxleg">${ST_CH.map(([k, l, h]) => l + (h.startsWith('and') ? ' ' : ': ') + h).join(' · ')}</div></div>
-        <div class="strow stsnd"><button class="chip" data-act="stMixReset">Reset mixer</button>${M.isSaved() ? `<button class="chip" data-act="stResave">Save mix to this track</button><span class="dim">${esc(p.name || '')} is in My Tracks. This replaces the mix it stored.</span>` : `<span class="dim">Favorite the track (the heart) and it stores this mix. You can change it later.</span>`}</div>
       </div>
       <div class="stcol">
-        <div class="lbl stl">Effects <em class="dim">middle = the genre's own</em></div>
+        <div class="lbl stl">Effects <em class="dim">middle = genre</em></div>
         ${ST_FX.map(([k, l]) => slider('stFx_' + k, l, vis.fx[k], 0, 1, 0.01, fxWord(vis.fx[k]), 1)).join('')}
       </div></div>`;
   }
@@ -21404,17 +21453,21 @@ const UI = (() => {
     const Ld = F.lead === null ? null : Object.assign({}, G0.lead || {}, F.lead || {}); cp.lead = Ld && Ld.kind ? Ld.kind : 'none';
     cp.bpm = Math.round(G0.bpm[1] * (F.bpmX || 1));
   }
+  let stCpG = '';
   function stComposeHTML() {
     const M = SFX.music, c = studioCfg(), d = c.draft, G5 = M.GENRES;
-    if (!d) return `<div class="stcompose empty"><p class="note">Your first track starts here. Pick a style: it gives you a beat, a bassline and chords to build on. Then change anything, draw a melody, and save it to My Tracks.</p>
-      <div class="cpstyles">${cpStyles().map(([g, f]) => `<button class="cpsty" style="--c:${G5[g].col}" data-act="cpStart" data-g="${g}" data-f="${f}"><b>${esc(G5[g].short || G5[g].name)}</b><small>${esc(M.flavName(g, f))}</small></button>`).join('')}</div>
-      ${stRadio ? `<div class="strow"><button class="btn small" data-act="cpFrom">Or remix the last radio track (${esc(stRadio.name)})</button></div>` : ''}</div>`;
+    if (!d) { /* Dec 3 fit: pick a genre, then one of its four styles (the 40 tiles in one list needed a scroll) */
+      const pg = G5[stCpG] ? stCpG : (stRadio && G5[stRadio.genre] ? stRadio.genre : M.GENRE_IDS[0]);
+      return `<div class="stcompose empty"><p class="note">Your first track starts here. Pick a genre, then a style: it gives you a beat, a bassline and chords to build on.</p>
+      <div class="stgen cpgen">${M.GENRE_IDS.map(g => `<div class="gw ${g === pg ? 'on' : ''}" style="--c:${G5[g].col}"><button class="gch" data-act="cpPick" data-v="${g}">${esc(G5[g].short || G5[g].name)}</button></div>`).join('')}</div>
+      <div class="cpstyles">${cpStyles().filter(([g]) => g === pg).map(([g, f]) => `<button class="cpsty" style="--c:${G5[g].col}" data-act="cpStart" data-g="${g}" data-f="${f}"><b>${esc(G5[g].short || G5[g].name)}</b><small>${esc(M.flavName(g, f))}</small></button>`).join('')}</div>
+      ${stRadio ? `<div class="strow"><button class="btn small" data-act="cpFrom">Or remix the last radio track (${esc(stRadio.name)})</button></div>` : ''}</div>`; }
     const G0 = G5[d.genre];
     const mood = M.MOODS.find(m => m[0] === d.mode) || M.MOODS[4], bass = M.BASSES.find(b => d.bass && b[0] === d.bass[0] && b[1] === d.bass[1]), lead = M.LEADS.find(l => l[0] === d.lead) || M.LEADS[0];
     const st = (k, lab, val, col) => `<div class="cpst"><span class="lbl">${lab}</span><button class="stb" data-act="cpStep" data-k="${k}" data-v="-1" aria-label="Previous ${lab}">${svgIcon('left', 14)}</button><b ${col ? `style="color:${col}"` : ''}>${val}</b><button class="stb" data-act="cpStep" data-k="${k}" data-v="1" aria-label="Next ${lab}">${svgIcon('right', 14)}</button></div>`;
     return `<div class="stcompose">
       <div class="cpleft">
-        <button class="cpnamebtn" data-act="cpRename" aria-label="Rename track"><b>${esc(d.name || 'My Track')}</b><i data-svg="edit"></i></button>
+        <div class="cptop"><button class="cpnamebtn" data-act="cpRename" aria-label="Rename track"><b>${esc(d.name || 'My Track')}</b><i data-svg="edit"></i></button><button class="btn small ${stOverArm ? 'danger' : ''}" data-act="cpOver">${stOverArm ? 'Sure?' : 'New'}</button><button class="btn small primary cpsave" data-act="cpSave">Save</button></div>
         <div class="cpsteps">
           ${st('style', 'Style', esc((G0.short || G0.name) + ' · ' + M.flavName(d.genre, d.flav)), G0.col)}
           ${st('mood', 'Mood', mood[1])}
@@ -21424,12 +21477,11 @@ const UI = (() => {
           ${st('bass', 'Bass', bass ? bass[2] : 'Style')}
           ${st('lead', 'Lead', lead[1])}
         </div>
-        <div class="strow"><button class="btn small ${stOverArm ? 'danger' : ''}" data-act="cpOver">${stOverArm ? 'Sure? Unsaved changes go' : 'New track'}</button></div>
       </div>
       <div class="cpright">
         <div class="strow cpgt"><button class="chip ${stGrid === 'drums' ? 'on' : ''}" data-act="cpGrid" data-v="drums">Drums</button><button class="chip ${stGrid === 'melody' ? 'on' : ''}" data-act="cpGrid" data-v="melody">Melody</button>
           ${stGrid === 'melody' ? `<button class="chip ${d.melAbs ? 'on' : ''}" data-act="cpMelAbs">${d.melAbs ? 'Fixed notes' : 'Follow chords'}</button><button class="chip" data-act="cpDice"><i data-svg="dice"></i>Roll</button>${d.mel && d.mel.some(x => x !== null) ? '<button class="chip" data-act="cpMelClr">Clear</button>' : ''}` : '<button class="chip" data-act="cpDrumReset">Reset</button><button class="chip" data-act="cpDrumClr">Clear</button>'}
-          <button class="btn small ${SFX.music.held ? 'primary' : ''} cpplay" id="cpPlayB" data-act="stPause">${SFX.music.held ? 'Play' : 'Stop'}</button><button class="btn small cpsave" data-act="cpSave">Save</button></div>
+          <button class="btn small ${SFX.music.held ? 'primary' : ''} cpplay" id="cpPlayB" data-act="stPause">${SFX.music.held ? 'Play' : 'Stop'}</button></div>
         <div id="cpGridBox">${cpGridHTML()}</div>
         <p class="note sthint">${stGrid === 'melody' ? (d.melAbs ? 'Fixed notes: each row is a note of the key (named on the left) and stays put while the chords move, the way a songwriter writes a hook. Tap to place, tap again to remove.' : d.mel === null ? 'The faint notes are a rolled melody. Tap the grid to make it yours, or roll again.' : d.mel.some(x => x !== null) ? 'Your melody, one bar looping. Higher rows are higher notes; they move with the chords, so every note fits. Tap a lit square to remove it.' : 'No melody yet. Tap the grid to write one (it always fits the chords), or Roll one.') : 'One bar, looping. Each column is a step; the white column is where the track is right now. Every lit square plays: tap one to switch it on or off.'}</p>
       </div>
@@ -21492,8 +21544,8 @@ const UI = (() => {
       ['My Tracks', 'Every track you keep. The play button plays it, the pencil opens a composed track in Compose, share copies its code, ✕ deletes it (tap twice). Tap a name to rename it.'],
       ['Only my tracks', 'The radio plays your favorites in turn instead of new ones.'],
       ['Paste a code', 'Adds a friend’s TRACK code to My Tracks and plays it.'],
-      ['Boss themes', 'Each of the 13 bosses has its own theme. Beat a boss to unlock its theme here. Tap a theme to play it.'],
-      ['Play in boss fights', 'On: a boss theme plays while that boss is on the field. A short sting plays when you kill it. Then your music comes back. Off: the radio keeps playing.'],
+      ['Boss themes', 'On the Bosses tab. Each of the 13 bosses has its own theme. Beat a boss to unlock its theme there. Tap a theme to play it.'],
+      ['Play in boss fights', 'On the Bosses tab. On: a boss theme plays while that boss is on the field. A short sting plays when you kill it. Then your music comes back. Off: the radio keeps playing.'],
     ], adv: [
       ['Seeds', 'Every track grows from a seed. The same seed, genre and style always give the same chords, melody and drums, on any device. A favorite or a code is that seed plus a name, so it plays back exactly.'],
       ['Variety', 'Each genre has 4 styles. Every new track writes its own chord progression in its style, with a second one for the breakdown, its own bassline and groove around the genre’s kick and snare, its own tempo and key, and its own four-bar theme: an idea, the idea again with an open ending, a contrast, and the way home. Tracks saved before version 6.3 play exactly as before.'],
@@ -21572,19 +21624,21 @@ const UI = (() => {
       <section class="shadv"><h3 class="ssec">Advanced</h3>${dl(H.adv)}${H.recipes ? `<h3 class="ssec">Moods to try</h3>${dl(H.recipes)}` : ''}</section></div></div></div>`;
   }
   // ---- the card ----
+  let stFavTop = 0;
   function openStudio(from) {
     SFX.init(); if (from) studioBack = from;
     if (G && !G.over) G.paused = true;
     const M = SFX.music, c = M.config, p = M.piece || {}, G5 = M.GENRES, tg = p.genre && G5[p.genre] ? p.genre : 'lofi';
     if (stTab === 'compose' && !c.composer) stTab = 'listen';
-    const tabs = [['listen', 'Listen'], ['shape', 'Mix'], ['eq', 'EQ']].concat(c.composer ? [['compose', 'Compose']] : []);
+    const tabs = [['listen', 'Listen'], ['shape', 'Mix'], ['eq', 'EQ'], ['boss', 'Bosses']].concat(c.composer ? [['compose', 'Compose']] : []); /* Dec 3 (Nic: nothing in the Studio scrolls; boss themes have their own tab) */
     const prev = $('#modal .card.studio .cbody'), keep = prev ? prev.scrollTop : 0, wasTab = prev ? prev.dataset.tab : '';
     const hPrev = $('#modal .sthelp .shbody'), hKeep = hPrev && hPrev.dataset.tab === stHelp ? hPrev.scrollTop : 0;
     modal(`<div class="card studio" style="--gc:${G5[tg].col}"><div class="ch"><h2>Music Studio</h2><div class="chips sttabs">${tabs.map(([k, l]) => `<button class="chip ${stTab === k ? 'on' : ''}" data-act="stTab" data-v="${k}">${l}</button>`).join('')}</div><button class="stb sthq" data-act="stHelp" aria-label="How the Music Studio works">?</button><button class="x" data-act="stClose" aria-label="Close">✕</button>
       ${stNowHTML()}</div>
-      ${stTab === 'shape' ? stShapeHTML() : stTab === 'eq' ? stEqHTML() : stTab === 'compose' ? stComposeHTML() : stListenHTML()}</div>`, 'studio');
+      ${stTab === 'shape' ? stShapeHTML() : stTab === 'eq' ? stEqHTML() : stTab === 'compose' ? stComposeHTML() : stTab === 'boss' ? `<div class="stbossp">${stBossHTML()}</div>` : stListenHTML()}</div>`, 'studio');
     if (stHelp) { const cd = $('#modal .card.studio'); if (cd) { cd.insertAdjacentHTML('beforeend', stHelpHTML()); const hb = cd.querySelector('.shbody'); if (hb) hb.scrollTop = hKeep; } }
     const body = $('#modal .card.studio .cbody'); if (body) { body.dataset.tab = stTab; if (wasTab === stTab) body.scrollTop = keep; }
+    { const fl = $('#modal .card.studio .stfavs'); if (fl) { const fm = () => fl.classList.toggle('more', fl.scrollHeight - fl.scrollTop - fl.clientHeight > 6); fl.scrollTop = stFavTop; fm(); fl.onscroll = () => { stFavTop = fl.scrollTop; fm(); }; } } /* Dec 3 fit: the one list that scrolls keeps its place and fades at the bottom while there is more */
     if (stTab === 'compose' && !stInCompose) { stInCompose = true; enterCompose(); } else if (stTab !== 'compose' && stInCompose) { stInCompose = false; leaveCompose(); }
     const card = $('#modal .card.studio'); if (card) card.classList.toggle('composing', stTab === 'compose');
     stSig = ''; stStep = -1; stSnd = M.sndGen;
@@ -21727,6 +21781,7 @@ const UI = (() => {
         return true;
       }
       // ---- composer ----
+      case 'cpPick': stCpG = b.dataset.v; SFX.play('ui'); openStudio(); return true;
       case 'cpStart': { // a new track from a style: its beat, bassline, chords and sound, and no melody yet
         const g = b.dataset.g, f = b.dataset.f, G0 = M.GENRES[g], F = G0.flavours[f] || {};
         const n = c.favs.filter(t => t.comp).length + 1, mode = (F.modes || ['aeolian'])[0], own = (F.loops || []).find(L1 => M.loopOK(L1, mode));
