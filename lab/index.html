@@ -1539,9 +1539,6 @@ input[type=range]:active::-webkit-slider-thumb { background: #fff; transform: sc
 .gw.on { background: var(--c); }
 .gch { flex: 1; min-width: 0; border: 0; background: none; font-family: var(--f-pix); font-size: 10px; letter-spacing: 0; text-transform: uppercase; color: var(--c); padding: 0 3px; min-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gw.on .gch { color: #0b0b12; }
-.gpl { width: 40px; flex: none; border: 0; padding: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.3); color: var(--c); }
-.gw.on .gpl { color: #0b0b12; background: rgba(0, 0, 0, 0.14); }
-.gpl .svgi { width: 11px; height: 11px; }
 .stblurb { font-size: 15px; margin: 8px 0 0; }
 .stfavs { display: flex; flex-direction: column; gap: 4px; }
 .stfav { display: flex; gap: 4px; align-items: center; background: var(--panel2); padding: 3px 4px 3px 10px; box-shadow: inset 3px 0 0 var(--c); }
@@ -1664,10 +1661,9 @@ body.panel-r #mdeck { top: 48px; max-width: calc(100% - min(270px, 46%) - 20px);
 }
 /* 6.5.2 ui652: bigger tap areas in the Music Studio and the pause menu. Invisible hit boxes reach into the gaps around each control
    (half the gap, so neighbours never overlap); the look does not change, except pause menu buttons 44 px tall on phones (were 33) */
-.sttabs .chip, .stvibe .chip, .sttr .stb, .gpl { position: relative; }
+.sttabs .chip, .stvibe .chip, .sttr .stb { position: relative; }
 .sttabs .chip::after, .sttr .stb::after { content: ''; position: absolute; left: -2px; right: -2px; top: -4px; bottom: -4px; }
 .stvibe .chip::after { content: ''; position: absolute; left: -3px; right: -3px; top: -3px; bottom: -3px; }
-.gpl::after { content: ''; position: absolute; left: 0; right: -3px; top: -3px; bottom: -3px; } /* the genre name beside it clips its own overflow: no hit box there */
 .card .stack > .btn { min-height: 44px; } /* .btn's cut corners clip any hit box: the menu buttons are simply 44 px tall */
 @media (prefers-reduced-motion: reduce) { .brand h1, .entg.ready, #rotate .ph-icon { animation: none; } }
 /* v5.7 studio splash (outside #app, so sized in viewport units) */
@@ -1736,7 +1732,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + MIXER 3';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + PRUNE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -9554,7 +9550,7 @@ const SFX = (() => {
   //   A group with a source that never ends (loops, the music's own oscillators) is never reaped.
   //   If something later connects into a node that was cut, the node is plugged back in (and never cut again).
   // SFX.reaper = false switches it off (Settings > Support, a test switch); SFX.reapStats counts pairs, cuts, repairs, open groups.
-  let reapOn = (() => { try { return localStorage.getItem('entropy.reap') !== '0'; } catch (e) { return true; } })(); const RST = { pairs: 0, reaped: 0, healed: 0, skipped: 0, open: 0 };
+  let reapOn = true; /* Dec 3 prune: the Settings test switch is gone; clean-up is always on (the benchmark still sets SFX.reaper for its own run) */ const RST = { pairs: 0, reaped: 0, healed: 0, skipped: 0, open: 0 };
   function installReaper(c) {
     if (offline || typeof AudioNode === 'undefined') return;
     let turn = 1, open = false; const groups = new Map(), micro = window.queueMicrotask ? f => window.queueMicrotask(f) : f => Promise.resolve().then(f);
@@ -11904,8 +11900,8 @@ const SFX = (() => {
     function snapshot() { const c = live(); return { energy: c.energy, follow: c.follow, mix: Object.assign({}, c.mix), mute: Object.assign({}, c.mute || {}), fx: Object.assign({}, c.fx), bpm: cfg.custom && P ? c.bpm[P.g] : undefined }; }
     function loadSnd(sn, g) {
       if (!cfg.custom) { const D = JSON.parse(JSON.stringify(DEF)); Object.assign(cfg, { journey: true, genres: D.genres, energy: D.energy, follow: D.follow, mix: D.mix, mute: {}, fx: D.fx }); cfg.custom = true; }
-      for (const k of ['energy', 'follow']) if (typeof sn[k] === 'number') cfg[k] = Math.max(0, Math.min(1, sn[k]));
-      sn = mixUp(JSON.parse(JSON.stringify(sn))); if (sn.mix) Object.assign(cfg.mix, sn.mix); if (sn.fx) Object.assign(cfg.fx, sn.fx); cfg.mute = Object.assign({}, sn.mute || {});
+      for (const k of ['energy']) if (typeof sn[k] === 'number') cfg[k] = Math.max(0, Math.min(1, sn[k])); /* Dec 3 prune (Nic): Follow, Pump and Song length have no control any more: Follow is 1, Pump the genre's own (0.5), length standard */
+      sn = mixUp(JSON.parse(JSON.stringify(sn))); if (sn.mix) Object.assign(cfg.mix, sn.mix); if (sn.fx) Object.assign(cfg.fx, sn.fx); cfg.fx.pump = 0.5; cfg.follow = 1; cfg.mute = Object.assign({}, sn.mute || {});
       if (sn.bpm && g) cfg.bpm[g] = sn.bpm;
       sndGen++;
     }
@@ -17369,6 +17365,8 @@ function hydrateIcons(root) {
 function studioMig(st) {
   st = st && typeof st === 'object' ? st : {};
   if (!st.cmpV) { st.composer = true; st.cmpV = 1; }
+  /* Dec 3 prune (Nic approved): Follow battle, Pump and Song length have no control any more, so a stored value goes back to the default */
+  st.follow = 1; st.length = 'standard'; if (st.fx && typeof st.fx === 'object') st.fx.pump = 0.5;
   return st;
 }
 // ---------------- Saves ----------------
@@ -21189,7 +21187,6 @@ const UI = (() => {
         + (inRun ? '' : row('Benchmark', 'A heavy late-game field, measured for sound and speed. 2 minutes, or a 10 minute soak', `<button class="btn small" data-act="benchRun">2 min</button><button class="btn small" data-act="benchSoak">10 min</button><button class="btn small" data-act="benchAuto">Events</button>${Bench.has() ? '<button class="btn small" data-act="benchOpen">Results</button>' : ''}`))
         + (inRun ? '' : row('Real-wave test', 'Real waves from Wave 40, safeguards off and on. 4 minutes, or 30 minutes with the phone left alone', `<button class="btn small" data-act="benchReal">Wave 40</button><button class="btn small" data-act="benchRSoak">30 min</button>`)) // 6.16.1 test tools (DRAFT text)
         + (inRun ? '' : row('Late-game test', 'Real waves from Wave 55 at 3x for 30 minutes. Leave the phone alone. Shows where the time goes and how warm the phone gets', `<button class="btn small" data-act="benchLate">Wave 55</button>`)) // Nov 27 (DRAFT text)
-        + row('Sound clean-up', SFX.reaper ? 'On: finished sounds are unplugged at once (test)' : 'Off: the old way', `<button class="btn small" data-act="reapSet">${SFX.reaper ? 'Turn off' : 'Turn on'}</button>`) // 6.16.1 test switch (DRAFT text)
         + sec('About')
         + row('Legal', '© 2026 Nic Carter (Nigel Industries)', '<button class="btn small" data-act="legal">Read</button>'),
       sound: sec('Volume')
@@ -21253,7 +21250,7 @@ const UI = (() => {
   // Compose (hidden; tap the visualizer five times): build a track from parts. Everything persists in PROF.settings.studio
   // (it is SFX.music.config): custom genres/mix, favs (each remembers its sound, composed ones carry their comp), draft, composer.
   let stSoloed = false, studioRaf = 0, studioBack = null, stTab = 'listen', stEdit = -1, stDelArm = -1, stPaste = false, stGrid = 'drums', stTaps = [], stSig = '', stStep = -1, stSnd = -1, stInCompose = false, stRadio = null, stOverArm = false;
-  const ST_FX = [['reverb', 'Reverb'], ['echo', 'Echo'], ['tape', 'Tape & Vinyl'], ['pump', 'Pump']]; // Nov 28: Tone went into the EQ tab
+  const ST_FX = [['reverb', 'Reverb'], ['echo', 'Echo'], ['tape', 'Tape & Vinyl']]; /* Dec 3 prune (Nic): Pump is gone from the panel; the engine holds it at the genre's own amount */ // Nov 28: Tone went into the EQ tab
   // Dec 3 (Nic, not a musician: "Lead" told him nothing; he wants every layer adjustable): plain names with a hint, and Drums as three faders
   const ST_CH = [['lead', 'Melody', 'the tune'], ['keys', 'Chords', 'short chords'], ['pads', 'Long notes', 'held chords'], ['arp', 'Fast notes', 'quick patterns'], ['bass', 'Bass', 'low notes'], ['kick', 'Kick', 'the thump'], ['snare', 'Snare', 'and clap'], ['hats', 'Hats', 'and percussion']];
   const mixV = (m, k) => m[k] === undefined ? 1 : m[k];
@@ -21314,7 +21311,7 @@ const UI = (() => {
     return `<div class="stlisten">
       <div class="stcol">
         <div class="lbl stl">Genres <em class="dim">${stJourney() ? 'Journey: all ten, picked by the battle' : 'tap to add or remove · ▶ plays one now'}</em></div>
-        <div class="stgen"><div class="gw jw ${stJourney() ? 'on' : ''}" style="--c:#ffb23f"><button class="gch" data-act="stVibe" data-v="journey" aria-pressed="${stJourney()}">Journey</button></div>${M.GENRE_IDS.map(g => `<div class="gw ${sel.includes(g) ? 'on' : ''}" style="--c:${G5[g].col}"><button class="gch" data-act="stGenre" data-v="${g}">${esc(G5[g].short || G5[g].name)}</button><button class="gpl" data-act="stPlayG" data-v="${g}" aria-label="Play ${esc(G5[g].name)} now" data-svg="play"></button></div>`).join('')}</div>
+        <div class="stgen"><div class="gw jw ${stJourney() ? 'on' : ''}" style="--c:#ffb23f"><button class="gch" data-act="stVibe" data-v="journey" aria-pressed="${stJourney()}">Journey</button></div>${M.GENRE_IDS.map(g => `<div class="gw ${sel.includes(g) ? 'on' : ''}" style="--c:${G5[g].col}"><button class="gch" data-act="stGenre" data-v="${g}">${esc(G5[g].short || G5[g].name)}</button></div>`).join('')}</div>
         <p class="note stblurb" id="stBlurb"><span style="color:${G5[tg].col}">${esc(G5[tg].name)}</span> ${esc(G5[tg].blurb.toLowerCase())}.</p>
         ${stBossHTML()}
       </div>
@@ -21344,12 +21341,8 @@ const UI = (() => {
       <div class="stcol">
         <div class="lbl stl">Feel</div>
         ${slider('stEnergy', 'Energy', vis.energy, 0, 1, 0.01, energyWord(vis.energy))}
-        ${slider('stFollow', 'Follow battle', vis.follow, 0, 1, 0.01, Math.round(vis.follow * 100) + '%')}
         ${slider('stTempo', `Tempo · <span style="color:${G5[g].col}">${esc(p.comp ? 'composed' : p.boss ? 'boss theme' : G5[g].short || G5[g].name)}</span>`, bpm, p.boss ? Math.min(bpm, G5[g].bpm[0]) : G5[g].bpm[0], p.boss ? Math.max(bpm, G5[g].bpm[2]) : G5[g].bpm[2], 1, bpm + ' BPM', 0, p.comp || p.boss)}
-        <div class="st2"><span>Song length</span><output>${{ short: 'about 1 min', standard: 'about 3 min', long: 'about 5 min' }[c.length || 'standard']}</output></div>
-        <div class="strow stlen">${[['short', 'Short'], ['standard', 'Standard'], ['long', 'Long']].map(([k, l]) => `<button class="chip ${(c.length || 'standard') === k ? 'on' : ''}" data-act="stLen" data-v="${k}">${l}</button>`).join('')}</div>
-        <p class="note sthint">Energy: how full the music is. Follow: how much the battle pushes it. Length: Short changes song often; Standard plays a full radio edit (intro, build, drop, outro); Long an extended mix.${p.comp ? ' A composed track sets its tempo in Compose.' : ''}</p>
-        <button class="btn small" data-act="stReset">Reset sound</button>
+        <p class="note sthint">Energy: how full the music is. In a run the battle pushes it up and down from where you set it.${p.comp ? ' A composed track sets its tempo in Compose.' : ''}</p>
       </div>
       <div class="stcol">
         <div class="lbl stl">Mixer <em class="dim">tap a name to mute · hold it to hear that part alone</em></div>
@@ -21366,15 +21359,16 @@ const UI = (() => {
   const ST_EQP = [['flat', 'Flat', [0, 0, 0, 0, 0]], ['phone', 'Phone speaker', [-4, 2, 1, 2, 0]], ['head', 'Headphones', [2, 0, -1, 1, 2]], ['bass', 'Bass boost', [6, 3, 0, 0, 0]], ['warm', 'Warm', [2, 2, 0, -2, -3]], ['bright', 'Bright', [-1, 0, 0, 3, 4]]];
   const dbWord = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' dB';
   const eqPresetOf = a => { const P = ST_EQP.find(x => x[2].every((v, i) => v === ((a || [])[i] || 0))); return P ? P[0] : ''; };
+  let stEqC = false; /* Dec 3 prune (Nic): the five band sliders show only for Custom, or when the EQ matches no preset */
   function stEqHTML() {
     const a = SFX.eq, pn = eqPresetOf(a);
     return `<div class="stshape steq">
       <div class="stcol">
         <div class="lbl stl">Presets</div>
-        <div class="strow steqp">${ST_EQP.map(([k, l]) => `<button class="chip ${pn === k ? 'on' : ''}" data-act="stEqP" data-v="${k}">${l}</button>`).join('')}</div>
-        <p class="note sthint">The EQ shapes the music for your speaker or headphones. It changes every song, and it does not change the sound effects. Your setting stays when you reset the sound.</p>
+        <div class="strow steqp">${ST_EQP.map(([k, l]) => `<button class="chip ${pn === k && !stEqC ? 'on' : ''}" data-act="stEqP" data-v="${k}">${l}</button>`).join('')}<button class="chip ${stEqC || !pn ? 'on' : ''}" data-act="stEqC">Custom</button></div>
+        <p class="note sthint">The EQ shapes the music for your speaker or headphones. It changes every song, and it does not change the sound effects. Your setting stays when you reset the Studio.</p>
       </div>
-      <div class="stcol">
+      <div class="stcol" ${stEqC || !pn ? '' : 'hidden'}>
         <div class="lbl stl">Bands <em class="dim">middle = no change</em></div>
         ${ST_EQ.map(([l, f], i) => `<label class="st2"><span>${l} <em class="dim">${f}</em></span><output id="stEq_${i}V">${dbWord(a[i])}</output><span class="rng mid"><input id="stEq_${i}" type="range" min="-12" max="12" step="1" value="${a[i]}"></span></label>`).join('')}
       </div></div>`;
@@ -21494,7 +21488,7 @@ const UI = (() => {
       ['Keep (the heart)', 'Adds the song to My Tracks with your current sound. Tap again to take it out.'],
       ['Share', 'Copies a track code for the song playing.'],
       ['Journey', 'The first chip in Genres. Journey plays all ten genres, picked to match the battle: a quiet field gets the slow genres, a hard fight the fast ones, and no genre comes back until three others have played. Tap a genre to pick it alone; tap more to add them. Tap Journey again to go back.'],
-      ['Genres', 'Tap one to add it to the rotation or take it out (one always stays on). A genre you add plays at once. Its play button plays one song of that genre now without changing the list.'],
+      ['Genres', 'Tap one to add it to the radio; it plays at once. Tap it again to take it out (one always stays on). Tap the only genre that is on to hear a new song of it.'],
       ['My Tracks', 'Every song you keep. The play button plays it, the pencil opens a composed song in Compose, share copies its code, ✕ deletes it (tap twice). Tap a name to rename it.'],
       ['Only my tracks', 'The radio plays your kept songs in turn instead of new ones.'],
       ['Paste a code', 'Adds a friend’s TRACK code to My Tracks and plays it.'],
@@ -21504,40 +21498,38 @@ const UI = (() => {
       ['Seeds', 'Every song grows from a seed. The same seed, genre and style always give the same chords, melody and drums, on any device. A kept song or a code is that seed plus a name, so it plays back exactly.'],
       ['Variety', 'Each genre has 4 styles. Every new song writes its own chord progression in its style, with a second one for the breakdown, its own bassline and groove around the genre’s kick and snare, its own tempo and key, and its own four-bar theme: an idea, the idea again with an open ending, a contrast, and the way home. Songs kept before version 6.3 play exactly as before.'],
       ['Sound', 'Each new song also has a sound of its own, named next to the genre: Velvet (soft, dark, roomy), Crisp (quick and clear), Wide (thick and spacious), Close (dry and up front) or Tape (warm and a little worn). No name: the style’s own sound. Some songs also change the line-up: no pads, keys or arp up front, the lead featured, or drums cut back to kick and snare.'],
-      ['Likes keep the sound', 'Keeping a song also stores your sound: Energy, Follow, the mixer, mutes, effects and that genre’s tempo. Playing it brings that sound back, so your Shape sliders move to match.'],
+      ['Likes keep the sound', 'Keeping a song also stores your sound: Energy, the mixer, mutes, effects and that genre’s tempo. Playing it brings that sound back, so your Shape sliders move to match.'],
       ['Likes on the battlefield', 'The heart on the Music deck (tap the Music tile at the top of the left rail) keeps the song playing into the same My Tracks list.'],
       ['Build a playlist', 'Keep songs as they come up, rename and delete to taste, then turn on Only my tracks. My Tracks holds 80; past that the oldest drops off.'],
-      ['Starting sound', 'The Studio starts on Journey with every genre at its own tempo and every effect at the genre’s own amount. Shape › Reset sound goes back to that.'],
+      ['Starting sound', 'The Studio starts on Journey with every genre at its own tempo and every effect at the genre’s own amount. Reset everything, on the Shape page of this help, goes back to that.'],
       ['Boss fights', 'With Play in boss fights on, the theme of the first boss on the field plays. A new boss phase moves the theme to its Final section, 1 semitone higher. After the kill, your song continues from the section it was in. If it was near its end, a new song starts.'],
       ['Boss fights, switch off', 'During a boss, new songs avoid major keys. The default mix also switches to Trip Hop.'],
       ['Keep a boss theme', 'The heart works on a boss theme too. The theme then plays in My Tracks like any song. In Compose, boss themes do not stop your song.'],
     ] },
     shape: { rows: [
       ['Energy', 'How full the music is: Still, Chill, Groove, Peak. Every new song keeps its drums, bass, chords and melody. Low energy plays them softly and leaves out the extra parts; high energy brings in more parts and picks the harder styles of each genre.'],
-      ['Follow battle', 'How much the fight moves Energy. At 100% a quiet moment pulls it down and a boss wave pushes it up. At 0% the music stays where you set it. In the hangar the music always plays at your Energy.'],
       ['Tempo', 'BPM for the genre playing now. Each genre keeps its own. The slider is grayed out for composed songs and boss themes. They carry their own tempo.'],
-      ['Song length', 'Short changes song about every minute. Standard is a radio edit (intro, build, drop, outro), about 3 minutes. Long is an extended mix, about 5. The song playing takes the new shape at once.'],
-      ['Reset sound', 'Back to the default mix. Keeps My Tracks, your Compose song, the song length and the boss theme switch.'],
+      ['Reset everything', 'The button below. Back to Journey and the default sound: Energy, Tempo, the mixer and the effects. Keeps My Tracks, your Compose song, the EQ and the boss theme switch.'],
       ['Mixer', 'One fader for each part of the song, up to 125%: Melody (the tune), Chords, Long notes (held chords behind the song), Fast notes (quick repeating patterns), Bass, Kick, Snare and clap, Hats and percussion. Drag anywhere in the column of a fader, up or down; the handle follows your finger from where it is. The number above is the level; the handle catches at 100 (the line across), and a double-tap sets 100. Tap a name to mute that part. Hold a name to hear that part alone. The bright bar in the rail is the live level of that part.'],
       ['Reset mixer', 'Sets every fader to 100 and clears every mute. It changes nothing else: Energy, Tempo, effects and EQ stay. A song in My Tracks keeps the sound it stored until you press Save sound to this song.'],
       ['Save sound to this song', 'When the song that is playing is in My Tracks, this button under the mixer stores the sound as it is now with that song: the mixer, mutes, Energy and effects.'],
-      ['Effects', 'Reverb, Echo, Tape & Vinyl and Pump. The middle is the genre’s own amount; left takes it down to off, right adds up to double. Pump makes the music duck on each kick. For darker or brighter music, use the EQ tab.'],
+      ['Effects', 'Reverb, Echo, and Tape & Vinyl. The middle is the genre’s own amount; left takes it down to off, right adds up to double. For darker or brighter music, use the EQ tab.'],
     ], adv: [
-      ['Energy plus Follow', 'In a run the music plays at Energy, plus Follow times how hard the battle is, so a boss wave sounds fuller. In the hangar it plays at Energy alone.'],
-      ['Composed songs', 'A composed song always plays every part you wrote. Energy and Follow shape the radio’s songs, not yours.'],
-      ['Boss themes', 'A boss theme never plays below Groove. Energy and Follow push it higher. Each boss phase adds more.'],
+      ['Energy and the battle', 'In a run the music plays at Energy, plus how hard the battle is, so a quiet moment sounds lighter and a boss wave fuller. In the hangar it plays at Energy alone.'],
+      ['Composed songs', 'A composed song always plays every part you wrote. Energy shapes the radio’s songs, not yours.'],
+      ['Boss themes', 'A boss theme never plays below Groove. Energy pushes it higher. Each boss phase adds more.'],
       ['Mute to compare', 'A muted part comes back at its old level, so muting is quicker than dragging a fader down and back.'],
       ['Keep after shaping', 'A kept song saves this whole panel. Set the sound first, then press the heart.'],
     ], recipes: [
-      ['Focus', 'Calm vibe, Energy at Chill, Follow 0%, Reverb and Tape & Vinyl right of middle, Pump off.'],
-      ['Tension', 'Club vibe, Follow 100%, Pump up, Echo down. Boss waves hit hardest.'],
+      ['Focus', 'Ambient and Lo-fi only, Energy at Chill, Reverb and Tape & Vinyl right of middle.'],
+      ['Tension', 'Techno, Trance and DnB only, Energy at Peak, Echo down. Boss waves hit hardest.'],
       ['Night drive', 'Synthwave only, Energy at Groove, Echo and Reverb right of middle.'],
       ['Console', 'Chiptune only, Reverb and Tape & Vinyl off for a dry 8-bit sound.'],
     ] },
     eq: { rows: [
       ['Presets', 'Flat changes nothing. Phone speaker cuts the deep bass a phone cannot play and lifts the parts it can. Headphones adds a little bass and air. Bass boost, Warm and Bright do what they say.'],
-      ['Bands', 'Five sliders, from deep bass on top to air at the bottom. Right adds up to 12 dB, left takes up to 12 dB away. The middle is no change.'],
-      ['Music only', 'The EQ shapes the music, not the sound effects. It works on every song, and Reset sound keeps it.'],
+      ['Custom', 'Tap Custom for five sliders, from deep bass on top to air at the bottom. Right adds up to 12 dB, left takes up to 12 dB away. The middle is no change.'],
+      ['Music only', 'The EQ shapes the music, not the sound effects. It works on every song, and Reset everything keeps it.'],
     ], adv: [
       ['Loudness', 'A boost turns the music down a little first, so a big boost does not distort.'],
       ['Small steps', 'A few dB is usually enough. Cut what is too much before you boost what is missing.'],
@@ -21576,7 +21568,7 @@ const UI = (() => {
     return `<div class="sthelp" role="dialog" aria-label="How the Music Studio works"><div class="shh"><b>How it works</b>
       <div class="chips sttabs">${[['listen', 'Listen'], ['shape', 'Shape'], ['eq', 'EQ'], ['compose', 'Compose']].map(([v, l]) => `<button class="chip ${k === v ? 'on' : ''}" data-act="stHelpTab" data-v="${v}">${l}</button>`).join('')}</div>
       <button class="stb shx" data-act="stHelpX" aria-label="Back to the Studio">✕</button></div>
-      <div class="shbody" data-tab="${k}"><div class="shcols"><section><h3 class="ssec">Controls</h3>${dl(H.rows)}</section>
+      <div class="shbody" data-tab="${k}"><div class="shcols"><section><h3 class="ssec">Controls</h3>${dl(H.rows)}${k === 'shape' ? '<button class="btn small" data-act="stReset">Reset everything</button>' : ''}</section>
       <section class="shadv"><h3 class="ssec">Advanced</h3>${dl(H.adv)}${H.recipes ? `<h3 class="ssec">Moods to try</h3>${dl(H.recipes)}` : ''}</section></div></div></div>`;
   }
   // ---- the card ----
@@ -21598,7 +21590,6 @@ const UI = (() => {
     stSig = ''; stStep = -1; stSnd = M.sndGen;
     const bind = (id, fn, label) => { const el = $('#' + id); if (!el) return; el.oninput = () => { studioTouch(); fn(+el.value); const v = $('#' + id + 'V'); if (v && label) v.textContent = label(+el.value); SFX.music.apply(); }; el.onchange = studioSave; };
     bind('stEnergy', v => c.energy = v, energyWord);
-    bind('stFollow', v => c.follow = v, v => Math.round(v * 100) + '%');
     bind('stTempo', v => { const g = (M.piece || {}).genre; if (g) c.bpm[g] = v; }, v => v + ' BPM');
     for (const [k] of ST_FX) bind('stFx_' + k, v => c.fx[k] = v, fxWord);
     for (let i = 0; i < ST_EQ.length; i++) { const el = $('#stEq_' + i); if (!el) continue; // Nov 28: the Music EQ is a listening setting, saved apart from the studio's sound
@@ -21693,7 +21684,7 @@ const UI = (() => {
       case 'stGenre': {
         studioTouch();
         const g = b.dataset.v; if (c.journey) { c.journey = false; c.genres = [g]; } // Nov 28: with Journey on, tapping a genre picks that genre alone (no genre was lit)
-        else if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); }
+        else if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); else { stPlayNow({ genre: g }); openStudio(); return true; } } /* Dec 3 prune: the play arrow is gone; a tap on the only genre plays a new song of it */
         else c.genres = c.genres.concat([g]);
         M.apply(); studioSave();
         // a newly picked genre should be heard right away
@@ -21701,11 +21692,10 @@ const UI = (() => {
         else if (M.piece && !c.genres.includes(M.piece.genre)) stPlayNow();
         openStudio(); return true;
       }
-      case 'stPlayG': { const g = b.dataset.v; stPlayNow({ genre: g }); toast('NOW PLAYING', M.GENRES[g].name, M.GENRES[g].col); return true; }
       case 'stBossP': { const id = b.dataset.v, T = M.BOSS_THEMES[id]; if (!T || !PROF.codex.bosses[id]) return true; stPlayNow({ boss: id }); toast('NOW PLAYING', `${T.title} · ${T.name}`, '#ff4d6a'); return true; }
       case 'stBossT': { c.bossThemes = c.bossThemes === false; studioSave(); openStudio(); return true; }
-      case 'stLen': M.setLength(b.dataset.v); studioSave(); SFX.play('ui'); openStudio(); return true;
-      case 'stEqP': { const P = ST_EQP.find(x => x[0] === b.dataset.v); if (P) { SFX.setEQ(P[2]); PROF.settings.eq = SFX.eq; Save.save(); SFX.play('ui'); openStudio(); } return true; }
+      case 'stEqC': stEqC = true; SFX.play('ui'); openStudio(); return true;
+      case 'stEqP': { const P = ST_EQP.find(x => x[0] === b.dataset.v); if (P) { stEqC = false; SFX.setEQ(P[2]); PROF.settings.eq = SFX.eq; Save.save(); SFX.play('ui'); openStudio(); } return true; }
       case 'stMixReset': { studioTouch(); for (const [k] of ST_CH) c.mix[k] = 1; c.mix.drums = 1; c.mute = {}; SFX.music.solo = null; SFX.music.apply(); studioSave(); SFX.play('ui'); openStudio(); toast('MIXER RESET', 'Every part at 100, nothing muted', '#ffb238'); return true; } /* Dec 3 (Nic): one tap back to the defaults; the kept song keeps its stored sound until Save sound */
       case 'stResave': { const f = M.resave(); if (f) { studioSave(); toast('SOUND SAVED', f.name + ' · mixer, mutes, Energy and effects', '#ff5fa8'); } return true; }
       case 'stMute': if (stSoloed) { stSoloed = false; return true; } studioTouch(); c.mute[b.dataset.v] = !c.mute[b.dataset.v]; b.classList.toggle('m', !!c.mute[b.dataset.v]); M.apply(); studioSave(); return true;
@@ -21729,7 +21719,7 @@ const UI = (() => {
       case 'stCodeGo': { const v = ($('#stCode') || {}).value || ''; readTrackCode(v).then(f => { if (!f) { toast('TRACK CODE', 'That code could not be read', '#ff4d6a', true, 'tip'); return; } const t = M.addTrack(f); if (t) { stPaste = false; studioSave(); stPlayNow(t); toast('TRACK ADDED', t.name + ' · playing now', '#ff5fa8'); openStudio(); } }); return true; }
       case 'stEditT': { const f = c.favs[+b.dataset.v]; if (f && f.comp) { c.draft = Object.assign(JSON.parse(JSON.stringify(f.comp)), { name: f.name }); stTab = 'compose'; studioSave(); M.editing = true; M.compose(c.draft); openStudio(); } return true; }
       case 'stFavOnly': studioTouch(); c.favOnly = !c.favOnly; studioSave(); if (c.favOnly) stPlayNow(); openStudio(); return true;
-      case 'stReset': { const keepK = { favs: c.favs, calmBpm: c.calmBpm, draft: c.draft, composer: c.composer, length: c.length, bossThemes: c.bossThemes }; M.setConfig(keepK); PROF.settings.studio = M.config; studioSave(); stPlayNow(); openStudio(); return true; }
+      case 'stReset': { const keepK = { favs: c.favs, calmBpm: c.calmBpm, draft: c.draft, composer: c.composer, length: c.length, bossThemes: c.bossThemes }; M.setConfig(keepK); PROF.settings.studio = M.config; studioSave(); stPlayNow(); stHelp = null; openStudio(); toast('STUDIO RESET', 'Journey, every genre, the default sound', '#ffb238'); return true; }
       case 'stViz': { // the hidden door: five taps on the visualizer
         if (c.composer) return true;
         const now = performance.now(); stTaps = stTaps.filter(t => now - t < 2500); stTaps.push(now);
@@ -22205,7 +22195,6 @@ const UI = (() => {
       case 'benchReal': closeModal(); Bench.start('real'); break;
       case 'benchRSoak': closeModal(); Bench.start('rsoak'); break;
       case 'benchLate': closeModal(); Bench.start('late'); break;
-      case 'reapSet': { SFX.reaper = !SFX.reaper; try { localStorage.setItem('entropy.reap', SFX.reaper ? '1' : '0'); } catch (e) {} openSettings(); break; }
       case 'benchOpen': Bench.open(); break;
       case 'benchCopy': Bench.copy(); break;
       case 'fineSet': { try { localStorage.setItem('entropy.fine', FINE > 1 ? '1' : '1.5'); } catch (e) {} location.reload(); break; }
@@ -22226,7 +22215,7 @@ const UI = (() => {
           const P = Save.merge(JSON.parse(decodeURIComponent(escape(atob(raw.slice(5))))));
           P.runSnap = null; PROF = P; tidyCaps(); { const mw = migrateWeb(); if (mw) UI.toast(...talentsToast(mw)); } Save.save(); closeModal(); renderHangar(); Tree.refresh(); // 6.0: an old save code gets the talents migration now, not on next launch
           SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.uiFrom(PROF.settings); SFX.setMono(!!PROF.settings.mono); SFX.setEQ(PROF.settings.eq); silentApply();
-  SFX.setSoundtrack(PROF.settings.soundtrack || 'ec'); SFX.music.setConfig(PROF.settings.studio); PROF.settings.studio = SFX.music.config; SFX.music.setBaseBpm(PROF.settings.bpm || 72);
+  SFX.setSoundtrack(PROF.settings.soundtrack || 'ec'); SFX.music.setConfig(studioMig(PROF.settings.studio)); PROF.settings.studio = SFX.music.config; SFX.music.setBaseBpm(PROF.settings.bpm || 72);
           toast('SAVE IMPORTED', `Level ${profLevel().level} · Best Wave ${PROF.bestWave || 0}`, '#59f0b4');
         } catch (e) { toast('INVALID CODE', 'Make sure the full code was pasted', '#ff4d6a', 1); }
         break;
