@@ -1584,7 +1584,7 @@ input[type=range]:active::-webkit-slider-thumb { background: #fff; transform: sc
 .fmute { font-family: var(--f-pix); font-size: 7px; text-transform: uppercase; background: var(--panel2); border: 0; width: 100%; min-height: 30px; padding: 0 1px; box-shadow: inset 0 0 0 1px var(--line2); overflow: hidden; }
 .fmute.m { background: var(--bad); color: #1a0008; box-shadow: none; text-decoration: line-through; }
 .fmute { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 38px; line-height: 1.1; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } .fmute b { font-weight: normal; } .fmute i { font-style: normal; font-family: var(--f-ui, inherit); font-size: 8px; text-transform: none; opacity: 0.6; letter-spacing: 0; white-space: nowrap; }
-.fmute.solo { background: var(--amber); color: #1a1000; box-shadow: none; } .strow.stsnd { align-items: center; gap: 8px; margin-top: 6px; } .strow.stsnd .dim { font-size: 11px; }
+.fmute.solo { background: var(--amber); color: #1a1000; box-shadow: none; } .strow.stsnd { align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; } .strow.stsnd .chip { white-space: nowrap; } .strow.stsnd .dim { font-size: 11px; }
 .mixer { container-type: inline-size; } .mixer .mxleg { grid-column: 1 / -1; font-size: 10px; line-height: 1.35; color: var(--dim, #8a90b0); padding: 2px 3px 0; } .fmute i { display: none; }
 @container (min-width: 540px) { .fmute i { display: block; } .mixer .mxleg { display: none; } }
 /* v5.5.14 music: a tile in the dead space at the top of the left rail with a live five-bar equalizer in the genre's colour;
@@ -1736,7 +1736,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + MIXER 2';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + MIXER 3';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -21354,7 +21354,7 @@ const UI = (() => {
       <div class="stcol">
         <div class="lbl stl">Mixer <em class="dim">tap a name to mute · hold it to hear that part alone</em></div>
         <div class="mixer">${ST_CH.map(([k, l, h]) => `<div class="fch" data-ch="${k}"><span class="fval">${Math.round(mixV(vis.mix, k) * 100)}</span><div class="fader" data-ch="${k}" style="--p:${(mixV(vis.mix, k) / 1.25).toFixed(3)}"><i class="frail"></i><i class="ffill"></i><i class="fmeter"></i><i class="fnotch"></i><i class="fknob"></i></div><button class="fmute ${vis.mute && vis.mute[k] ? 'm' : ''}" data-act="stMute" data-v="${k}"><b>${l}</b><i>${h}</i></button></div>`).join('')}<div class="mxleg">${ST_CH.map(([k, l, h]) => l + (h.startsWith('and') ? ' ' : ': ') + h).join(' · ')}</div></div>
-        <div class="strow stsnd">${M.isSaved() ? `<button class="chip" data-act="stResave">Save sound to this song</button><span class="dim">${esc(p.name || '')} is in My Tracks. This replaces the sound it stored.</span>` : `<span class="dim">Keep the song (the heart) and it stores this sound. You can change it later.</span>`}</div>
+        <div class="strow stsnd"><button class="chip" data-act="stMixReset">Reset mixer</button>${M.isSaved() ? `<button class="chip" data-act="stResave">Save sound to this song</button><span class="dim">${esc(p.name || '')} is in My Tracks. This replaces the sound it stored.</span>` : `<span class="dim">Keep the song (the heart) and it stores this sound. You can change it later.</span>`}</div>
       </div>
       <div class="stcol">
         <div class="lbl stl">Effects <em class="dim">middle = the genre's own</em></div>
@@ -21519,6 +21519,7 @@ const UI = (() => {
       ['Song length', 'Short changes song about every minute. Standard is a radio edit (intro, build, drop, outro), about 3 minutes. Long is an extended mix, about 5. The song playing takes the new shape at once.'],
       ['Reset sound', 'Back to the default mix. Keeps My Tracks, your Compose song, the song length and the boss theme switch.'],
       ['Mixer', 'One fader for each part of the song, up to 125%: Melody (the tune), Chords, Long notes (held chords behind the song), Fast notes (quick repeating patterns), Bass, Kick, Snare and clap, Hats and percussion. Drag anywhere in the column of a fader, up or down; the handle follows your finger from where it is. The number above is the level; the handle catches at 100 (the line across), and a double-tap sets 100. Tap a name to mute that part. Hold a name to hear that part alone. The bright bar in the rail is the live level of that part.'],
+      ['Reset mixer', 'Sets every fader to 100 and clears every mute. It changes nothing else: Energy, Tempo, effects and EQ stay. A song in My Tracks keeps the sound it stored until you press Save sound to this song.'],
       ['Save sound to this song', 'When the song that is playing is in My Tracks, this button under the mixer stores the sound as it is now with that song: the mixer, mutes, Energy and effects.'],
       ['Effects', 'Reverb, Echo, Tape & Vinyl and Pump. The middle is the genre’s own amount; left takes it down to off, right adds up to double. Pump makes the music duck on each kick. For darker or brighter music, use the EQ tab.'],
     ], adv: [
@@ -21705,6 +21706,7 @@ const UI = (() => {
       case 'stBossT': { c.bossThemes = c.bossThemes === false; studioSave(); openStudio(); return true; }
       case 'stLen': M.setLength(b.dataset.v); studioSave(); SFX.play('ui'); openStudio(); return true;
       case 'stEqP': { const P = ST_EQP.find(x => x[0] === b.dataset.v); if (P) { SFX.setEQ(P[2]); PROF.settings.eq = SFX.eq; Save.save(); SFX.play('ui'); openStudio(); } return true; }
+      case 'stMixReset': { studioTouch(); for (const [k] of ST_CH) c.mix[k] = 1; c.mix.drums = 1; c.mute = {}; SFX.music.solo = null; SFX.music.apply(); studioSave(); SFX.play('ui'); openStudio(); toast('MIXER RESET', 'Every part at 100, nothing muted', '#ffb238'); return true; } /* Dec 3 (Nic): one tap back to the defaults; the kept song keeps its stored sound until Save sound */
       case 'stResave': { const f = M.resave(); if (f) { studioSave(); toast('SOUND SAVED', f.name + ' · mixer, mutes, Energy and effects', '#ff5fa8'); } return true; }
       case 'stMute': if (stSoloed) { stSoloed = false; return true; } studioTouch(); c.mute[b.dataset.v] = !c.mute[b.dataset.v]; b.classList.toggle('m', !!c.mute[b.dataset.v]); M.apply(); studioSave(); return true;
       case 'stSkip': stPlayNow(); SFX.play('ui'); return true;
