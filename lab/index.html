@@ -1783,7 +1783,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V12';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.23.0 · SAME AS LIVE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -1915,7 +1915,7 @@ if(a==='fill'&&pick.length){done(function(){fill(pick.slice());});}});
 // Last Gradient. Copyright (c) 2026 Nic Carter (Nigel Industries). All rights reserved. Not open source: see LICENSE.
 // ===================== ENTROPY — DATA =====================
 'use strict';
-const VERSION = '6.22.0';
+const VERSION = '6.23.0';
 // Nov 29 (Nic, after the first TestFlight upload: "I want to do whatever is cleanest and what most professional developers do").
 // Two numbers, as most games have. STORE_VERSION is the public version: the one on the App Store page (MARKETING_VERSION in
 // Xcode). It changes only with a store release (1.0, 1.0.1, 1.1) and must be set to the same value in both places. VERSION above
@@ -2420,7 +2420,13 @@ const STORY = [
 ];
 const STORY_MC = 'Mission Control to pilot. The core is yours. Good luck.';
 const storyEnd = w => `The gradient held for ${w} wave${w === 1 ? '' : 's'}. Then the dark came in.`; // the end screen, when the core falls
-const WHATS_NEW = { ver: '6.22.0', title: 'Last Gradient 6.22 · Training', items: [ // draft text (Nic edits it on the Game Text page)
+const WHATS_NEW = { ver: '6.23.0', title: 'Last Gradient 6.23 · Music Studio', items: [ // draft text (Nic edits it on the Game Text page)
+  ['Mixer', 'The Music Studio has a mixer with 8 faders, one for every part of a track: Lead, Keys, Pads, Arp, Bass, Kick, Snare and Hi-hats. Tap a name to mute that part. Hold it to hear that part alone.'],
+  ['Favorites keep the mix', 'A favorite stores the mix you gave it. Save mix to this track stores a new one. Reset mixer puts every fader back to 100.'],
+  ['One screen', 'No tab in the Studio scrolls now. Boss themes have their own tab, Bosses. Compose starts with a genre, then one of its 4 styles.'],
+  ['Fewer controls', 'Pump, Follow battle and Song length are gone. The EQ sliders sit behind Custom. Reset everything is in the Studio help.'],
+  ['Melody', 'Melodies were too loud in many tracks. Every lead now sits at one level against its own track, bright leads stay lower at high Energy, and a melody rests at the end of every 4 bars.'],
+  ['Full tracks', 'A new track keeps its drums, bass, chords and melody at any Energy setting.'],
   ['Training', 'The Field Manual is now 3 courses: Field Basics, Advanced Threats and Endgame. Each course is one round, and each wave starts when you tap Next.'],
   ['Share card', 'The run-end card has a Share button. It makes one image of your run and opens the share sheet.'],
   ['Probe', 'The probe is orange and larger, so you can find it beside the core. It shows the upgrades you bought and has four looks, Mk I to Mk IV.'],
@@ -2431,8 +2437,7 @@ const WHATS_NEW = { ver: '6.22.0', title: 'Last Gradient 6.22 · Training', item
   ['Interface sounds', 'Settings › Sound has a new Interface slider for taps, tabs, cards and switches. You can also pick their sound: Classic, Soft or Tick.'],
   ['New songs', 'Songs in one genre now differ more. Each song picks its own melody instrument, pace and shape, a second set of chords for its middle part, and its own bass and drums. The radio also picks a next song that is not like the last three.'],
   ['Softer highs', 'High notes are softer in every genre. Glass and bell sounds changed the most.'],
-  ['Music Studio', 'A new EQ tab: 5 bands and 6 presets, with one for the phone speaker and one for headphones. Journey is now the first chip in Genres. The Vibe row and the Tone slider are gone.'],
-  ['Saved songs', 'Songs you saved and the boss themes play as before.'],
+  ['Favorites', 'Your favorites and the boss themes keep their notes. The level of a favorite’s melody changes with this release.'],
   ['Big crowds', 'The field draws faster when 150 or more enemies are on screen.'],
 ]};
 // 6.5 the probe (FR_VER 5, G.frV >= 5; docs/notes/probe65.md). A small ship the player sends anywhere on the map (tap it, tap a
