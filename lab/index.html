@@ -1783,7 +1783,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V11 + NAMES';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.22.0 + 6.22.0 + MUSIC V12';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -10464,8 +10464,12 @@ const SFX = (() => {
     // melody ceilings (phrase, single note) and a lower window for pad chords. Saved songs keep their version and their notes.
     const REG4 = { ambient: { ceil: [76, 79], pad: [43, 67] }, lofi: { ceil: [79, 83], pad: [48, 72] }, downtempo: { ceil: [79, 83], pad: [48, 72] }, dub: { ceil: [79, 83], pad: [48, 72] } };
     const regNow = () => P && P.v >= 4 && !P.comp && !P.boss ? REG4[P.g] : null;
-    const ceilNow = () => { const r = regNow(); return r ? r.ceil[0] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][0] : LEAD_CEIL; }, hardNow = () => { const r = regNow(); return r ? r.ceil[1] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][1] : LEAD_HARD; };
-    let R = Math.random;
+    // Dec 3 (version 12; Nic: the melody is "causing some of the undesired droning or piercing"): in the fast genres a bright lead (saw,
+    // supersaw, pulse, chip, brass, melodica) keeps its phrases under A5 and every note under C6; the softer ones (bell, glass, bleep, piano,
+    // flute) under C6 and E6. It was E6 and G6 for all. The slow genres keep their REG4 ceilings. Stored tracks keep their version and notes.
+    const BRIGHT12 = /^(saw|supersaw|pulse|chip|brass|melodica|undefined)$/, reg12 = () => P && P.v >= 12 && !P.comp && !P.boss && !REG4[P.g] ? (BRIGHT12.test(String(P.S && P.S.lead && P.S.lead.kind)) ? [81, 84] : [84, 88]) : null;
+    const ceilNow = () => { const r = regNow(), q = reg12(); return q ? q[0] : r ? r.ceil[0] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][0] : LEAD_CEIL; }, hardNow = () => { const r = regNow(), q = reg12(); return q ? q[1] : r ? r.ceil[1] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][1] : LEAD_HARD; };
+    let R = Math.random, M_noLD = false;
     const pick = a => a[Math.floor(R() * a.length)], chance = p => R() < p, rr = (a, b) => a + R() * (b - a);
     const wpick = (a, w) => { let t = 0; for (const x of w) t += x; let r = R() * t; for (let i = 0; i < a.length; i++) { r -= w[i]; if (r <= 0) return a[i]; } return a[0]; };
     const NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -10812,7 +10816,7 @@ const SFX = (() => {
     const DRN = ['kick', 'snare', 'hats'], DR = {}; let solo = null;
     const mixUp = c => { if (!c || !c.mix) return c; if (c.mix.kick === undefined) { const d = c.mix.drums === undefined ? 1 : c.mix.drums; for (const k of DRN) c.mix[k] = d; c.mix.drums = 1; if (c.mute && c.mute.drums) { for (const k of DRN) c.mute[k] = true; delete c.mute.drums; } } return c; };
     let cfg = JSON.parse(JSON.stringify(DEF));
-    const VCUR = 11; // Dec 2 night: version 11 = version 10 + melody variety (see MEL11 below); fallback: VCUR = 10. // Dec 2: version 10 = version 9 + a complete-song floor (coreE), fewer slow melodies and shorter held notes; fallback: VCUR = 9. // Nov 28: version 9 = version 8 + a melody shape per song (arch, climb, fall, pendulum); 8: version 8 = version 7 + a melody voice per song (rollMel8: instrument, pace, smooth or angular line); 7: version 7 = version 6 + a written theme per song (makeTheme); 6: Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
+    const VCUR = 12; // Dec 3: version 12 = version 11 + the lead tune-up (LD12: lower ceilings for bright leads, a rest at the end of every 4 bars); fallback: VCUR = 11. // Dec 2 night: Dec 2 night: version 11 = version 10 + melody variety (see MEL11 below); fallback: VCUR = 10. // Dec 2: version 10 = version 9 + a complete-song floor (coreE), fewer slow melodies and shorter held notes; fallback: VCUR = 9. // Nov 28: version 9 = version 8 + a melody shape per song (arch, climb, fall, pendulum); 8: version 8 = version 7 + a melody voice per song (rollMel8: instrument, pace, smooth or angular line); 7: version 7 = version 6 + a written theme per song (makeTheme); 6: Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
     let bossNow = null, bossPhase = 0, bossRet = null; // 6.3: the boss on the field (UI.tick), its phase, and what to go back to after the fight
     let P = null, lastG = '', lastF = '', bar = 0, s16 = 0, forceNext = null, favIdx = 0, tempoNow = 0, EV = null;
     const pieceLog = [];
@@ -11010,7 +11014,7 @@ const SFX = (() => {
       P.motifs = [makeMotif(S.lead), makeMotif(S.lead)];
       if (vv) { P.v = ver; P.v2 = 1; P.bpmJ = vv.tempo; P.arpShape = vv.arpShape; P.arpRate = vv.arpRate; P.fv = vv.fv; P.liftBy = vv.liftBy; P.form = makeForm(S.form, null, vv.fv); P.motifs = makeHook(S.lead);
         if (ver >= 7 && !(force && force.comp)) { const m8 = ver >= 8 ? rollMel8(S, g, f, ver) : null; P.motifs = makeTheme(S.lead, m8, ver); P.mel4 = 1; P.melAbs = chance(m8 && m8.smooth ? 0.7 : 0.5) ? 1 : 0; if (m8) P.mel8 = m8; } }
-      P.bassPat = makeBass(S.bass); if (P.v >= 5 && !(force && force.comp)) P.bassPat = varyBass(S.bass, P.bassPat);
+      P.bassPat = makeBass(S.bass, P.v >= 12 && !(force && force.comp)); if (P.v >= 5 && !(force && force.comp)) P.bassPat = varyBass(S.bass, P.bassPat);
       P.keysPat = makeKeys(S.keys); P.dense = {};
       if (P.v >= 6 && !(force && force.comp)) { P.id = rollSound(); genDrums(S, g); P.lu = rollLineup(S); P.bpmJ = 1 + ((P.bpmJ || 1) - 1) * 2; } // version 6: the song's sound character and line-up, drawn last so the notes match version 5
       if (force && force.comp) applyComp(P, force.comp);
@@ -11298,7 +11302,7 @@ const SFX = (() => {
       }
       return out.sort((a, b) => a.st - b.st);
     }
-    function makeBass(B) {
+    function makeBass(B, v12) {
       if (!B) return [];
       const n = (st, iv, len, extra) => Object.assign({ st, iv, len }, extra || {}), out = [];
       switch (B.line) {
@@ -11310,7 +11314,14 @@ const SFX = (() => {
         case 'disco': for (let s = 0; s < 16; s += 2) out.push(n(s, s % 4 === 0 ? 0 : 12, 1.2)); break;
         case 'organ': for (const s of [0, 3, 6, 10, 12, 14]) out.push(n(s, pick([0, 0, 12, 7]), 1.4)); break;
         case 'rumble': for (const s of [2, 6, 10, 14]) out.push(n(s, 0, 1.5)); break;
-        case 'acid': for (let s = 0; s < 16; s++) if (chance(s % 4 === 0 ? 0.92 : 0.62)) out.push(n(s, pick([0, 0, 0, 12, 3, 7, 10, 5, -2, 12]), 1, { acc: chance(0.3), slide: chance(0.2) })); break;
+        case 'acid': if (v12) { // Dec 3 (version 12; Nic, on an Acid track: "the bass is a bit wild"): one half-bar riff, played twice, the second time with one note changed.
+            // It stays near the root (fifth, seventh, third) with one octave pop at most; it was a new note from ten on most of the 16 steps, up to 16 semitones apart
+            const cell = []; let pop = chance(0.6) ? pick([2, 3, 5, 6, 7]) : -1;
+            let pv = 0; for (let s = 0; s < 8; s++) if (s % 4 === 0 || chance(0.42) || s === pop) { const iv = s === pop ? 12 : s === 0 ? 0 : chance(0.65) ? pv : pick([0, 0, 3, 7, 10]); if (s !== pop) pv = iv; cell.push([s, iv, chance(0.2), chance(0.12)]); } /* (a note mostly repeats the one before it, so the line moves in steps of two or three notes, not on every step) */
+            for (const [st, iv, acc, slide] of cell) out.push(n(st, iv, 1, { acc, slide }));
+            const ch = chance(0.6) && cell.length > 2 ? 1 + Math.floor(R() * (cell.length - 1)) : -1;
+            cell.forEach(([st, iv, acc, slide], i) => out.push(n(st + 8, i === ch ? pick([0, 7, 10]) : iv, 1, { acc, slide }))); break; }
+          for (let s = 0; s < 16; s++) if (chance(s % 4 === 0 ? 0.92 : 0.62)) out.push(n(s, pick([0, 0, 0, 12, 3, 7, 10, 5, -2, 12]), 1, { acc: chance(0.3), slide: chance(0.2) })); break;
         case 'offbeat': for (const s of [2, 6, 10, 14]) out.push(n(s, 0, 1.6)); break;
         case 'rolling': for (let s = 0; s < 16; s++) if (s % 4) out.push(n(s, 0, 0.9)); break;
         case 'twostep': out.push(n(0, 0, 9), n(10, pick([0, 7, -2]), 5)); break;
@@ -11435,7 +11446,7 @@ const SFX = (() => {
       o = o || {}; evlog('bass', kind, t, n, v);
       const dest = L.bass, f = mtof(n);
       if (kind === 'acid') {
-        const fl = lp(1, 0, null), g = ctx.createGain(), E = effE(), q = 9 + 7 * E, base = 260 + 500 * E, peak = base * Math.pow(2, (o.acc ? 3.2 : 2) + E);
+        const fl = lp(1, 0, null), g = ctx.createGain(), E = effE(), calm = soft12(), q = calm ? 7 + 4 * E : 9 + 7 * E, base = 260 + 500 * E, peak = base * Math.pow(2, calm ? (o.acc ? 2.4 : 1.6) + 0.5 * E : (o.acc ? 3.2 : 2) + E); /* Dec 3: in generated tracks the Acid filter rings less and opens less far: at Peak it swept to 6 kHz (14 kHz on an accent) with a resonance of 16; now 3.3 kHz (5.7 kHz) and 11 */
         fl.Q.value = q; fl.frequency.setValueAtTime(peak, t); fl.frequency.setTargetAtTime(base, t, o.acc ? 0.06 : 0.09);
         g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * (o.acc ? 0.75 : 0.5), t + 0.003); g.gain.setTargetAtTime(0.0001, t + dur * (o.slide ? 1.8 : 0.85), 0.025);
         const sh = ctx.createWaveShaper(); sh.curve = driveCurve(); fl.connect(sh); sh.connect(g); g.connect(dest); sendFx(g, 0.1, 0.18, 'bass');
@@ -11469,7 +11480,7 @@ const SFX = (() => {
       const e = t + dec + 0.4; for (const o of [car, m1, m2]) { o.start(t); o.stop(e); }
       sendFx(g, 0.35, 0.12, 'keys');
     }
-    function piano(n, t, v, dec) { dec *= idOf().kd; if (P && P.v2 && !P.comp && !P.boss) while (n > hardNow()) n -= 12; /* 6.14: under G6 in generated songs */ evlog('keys', 'piano', t, n, v); v *= earTrim(n); const f = mtof(n), g = vca(t, 0.002, dec, v * 0.9, L.keys), fl = lp(Math.min(9000, f * 9), 0.5, g); fl.frequency.setTargetAtTime(f * 3, t, 0.25); osc('triangle', f, t, t + dec + 0.4, fl, -3); osc('triangle', f, t, t + dec + 0.4, fl, 3); osc('sine', f * 2, t, t + dec + 0.4, gainN(0.3, fl)); nhit(t, 'bandpass', f * 4, 1, 0.015, v * 0.06, g); sendFx(g, 0.35, 0.1, 'keys'); }
+    function piano(n, t, v, dec, dest) { dec *= idOf().kd; /* dest: Dec 3, a piano lead plays on the Lead fader (it was on Keys) */ if (P && P.v2 && !P.comp && !P.boss) while (n > hardNow()) n -= 12; /* 6.14: under G6 in generated songs */ evlog('keys', 'piano', t, n, v); v *= earTrim(n); const f = mtof(n), g = vca(t, 0.002, dec, v * 0.9, dest || L.keys), fl = lp(Math.min(9000, f * 9), 0.5, g); fl.frequency.setTargetAtTime(f * 3, t, 0.25); osc('triangle', f, t, t + dec + 0.4, fl, -3); osc('triangle', f, t, t + dec + 0.4, fl, 3); osc('sine', f * 2, t, t + dec + 0.4, gainN(0.3, fl)); nhit(t, 'bandpass', f * 4, 1, 0.015, v * 0.06, g); sendFx(g, 0.35, 0.1, dest ? 'lead' : 'keys'); }
     function stab(ns, t, v, how) {
       for (const n of ns) evlog('keys', 'stab', t, n, v);
       const E = effE(), fl = lp(1, how === 'dubtechno' ? 3 : 2.5, null, how === 'dubtechno' ? 'bandpass' : 'lowpass'), g = vca(t, 0.003, how === 'dubtechno' ? 0.25 : 0.32, v, L.keys);
@@ -11509,16 +11520,24 @@ const SFX = (() => {
       }
     }
     // ---- leads ----
+    // Dec 3 (Nic: "we need a melody tune"): tools/leadstudy.py measured each lead against the rest of its track, A-weighted, with the
+    // compressor off: from 12 dB under to 17 dB over (median 3 dB over). LD12 is the trim in dB that puts each style's lead 3 dB under the
+    // rest of its track, per lead instrument, made by tools/leadstudy.py --table. It works on every generated track, of any version
+    // (level only; the notes do not change). Composed tracks and boss themes are not touched. soft12: saw, supersaw and pulse leads
+    // no longer open their filter as far (a saw went from 2.6 kHz to 5.1 kHz at Peak; now to 3.5 kHz).
+    const LD12 = {/*LD12*/ 'ambient/drift/bell': -7.6, 'ambient/drift/flute': -12.0, 'ambient/drift/glass': -12.0, 'ambient/glass/glass': -11.8, 'ambient/nocturne/bell': -3.3, 'ambient/nocturne/flute': -2.8, 'ambient/void/flute': -12.0, 'ambient/void/glass': -12.0, 'ambient/void/theremin': -11.6, 'chiptune/gameboy/chip': 6.0, 'chiptune/nes/chip': 6.0, 'chiptune/saveroom/chip': 6.0, 'chiptune/speedrun/chip': 6.0, 'dnb/jungle/bell': -12.0, 'dnb/jungle/flute': -3.6, 'dnb/jungle/glass': -12.0, 'dnb/liquid/bell': -10.3, 'dnb/liquid/flute': -3.8, 'dnb/neuro/bell': -12.0, 'dnb/neuro/bleep': 1.1, 'dnb/neuro/piano': -12.0, 'dnb/roller/bell': -12.0, 'dnb/roller/flute': -3.4, 'downtempo/chillout/bell': -6.2, 'downtempo/chillout/flute': -8.3, 'downtempo/chillout/melodica': 0.7, 'downtempo/chillout/theremin': -10.7, 'downtempo/cinematic/bell': -1.3, 'downtempo/cinematic/glass': 2.4, 'downtempo/noir/flute': -8.6, 'downtempo/noir/glass': -10.2, 'downtempo/noir/melodica': -7.8, 'downtempo/noir/theremin': -5.3, 'downtempo/triphop/flute': -6.7, 'downtempo/triphop/glass': -6.9, 'downtempo/triphop/melodica': -3.4, 'downtempo/triphop/theremin': -6.1, 'dub/digital/chip': -1.2, 'dub/digital/flute': -11.9, 'dub/onedrop/bell': -12.0, 'dub/onedrop/flute': -12.0, 'dub/onedrop/melodica': -7.2, 'dub/rockers/bell': -12.0, 'dub/rockers/melodica': -9.8, 'dub/steppers/flute': -11.4, 'dub/steppers/melodica': -12.0, 'house/deep/bell': -5.2, 'house/deep/bleep': 6.0, 'house/deep/piano': 6.0, 'house/disco/bleep': 6.0, 'house/disco/piano': -2.9, 'house/piano/bell': -8.2, 'house/piano/piano': 4.4, 'house/tech/piano': -3.4, 'lofi/bedroom/bell': -8.4, 'lofi/bedroom/glass': -4.3, 'lofi/boombap/flute': -0.8, 'lofi/boombap/glass': -3.9, 'lofi/boombap/piano': 1.9, 'lofi/jazzhop/bell': -5.3, 'lofi/jazzhop/flute': -4.7, 'lofi/rainy/flute': -2.5, 'lofi/rainy/glass': 2.8, 'lofi/rainy/piano': -1.9, 'synthwave/chase/brass': -4.3, 'synthwave/chase/pulse': -2.5, 'synthwave/chase/saw': -9.4, 'synthwave/darksynth/brass': -1.4, 'synthwave/darksynth/pulse': -5.3, 'synthwave/darksynth/saw': -4.2, 'synthwave/dreamwave/pulse': 3.7, 'synthwave/dreamwave/saw': -7.7, 'synthwave/outrun/brass': -8.0, 'synthwave/outrun/pulse': -1.8, 'synthwave/outrun/saw': -8.6, 'techno/acid/bell': -12.0, 'techno/acid/bleep': 6.0, 'techno/acid/glass': -9.8, 'techno/detroit/bell': -8.7, 'techno/detroit/glass': -6.7, 'techno/industrial/bleep': 2.5, 'techno/industrial/glass': -11.2, 'techno/minimal/bell': -12.0, 'techno/minimal/bleep': -4.3, 'techno/minimal/glass': -12.0, 'trance/progressive/brass': -5.2, 'trance/progressive/supersaw': -9.5, 'trance/psy/brass': -4.0, 'trance/psy/saw': -3.5, 'trance/techtrance/brass': 6.0, 'trance/techtrance/saw': -2.2, 'trance/uplifting/brass': 6.0, 'trance/uplifting/saw': 6.0, 'trance/uplifting/supersaw': -1.7 /*LD12.*/}, LD12K = {/*LD12K*/ 'bell': -8.7, 'bleep': 2.9, 'brass': -1.6, 'chip': 4.6, 'flute': -7.0, 'glass': -7.7, 'melodica': -6.6, 'piano': -1.1, 'pulse': -1.5, 'saw': -4.2, 'supersaw': -5.6, 'theremin': -8.4 /*LD12K.*/};
+    const soft12 = () => P && !P.comp && !P.boss;
+    function ld12(kind, duty) { if (!P || P.comp || P.boss || duty === 'arp' || M_noLD) return 1; const lk = P.S && P.S.lead && P.S.lead.kind || kind, d = LD12[P.g + '/' + P.f + '/' + lk]; return Math.pow(10, (d !== undefined ? d : LD12K[lk] !== undefined ? LD12K[lk] : 0) / 20); }
     function lead(n, t, dur, v, kind, duty) {
       const ID = idOf(); if (ID.lo && duty !== 'arp' && n + ID.lo >= 55) n += ID.lo; // the song's lead octave (version 6), kept above G3
       if (P && P.v2 && !P.comp && !P.boss) while (n > hardNow()) n -= 12;
-      evlog('lead', kind, t, n, v); const v0 = v; v *= earTrim(n);
-      const dest = L.lead, f = mtof(n);
-      if (kind === 'bell' || kind === 'glass') { const g = vca(t, 0.003, kind === 'glass' ? (duty === 'arp' ? 0.9 : 1.6) : 2.8, v, L.spark), car = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(); car.frequency.value = f; m.frequency.value = f * (kind === 'glass' ? 7 : 3.5); mg.gain.setValueAtTime(f * 1.2 * Math.min(1, 659 / f), t); mg.gain.setTargetAtTime(f * 0.05, t, 0.4); /* Nov 28: above E5 the strike's sparkle shrinks with pitch (it sat at 4 to 8 kHz) */ m.connect(mg); mg.connect(car.frequency); car.connect(g); car.start(t); m.start(t); car.stop(t + 3.4); m.stop(t + 3.4); sendFx(g, 0.6, 0.35, 'lead'); return; }
-      if (kind === 'piano') return piano(n, t, v0, 1.4); // (piano trims its own notes)
+      evlog('lead', kind, t, n, v); v *= ld12(kind, duty); const v0 = v; v *= earTrim(n);
+      const arpV = duty === 'arp', dest = arpV ? L.arp : L.lead, f = mtof(n); /* Dec 3: the glass shimmer of an arp plays on the Arp fader (it was on Lead) */
+      if (kind === 'bell' || kind === 'glass') { const g = vca(t, 0.003, kind === 'glass' ? (duty === 'arp' ? 0.9 : 1.6) : 2.8, v * (arpV ? 0.5 : 1), arpV ? L.arp : L.spark), car = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(); car.frequency.value = f; m.frequency.value = f * (kind === 'glass' ? 7 : 3.5); mg.gain.setValueAtTime(f * 1.2 * Math.min(1, 659 / f), t); mg.gain.setTargetAtTime(f * 0.05, t, 0.4); /* Nov 28: above E5 the strike's sparkle shrinks with pitch (it sat at 4 to 8 kHz) */ m.connect(mg); mg.connect(car.frequency); car.connect(g); car.start(t); m.start(t); car.stop(t + 3.4); m.stop(t + 3.4); sendFx(g, 0.6, 0.35, arpV ? 'arp' : 'lead'); return; }
+      if (kind === 'piano') return piano(n, t, v0, 1.4, L.lead); // (piano trims its own notes)
       if (kind === 'bleep') { const g = vca(t, 0.002, 0.22, v * 0.8, dest); osc('sine', f, t, t + 0.3, g); osc(0.125, f * 2, t, t + 0.12, gainN(0.25, g)); sendFx(g, 0.3, 0.6, 'lead'); return; }
       if (BOSS_LEADS[kind]) return BOSS_LEADS[kind](n, f, t, dur, v, dest);
-      const fl = lp(Math.min(12000, ID.lb * (kind === 'saw' ? 2600 + 2500 * effE() : kind === 'melodica' ? 1500 : kind === 'flute' ? 2800 : kind === 'chip' ? 8000 : kind === 'theremin' ? 3000 : 5500)), kind === 'melodica' ? 1 : 0.7, null, kind === 'melodica' ? 'bandpass' : 'lowpass');
+      const fl = lp(Math.min(12000, ID.lb * (kind === 'saw' ? 2600 + (soft12() ? 900 : 2500) * effE() : kind === 'melodica' ? 1500 : kind === 'flute' ? 2800 : kind === 'chip' ? (soft12() ? 6000 : 8000) : kind === 'theremin' ? 3000 : soft12() ? 4200 : 5500)), kind === 'melodica' ? 1 : 0.7, null, kind === 'melodica' ? 'bandpass' : 'lowpass');
       const g = ctx.createGain(), a = Math.min(0.25, ID.la * (kind === 'chip' ? 0.003 : kind === 'flute' || kind === 'theremin' ? 0.06 : 0.025));
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(v * (kind === 'chip' ? 0.7 : 0.75), t + a, dur * 0.4); g.gain.setTargetAtTime(0.0001, t + dur, kind === 'chip' ? 0.02 : 0.1);
       fl.connect(g); g.connect(dest);
@@ -11818,6 +11837,7 @@ const SFX = (() => {
         }
         for (const nn of mot) if (nn.st === st) {
           if (tail && s16 >= 8 && !P.fixedMel && !P.v2 && chance(0.5)) continue;
+          if (P.v >= 12 && !P.comp && !P.fixedMel && (barInPh === 3 ? s16 >= 4 : barInPh === 7 && s16 > 8)) continue; // version 12: the melody rests at the end of every 4 bars: three beats in bar 4, and the last beat and a half of the phrase after its closing note (47 of 74 leads never stopped)
           const abs = P.fixedMel && P.comp && P.comp.melAbs; // 5.5.8 'Fixed notes': degrees of the key, not of each chord
           const scaleTones = abs ? P.scale : Ld.scale === 'pent' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : Ld.scale === 'pentmajor' ? (P.scale[2] === 3 ? PENT.minor : PENT.major) : P.scale;
           const strong = s16 % 4 === 0, off = abs || P.melAbs ? 0 : P.v >= 8 && !P.comp ? off8(C0.deg, scaleTones.length) : scaleTones.length === 5 ? Math.round(C0.deg * 5 / 7) : C0.deg; // (melAbs, version 7: the theme stays on the key's notes while the chords move)
@@ -12073,6 +12093,7 @@ const SFX = (() => {
       compFromPiece, drumsFor, loopsFor, numerals, loopOK, triadQ, MODES, MOODS, BASSES, LEADS, DRUM_ROWS, NOTE,
       autoMel() { if (!P || !P.motifs || !P.motifs[0]) return null; const o = Array(16).fill(null); for (const n of P.motifs[0]) if (n.st < 16) { let d = n.d; while (d < 0) d += 7; while (d > 7) d -= 7; o[n.st] = d; } return o; },
       meters() { const o = {}; for (const c of CHN.concat(DRN)) o[c] = meterOf(AN[c]); return o; },
+      set _noLD(v) { M_noLD = !!v; }, /* tests: play the leads without the LD12 trim, to measure it */
       _flat() { if (comp) { comp.threshold.value = 0; comp.ratio.value = 1; comp.knee.value = 0; } }, /* tests: no music compressor, so a soloed part can be measured against the mix */
       get _sendMiss() { return sendMiss; }, get _sendMissBy() { return sendMissBy; }, get solo() { return solo; }, set solo(k) { solo = k || null; applyGenreMix(false); },
       spectrum(arr) { if (outAn) outAn.getByteFrequencyData(arr); },
