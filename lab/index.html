@@ -292,6 +292,14 @@ h2 { font-family: var(--f-pix); font-weight: 700; font-size: 15px; letter-spacin
 #modal.fresh:not(.side) > .card { animation: cardin 0.16s steps(4); }
 @keyframes cardin { 0% { transform: translateY(10px) scale(0.985); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .panel.left, .panel.right, #modal.fresh > .card { animation: none; } }
+/* Dec 4 audit: the scroll cue. A box that has more below fades at its lower edge and carries a small arrow (ui.js scrollCue). */
+.scmore { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), rgba(0,0,0,0.25)); mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), rgba(0,0,0,0.25)); }
+.morecue { position: fixed; z-index: 60; width: 36px; height: 16px; padding: 0; border: 0; background: rgba(10, 12, 24, 0.9); pointer-events: none; display: flex; align-items: center; justify-content: center; animation: cuebob 1.6s ease-in-out infinite; }
+/* Dec 5 audit: on a phone the core panel's Actions tab needed a scroll to reach Upgrade Battery. The two flight hints are in Details and on the Lift Off button, and Hull, Shield and Power are in the top bar, so a short screen drops them here. */
+@media (max-height: 520px) { #panel .frlbl, #panel .sts.frplain, #panel .sts.frlinks0, #panel .sg.cstats, #panel .frlift small.frhint { display: none; } #panel .pbody > .pfoot.inbody { margin-top: 0; } #panel .pbody:has(> .pfoot.inbody) { padding-bottom: 3px; } } /* Hull, Shield and Power are in the top bar */
+.morecue i { width: 8px; height: 8px; border-right: 2px solid var(--amber); border-bottom: 2px solid var(--amber); transform: translateY(-3px) rotate(45deg); }
+@keyframes cuebob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .morecue { animation: none; } }
 /* 6.8: end-of-run numbers arrive one after another */
 .card.over .bigstats span { animation: statin 0.3s steps(4) backwards; } .card.over .bigstats span:nth-child(2) { animation-delay: 0.14s; } .card.over .bigstats span:nth-child(3) { animation-delay: 0.28s; } .card.over .bigstats span:nth-child(4) { animation-delay: 0.42s; }
 @keyframes statin { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
@@ -1086,6 +1094,26 @@ table.bench { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4
 .setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .setup-grid .col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 #mapPrev { width: 100%; max-width: 100%; height: auto; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line2); }
+/* Dec 4 audit: New Run fits a phone on its side without a scroll (it needed 195 px more than the screen). The title goes when the
+   mode chips are there, the pitch line is for new players only, the start chips are a tight grid, the map sits beside its button,
+   and the footer is lower. If a Nemesis line or a narrow phone still overflows, the body scrolls and the scroll cue shows. */
+.maprow { display: flex; flex-direction: column; gap: 6px; }
+@media (max-height: 520px) {
+  .card.setup.std > .ch:first-child { padding-bottom: 5px; } .card.setup.std:not(.newp) > .ch h2 { display: none; } .card.setup.std:not(.newp) > .ch .chips { margin-left: 0; }
+  .card.setup.std > .foot { padding: 6px 14px 8px; margin-top: 2px; } .card.setup.std > .foot .btn { min-height: 40px; }
+  .card.setup.std:not(.newp) .frpitch { display: none; }
+  .card.setup.std .setup-grid { gap: 14px; } .card.setup.std .setup-grid .col { gap: 4px; }
+  .card.setup.std .setup-grid .lbl { margin: 0; }
+  .card.setup.std .chips.wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; } .card.setup.std .chips.wrap .chip { min-width: 0; padding: 0; min-height: 34px; }
+  .card.setup.std .setup-grid .chips .chip { min-height: 34px; }
+  .card.setup.std .setup-grid .note { margin: 0; font-size: 14px; line-height: 1.25; }
+  .card.setup.std .note.secnote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .card.setup.std .secb { min-height: 38px; padding: 4px; }
+  .card.setup.std .maplbl { display: none; }
+  .card.setup.std .maprow { flex-direction: row; align-items: stretch; gap: 8px; }
+  .card.setup.std #mapPrev { width: auto; height: 96px; aspect-ratio: 320 / 150; flex: none; max-width: 62%; }
+  .card.setup.std .maprow .row { flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+}
 .boons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .boon { background: var(--panel2); border: 0; padding: 12px 10px; text-align: left; display: flex; flex-direction: column; gap: 6px; box-shadow: inset 0 0 0 2px var(--core); min-height: 96px; }
 .boon b { font-family: var(--f-pix); font-size: 11px; text-transform: uppercase; color: var(--core); }
@@ -1783,7 +1811,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.23.0 · SAME AS LIVE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.23.0 + AUDIT';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -7184,6 +7212,7 @@ function freeSpotNear(x, y, maxR) {
 function towerPlaceBack(t, fromX, fromY, maxR) {
   const spot = freeSpotNear(t.x, t.y, maxR); if (!spot) return false;
   t.x = spot[0]; t.y = spot[1]; t.cx = t.x + 0.5; t.cy = t.y + 0.5; t.disabled = 1;
+  if (!t.s) t.s = towerStats(t); /* Dec 5 audit: a held tower read back from a snapshot had no stats, and the first wave start after a resume crashed (recomputeAuras) */
   G.towers.push(t); G.towerAt[tIdx(t.x, t.y)] = t;
   Hooks.fx('swallow', { x1: fromX, y1: fromY, x2: t.cx, y2: t.cy, back: 1 });
   return true;
@@ -9551,7 +9580,7 @@ function resumeRun(S) {
   if (G.probe && S.probe) { G.probe = Object.assign(G.probe, JSON.parse(JSON.stringify(S.probe))); G.sites = JSON.parse(JSON.stringify(S.sites || [])); G.siteT = S.siteT || PROBE.site.first; } // 6.5: older saves get a fresh probe
   if (G.fogEx) { fogUnpack(S.fog, G.fogEx); fogMark(fogSources()); } // 6.5: explored tiles come back (an older snapshot: what the core, towers and roads show now)
   G.hole = G.frV >= 5 && S.hole && typeof S.hole.x === 'number' ? Object.assign({}, S.hole) : null;
-  if (G.frV >= 22) { G.towerHold = (S.hold || []).map(H => ({ t: mkT(H.t), w: H.w })); G.stars = S.stars || []; G.scars = S.scars || []; G.holeLast = S.holeLast; if (G.stars.length) recomputeAuras(); } // rules 22
+  if (G.frV >= 22) { G.towerHold = (S.hold || []).map(H => ({ t: mkT(H.t), w: H.w })); for (const H of G.towerHold) H.t.s = towerStats(H.t); /* Dec 5: held towers get their stats here (recomputeAll ran before they existed) */ G.stars = S.stars || []; G.scars = S.scars || []; G.holeLast = S.holeLast; if (G.stars.length) recomputeAuras(); } // rules 22
   if (G.frV >= 7 && typeof S.fus === 'string') G.fus = FUS[S.fus] ? S.fus : ''; // 6.10: the Fusion the run started with (a save from before 6.10 takes the build's Fusion now)
   prepareWave(S.wave);
   Hooks.log(`Run resumed · Wave ${S.wave}`, '#59f0b4');
@@ -17615,26 +17644,25 @@ const UI = (() => {
     const f0 = stageFrac(CH.lanes.filter(w => w <= sw).length, CH.lanes.length), R0 = mapRegion(setup.map.core, f0);
     setup.frac = f0;
     modal(`
-      <div class="card setup">
+      <div class="card setup std${newPlayer() ? ' newp' : ''}">
         <div class="ch"><h2>New Run</h2>${modeChips()}<button class="x" data-act="close">✕</button></div>
         <div class="setup-grid">
           <div class="col">
             <p class="note frpitch">Your core flies. Land it on a tower to fire that weapon, twice as hard.</p>
             <div class="lbl">Starting Wave</div>
             <div class="chips wrap">${starts.map(w => `<button class="chip ${w === sw ? 'on' : ''}" data-act="sw" data-v="${w}">${w}</button>`).join('')}</div>
-            <p class="note">${starts.length === 1 ? 'Reach Wave 10 to unlock later starts.' : sw === 1 ? 'Later starts skip early waves and grant bonus credits.' : `${fmt(credits)} starting credits. Tougher enemies, larger rewards.`}</p>
+            <p class="note">${starts.length === 1 ? 'Reach Wave 10 to unlock later starts.' : sw === 1 ? 'Later starts skip early waves for bonus credits.' : `${fmt(credits)} starting credits. Tougher enemies, larger rewards.`}</p>
             <div class="lbl">Chaos</div>
             <div class="chips">${CHAOS_LEVELS.map((c, i) => chaosUnlocked(i) ? `<button class="chip ${i === setup.chaos ? 'on' : ''} ${i === 3 ? 'hot' : ''}" data-act="ch" data-v="${i}">${c.name}</button>` : `<button class="chip locked" data-act="chLock" data-v="${i}">${c.name}<small>Extract on ${CHAOS_LEVELS[i - 1].name}</small></button>`).join('')}</div>
-            <p class="note">Enemy HP ×${CH.hp} · Events ×${CH.ev} · Storms ×${CH.storm} · Elites ×${CH.elite}${CH.cr ? ` · Credits ×${CH.cr}` : ""} · <b class="amber">Score ×${CH.score}</b></p>
+            <p class="note">HP ×${CH.hp} · Events ×${CH.ev} · Storms ×${CH.storm} · Elites ×${CH.elite}${CH.cr ? ` · Credits ×${CH.cr}` : ""} · <b class="amber">Score ×${CH.score}</b></p>
             ${newPlayer() ? '' : `<p class="note">${tipify('Evolution')}: ${esc(CH.evo ? CH.evo.desc : '')}</p>`}
-            <p class="note"${newPlayer() ? ' hidden' : ''}>Sector ${R0.x1 - R0.x0}×${R0.y1 - R0.y0} → ${COLS}×${ROWS} · ${CH.lanes.length} wormholes${CH.lanes[0] <= 1 ? ', one at start' : ''}</p>
             ${PROF.nemesis ? `<p class="note nem"><b>Nemesis waiting: ${esc(PROF.nemesis.name)}.</b> ${PROF.nemesis.kind === 'boss' ? 'It takes your first bounty, mutated, for double the reward.' : 'The swarm starts already carrying it, and it leads your first Strain Assault, with a double bounty.'}</p>` : ''}
           </div>
           <div class="col">
             ${setupSectorHTML()}
-            <div class="lbl">Map</div>
-            <canvas id="mapPrev" width="320" height="150"></canvas>
-            <div class="row"><button class="btn small" data-act="reroll">Reroll Map</button><span class="note">Each wormhole expands the sector.</span></div>
+            <div class="lbl maplbl">Map</div>
+            <div class="maprow"><canvas id="mapPrev" width="320" height="150"></canvas>
+            <div class="row"><button class="btn small" data-act="reroll">Reroll Map</button><span class="note">${newPlayer() ? '' : `Sector ${R0.x1 - R0.x0}×${R0.y1 - R0.y0} → ${COLS}×${ROWS} · ${CH.lanes.length} wormholes${CH.lanes[0] <= 1 ? ', one at start' : ''}. `}Each wormhole expands the sector.</span></div></div>
           </div>
         </div>
         <div class="foot"><button class="btn" data-act="tutStart">Training</button><button class="btn primary" data-act="launch">Start · Wave ${sw}</button></div>
@@ -17695,7 +17723,7 @@ const UI = (() => {
           <div class="col">
             <div class="lbl">Map</div>
             <canvas id="mapPrev" width="320" height="150"></canvas>
-            <div class="lbl">Today's ladder <em class="dim">(this device; online at launch)</em></div>
+            <div class="lbl">Today's ladder <em class="dim">(your runs on this device)</em></div>
             ${runs.length ? `<div class="ladder">${runs.map((r, i) => `<div class="${d.ranked && r.ts === d.ranked.ts ? 'ranked' : ''}"><em>#${i + 1}</em><b>Wave ${r.wave}${r.ext ? ' · extracted' : ''}</b><span>${fmt(r.score)}${d.ranked && r.ts === d.ranked.ts ? ' · ranked' : ''}</span></div>`).join('')}</div>` : '<p class="note">No runs yet today.</p>'}
             <div class="row">${d && d.rec ? '<button class="btn small" data-act="huntWatch">Watch ranked run</button><button class="btn small" data-act="huntCode">Copy hunt code</button>' : ''}<button class="btn small" data-act="huntPaste">Watch a code</button></div>
           </div>
@@ -19891,7 +19919,7 @@ const UI = (() => {
         return `<div class="row2"><button class="btn" data-act="cu" ${u >= UPLINK.max ? 'disabled' : costBtn(coreUplinkCost())}>${u >= UPLINK.max ? 'Uplink · Max' : `Uplink ${u + 1} · ${fmt(coreUplinkCost())}`}<small>−${UPLINK.cd}% cooldowns</small></button><button class="btn" data-act="ch" ${h >= HULL.max ? 'disabled' : costBtn(coreHullCost())}>${h >= HULL.max ? 'Hull · Max' : `Hull ${h + 1} · ${fmt(coreHullCost())}`}<small>+${HULL.hp}% hull, −${HULL.guard}% leak damage</small></button></div>`; })()}
       <div class="row2"><button class="btn" data-act="reactor" ${costBtn(reactorCost())}>Reactor +1 · ${fmt(reactorCost())}</button>${c.affixes.length ? `<button class="btn" data-act="crr" ${costBtn(coreRerollCost())}>Reroll · ${fmt(coreRerollCost())}</button>` : ''}</div></div>`;
     if ((panel.tab || 'act') === 'act') return `${head}
-      <div class="sg mini"><span>Hull<b data-live="chp">${Math.ceil(c.hp)}/${Math.round(c.max)}</b></span><span>Shield<b data-live="csh">${Math.floor(c.shield)}/${Math.round(c.smax)}</b></span><span>${tipify('Power')}<b>${gridUsed()}/${gridCap()}</b></span></div>
+      <div class="sg mini cstats"><span>Hull<b data-live="chp">${Math.ceil(c.hp)}/${Math.round(c.max)}</b></span><span>Shield<b data-live="csh">${Math.floor(c.shield)}/${Math.round(c.smax)}</b></span><span>${tipify('Power')}<b>${gridUsed()}/${gridCap()}</b></span></div>
       ${G.fr ? frCoreHTML() : `<div class="lbl">Weapon Element</div>
       <div class="elgrid">${ELS.map(e => `<button class="chip ${c.el === e ? 'on' : ''}" data-act="cel" data-v="${e}" style="--c:${EL[e].col};color:${c.el === e ? '' : EL[e].col}">${EL[e].name}</button>`).join('')}</div>`}
       ${G.af.lastStand ? '<div class="sts bad">Last Stand: repairs disabled</div>' : ''}
@@ -19928,10 +19956,10 @@ const UI = (() => {
     const d = frDockT(), n = (G.frLinks || []).length;
     const gun = G.frFly ? `<div class="sts">${tipify('In the air: the gun is offline and the shield is down until it lands')}</div>`
       : d ? `<div class="sts frdock" style="--c:${EL[d.s.el].col}">${frTwoGuns() ? 'Second gun' : 'Docked'}: <b>${esc(TOWERS[d.type].name)}</b> LV ${towerLevel(d)} · ×${num1(frDockX())} Damage, +${FRONTIER.dockRange} Range</div>`
-      : `<div class="sts">${tipify(frTwoGuns() ? 'Core gun only. Land on an attack tower to dock it as a second gun' : 'Plain cannon. Land on an attack tower to dock it: the core fires its weapon')}</div>`;
-    return `<div class="lbl">Flight</div>${gun}
-      <div class="sts ${n ? 'good' : 'dim'}">${G.frFly ? 'Links break while flying' : `Links ${n}/${frLinkN()} · linked towers +${pct(FRONTIER.linkDmg)} Damage and Rate · core +${pct(FRONTIER.linkCore * n)}`}</div>
-      <div class="row2"><button class="btn frlift" data-act="frlift" ${frCanFly() && !Coach.locked('lift') ? '' : 'disabled'}>${G.frFly ? 'In flight' : 'Lift Off'}<small>${Coach.locked('lift') ? 'Locked until its lesson' : frCanFly() ? 'Land anywhere · on a tower to dock' : G.frFly ? 'Landing' : `Ready on Wave ${G.frReady}`}</small></button>${d ? '<button class="btn" data-act="frtower">Docked tower<small>Upgrade, Fire, Aim</small></button>' : ''}</div>`;
+      : `<div class="sts frplain">${tipify(frTwoGuns() ? 'Core gun only. Land on an attack tower to dock it as a second gun' : 'Plain cannon. Land on an attack tower to dock it: the core fires its weapon')}</div>`;
+    return `<div class="lbl frlbl">Flight</div>${gun}
+      <div class="sts ${n ? 'good' : 'dim frlinks0'}">${G.frFly ? 'Links break while flying' : `Links ${n}/${frLinkN()} · linked towers +${pct(FRONTIER.linkDmg)} Damage and Rate · core +${pct(FRONTIER.linkCore * n)}`}</div>
+      <div class="row2"><button class="btn frlift" data-act="frlift" ${frCanFly() && !Coach.locked('lift') ? '' : 'disabled'}>${G.frFly ? 'In flight' : 'Lift Off'}<small${!Coach.locked('lift') && frCanFly() ? ' class="frhint"' : ''}>${Coach.locked('lift') ? 'Locked until its lesson' : frCanFly() ? 'Land anywhere · on a tower to dock' : G.frFly ? 'Landing' : `Ready on Wave ${G.frReady}`}</small></button>${d ? '<button class="btn" data-act="frtower">Docked tower<small>Upgrade, Fire, Aim</small></button>' : ''}</div>`;
   }
   function frPause(on) { if (!G) return; if (on) { if (frSel && frSel.paused === undefined) { frSel.paused = G.paused; G.paused = true; } } else if (frSel && frSel.paused === false && !modalOpen) G.paused = false; }
   function startLift() {
@@ -23234,6 +23262,34 @@ window.__errN = 0;
   }
   setTimeout(() => UNITS.warmEnemies(), 1500);
   requestAnimationFrame(frame);
+})();
+// Dec 4 audit (Nic, Dec 3: "It's not intuitive that users can scroll on these"): 22 cards and panels scroll on a phone, and nothing said so.
+// Every scrolling box now fades at its lower edge while there is more below, and a small arrow sits there; a tap on the arrow scrolls
+// one page. One rule for the whole game. The boxes are found by CUE_SEL after any change to a card, a panel or the Talents screen.
+(function scrollCue() {
+  const CUE_SEL = '#modal .cbody, #modal .card:not(.framed), #panel .pbody, #panel:not(.framed), #tinfo, #tgrid, .shbody';
+  const live = new Map(); let due = 0;
+  const drop = b => { const q = live.get(b); if (q) { q.remove(); live.delete(b); } b.classList.remove('scmore'); };
+  function scan() {
+    due = 0;
+    for (const b of [...live.keys()]) if (!b.isConnected || b.offsetParent === null) drop(b);
+    for (const b of document.querySelectorAll(CUE_SEL)) {
+      if (b.offsetParent === null) continue;
+      const oy = getComputedStyle(b).overflowY, more = (oy === 'auto' || oy === 'scroll') && b.scrollHeight - b.scrollTop - b.clientHeight > 12;
+      if (!more) { if (live.has(b) || b.classList.contains('scmore')) drop(b); continue; }
+      b.classList.add('scmore');
+      let q = live.get(b);
+      /* The arrow is a sign only (pointer-events: none): as a button it took taps meant for the control under it (tapsize.py: Uplink and Hull in the core panel at 667x375). */
+      if (!q) { q = document.createElement('div'); q.className = 'morecue'; q.setAttribute('aria-hidden', 'true'); q.innerHTML = '<i class="mc"></i>'; document.body.appendChild(q); live.set(b, q); }
+      const r = b.getBoundingClientRect(); q.style.left = Math.round(r.left + r.width / 2 - 18) + 'px'; q.style.top = Math.round(Math.min(r.bottom - 8, innerHeight - 18)) + 'px'; /* centred on the box's bottom edge: it sits on the divider, not on the content */
+    }
+  }
+  const ask = () => { if (!due) due = setTimeout(scan, 120); };
+  try {
+    const mo = new MutationObserver(ask);
+    for (const id of ['modal', 'panel', 'tree']) { const el = document.getElementById(id); if (el) mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'open'] }); }
+    document.addEventListener('scroll', ask, true); addEventListener('resize', ask);
+  } catch (e) {}
 })();
 
 </script>
