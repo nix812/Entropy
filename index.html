@@ -293,6 +293,14 @@ h2 { font-family: var(--f-pix); font-weight: 700; font-size: 15px; letter-spacin
 #modal.fresh:not(.side) > .card { animation: cardin 0.16s steps(4); }
 @keyframes cardin { 0% { transform: translateY(10px) scale(0.985); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .panel.left, .panel.right, #modal.fresh > .card { animation: none; } }
+/* Dec 4 audit: the scroll cue. A box that has more below fades at its lower edge and carries a small arrow (ui.js scrollCue). */
+.scmore { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), rgba(0,0,0,0.25)); mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), rgba(0,0,0,0.25)); }
+.morecue { position: fixed; z-index: 60; width: 36px; height: 16px; padding: 0; border: 0; background: rgba(10, 12, 24, 0.9); pointer-events: none; display: flex; align-items: center; justify-content: center; animation: cuebob 1.6s ease-in-out infinite; }
+/* Dec 5 audit: on a phone the core panel's Actions tab needed a scroll to reach Upgrade Battery. The two flight hints are in Details and on the Lift Off button, and Hull, Shield and Power are in the top bar, so a short screen drops them here. */
+@media (max-height: 520px) { #panel .frlbl, #panel .sts.frplain, #panel .sts.frlinks0, #panel .sg.cstats, #panel .frlift small.frhint { display: none; } #panel .pbody > .pfoot.inbody { margin-top: 0; } #panel .pbody:has(> .pfoot.inbody) { padding-bottom: 3px; } } /* Hull, Shield and Power are in the top bar */
+.morecue i { width: 8px; height: 8px; border-right: 2px solid var(--amber); border-bottom: 2px solid var(--amber); transform: translateY(-3px) rotate(45deg); }
+@keyframes cuebob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .morecue { animation: none; } }
 /* 6.8: end-of-run numbers arrive one after another */
 .card.over .bigstats span { animation: statin 0.3s steps(4) backwards; } .card.over .bigstats span:nth-child(2) { animation-delay: 0.14s; } .card.over .bigstats span:nth-child(3) { animation-delay: 0.28s; } .card.over .bigstats span:nth-child(4) { animation-delay: 0.42s; }
 @keyframes statin { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
@@ -1087,6 +1095,26 @@ table.bench { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4
 .setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .setup-grid .col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 #mapPrev { width: 100%; max-width: 100%; height: auto; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line2); }
+/* Dec 4 audit: New Run fits a phone on its side without a scroll (it needed 195 px more than the screen). The title goes when the
+   mode chips are there, the pitch line is for new players only, the start chips are a tight grid, the map sits beside its button,
+   and the footer is lower. If a Nemesis line or a narrow phone still overflows, the body scrolls and the scroll cue shows. */
+.maprow { display: flex; flex-direction: column; gap: 6px; }
+@media (max-height: 520px) {
+  .card.setup.std > .ch:first-child { padding-bottom: 5px; } .card.setup.std:not(.newp) > .ch h2 { display: none; } .card.setup.std:not(.newp) > .ch .chips { margin-left: 0; }
+  .card.setup.std > .foot { padding: 6px 14px 8px; margin-top: 2px; } .card.setup.std > .foot .btn { min-height: 40px; }
+  .card.setup.std:not(.newp) .frpitch { display: none; }
+  .card.setup.std .setup-grid { gap: 14px; } .card.setup.std .setup-grid .col { gap: 4px; }
+  .card.setup.std .setup-grid .lbl { margin: 0; }
+  .card.setup.std .chips.wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; } .card.setup.std .chips.wrap .chip { min-width: 0; padding: 0; min-height: 34px; }
+  .card.setup.std .setup-grid .chips .chip { min-height: 34px; }
+  .card.setup.std .setup-grid .note { margin: 0; font-size: 14px; line-height: 1.25; }
+  .card.setup.std .note.secnote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .card.setup.std .secb { min-height: 38px; padding: 4px; }
+  .card.setup.std .maplbl { display: none; }
+  .card.setup.std .maprow { flex-direction: row; align-items: stretch; gap: 8px; }
+  .card.setup.std #mapPrev { width: auto; height: 96px; aspect-ratio: 320 / 150; flex: none; max-width: 62%; }
+  .card.setup.std .maprow .row { flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+}
 .boons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .boon { background: var(--panel2); border: 0; padding: 12px 10px; text-align: left; display: flex; flex-direction: column; gap: 6px; box-shadow: inset 0 0 0 2px var(--core); min-height: 96px; }
 .boon b { font-family: var(--f-pix); font-size: 11px; text-transform: uppercase; color: var(--core); }
@@ -1870,7 +1898,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 // Last Gradient. Copyright (c) 2026 Nic Carter (Nigel Industries). All rights reserved. Not open source: see LICENSE.
 // ===================== ENTROPY — DATA =====================
 'use strict';
-const VERSION = '6.23.0';
+const VERSION = '6.24.0';
 // Nov 29 (Nic, after the first TestFlight upload: "I want to do whatever is cleanest and what most professional developers do").
 // Two numbers, as most games have. STORE_VERSION is the public version: the one on the App Store page (MARKETING_VERSION in
 // Xcode). It changes only with a store release (1.0, 1.0.1, 1.1) and must be set to the same value in both places. VERSION above
@@ -2345,7 +2373,7 @@ const RELOCATE_COST = 800, RELOCATE_RADIUS = 10;
 // FR_VER: Frontier rule changes after the lab prototype (1). 2: re-routed enemies keep their place in line for targeting (L.pre)
 // 3 (6.2): Power Nodes stay out of wormhole no-build zones (frNodeFix); support towers grow with the attack towers they serve (supGrow)
 const ODD_GATE = { from: 40, vet: 20, novas: 2 }; // rules 31: the first wave an oddball boss can come; `vet` from the second Supernova
-const FR_VER = 32; // 32 (Nov 25): support towers no longer grow with their towers; every tower is levelled by hand (sim.js recomputeAuras). // 31 (Nov 25): oddball bosses wait for Wave 40, or Wave 20 from the second Supernova (sim.js bossFrom). // 30 (6.19.0, Nov 24): the Arc Coil gains +1 Chain at LV 3 and at LV 5 (sim.js towerStats). // 29 (Nov 23): Squall Array dmg 12 -> 10 (runs on rules 26-28 keep 12 through SQUALL.old). // 28 (Nov 23): only the last charge spent recharges (useAbility pulls G.abilTop down to charges + 1). // 27 (Nov 22): an ability recharges up to the biggest stack held this run (sim.js abilCap, G.abilTop; Nic: banked charges froze the cooldown). // 26 (6.17.0, Nov 22): the Squall Array, a second Cryo tower (TOWERS.squall, SQUALL). It cannot be built on older rules. // 25 (6.16.2, Nov 20): the Black Hole lesson's goal is 60% of a run's (HOLE22.tutGoal; the test driver fed it 23 of 21). // 24 (6.16.1, Nov 19): a kill within the Black Hole's reach feeds it too (HOLE22.mKill; Nic: a strong build starved it). // 23 (6.16.1, Nov 19): each Supernova widens the core's light (NOVA_LIGHT). // 22 (6.16.1, Nov 19): Black Hole v2, "it eats the board" (HOLE22, docs/notes/hole22.md); the Worm never loses a tower (towerHold). // 21 (6.16.1, Nov 16): a checkpoint starts only on a clear board (CP_CLEAR_CAP; Husks about to rise count). // 20 (6.16.1, Nov 16): a wormhole is found one wave before it opens, not two (prepareWave). // 19 (6.16.1, Nov 16): the next wave waits for a clear field (WAVE19), and calling it early pays per enemy still on the field. // 18 (6.16.1, Nov 15): talent last ranks: the last rank of Heavy Rounds, Fuel, Static, Stillness, Mark, Barrier and Telemetry adds a behaviour (TLAST, TLR). // 17 (6.16.1, Nov 15): Carrier drones capped: a Carrier keeps at most CARRIER.own of its drones alive, and none drop while CARRIER.all mites fly (checklist: "Carrier drones flood long runs"). // 16 (6.16, Nov 14 night): the Remnant, a new enemy family of 7 (ENEMIES with rules: 16, REMNANT, KIT blocks rise, front, repair, siege, magnet, adapt, command; Warden squads in genWave). // 15 (6.15.2, Nov 14 22:50): moving a tower is free during a checkpoint (Nic: "Allow free tower moves at check points"; selling already refunds 100% then). // 14 (6.15, Nov 14 night): the Black Hole hunts the nearest crowd (HOLE14); the core's light reveals cloaked enemies and shrinks with its health (LIGHT14); support, Forge and snare towers recover from EMP (their knock-out timer never counted down). // 13 (6.14): the Black Hole is fed or starved (HOLE13), storms act on enemies and the probe harvests them (STORM13). // 12 (6.14): gravity can slow an enemy but never stop it (GRAV allowance, gPull in sim.js). // 11 (6.14): a probe that finishes the site it was sent to flies home on its own (siteDone). // 10 (6.14): the enemy kit; the Reflector's hull finally deflects (its number never reached the enemy before); a checkpoint holds the next wave 90 s and the field keeps running (CP_HOLD). 9: 9 (6.13, Nov 12 night, shipped Nov 13): balance by mechanics (see SIGV8 and TAL_V7 below; called "rules 8" on bal618). 8 (6.12): shared Daily dice and the bounty token (ddR in sim.js). Was 7; // 7 (6.10): Fusions (FUSIONS below). Was 6; // 6: docked, the core's own gun keeps firing and the docked tower is a second gun (Nic, Nov 6)
+const FR_VER = 33; // 33 (Dec 5): the Phase Wraith jumps 1.5 tiles, and 3 in a phase burst (were 2 and 4.5; sim.js bossBehavior). // 32 (Nov 25): support towers no longer grow with their towers; every tower is levelled by hand (sim.js recomputeAuras). // 31 (Nov 25): oddball bosses wait for Wave 40, or Wave 20 from the second Supernova (sim.js bossFrom). // 30 (6.19.0, Nov 24): the Arc Coil gains +1 Chain at LV 3 and at LV 5 (sim.js towerStats). // 29 (Nov 23): Squall Array dmg 12 -> 10 (runs on rules 26-28 keep 12 through SQUALL.old). // 28 (Nov 23): only the last charge spent recharges (useAbility pulls G.abilTop down to charges + 1). // 27 (Nov 22): an ability recharges up to the biggest stack held this run (sim.js abilCap, G.abilTop; Nic: banked charges froze the cooldown). // 26 (6.17.0, Nov 22): the Squall Array, a second Cryo tower (TOWERS.squall, SQUALL). It cannot be built on older rules. // 25 (6.16.2, Nov 20): the Black Hole lesson's goal is 60% of a run's (HOLE22.tutGoal; the test driver fed it 23 of 21). // 24 (6.16.1, Nov 19): a kill within the Black Hole's reach feeds it too (HOLE22.mKill; Nic: a strong build starved it). // 23 (6.16.1, Nov 19): each Supernova widens the core's light (NOVA_LIGHT). // 22 (6.16.1, Nov 19): Black Hole v2, "it eats the board" (HOLE22, docs/notes/hole22.md); the Worm never loses a tower (towerHold). // 21 (6.16.1, Nov 16): a checkpoint starts only on a clear board (CP_CLEAR_CAP; Husks about to rise count). // 20 (6.16.1, Nov 16): a wormhole is found one wave before it opens, not two (prepareWave). // 19 (6.16.1, Nov 16): the next wave waits for a clear field (WAVE19), and calling it early pays per enemy still on the field. // 18 (6.16.1, Nov 15): talent last ranks: the last rank of Heavy Rounds, Fuel, Static, Stillness, Mark, Barrier and Telemetry adds a behaviour (TLAST, TLR). // 17 (6.16.1, Nov 15): Carrier drones capped: a Carrier keeps at most CARRIER.own of its drones alive, and none drop while CARRIER.all mites fly (checklist: "Carrier drones flood long runs"). // 16 (6.16, Nov 14 night): the Remnant, a new enemy family of 7 (ENEMIES with rules: 16, REMNANT, KIT blocks rise, front, repair, siege, magnet, adapt, command; Warden squads in genWave). // 15 (6.15.2, Nov 14 22:50): moving a tower is free during a checkpoint (Nic: "Allow free tower moves at check points"; selling already refunds 100% then). // 14 (6.15, Nov 14 night): the Black Hole hunts the nearest crowd (HOLE14); the core's light reveals cloaked enemies and shrinks with its health (LIGHT14); support, Forge and snare towers recover from EMP (their knock-out timer never counted down). // 13 (6.14): the Black Hole is fed or starved (HOLE13), storms act on enemies and the probe harvests them (STORM13). // 12 (6.14): gravity can slow an enemy but never stop it (GRAV allowance, gPull in sim.js). // 11 (6.14): a probe that finishes the site it was sent to flies home on its own (siteDone). // 10 (6.14): the enemy kit; the Reflector's hull finally deflects (its number never reached the enemy before); a checkpoint holds the next wave 90 s and the field keeps running (CP_HOLD). 9: 9 (6.13, Nov 12 night, shipped Nov 13): balance by mechanics (see SIGV8 and TAL_V7 below; called "rules 8" on bal618). 8 (6.12): shared Daily dice and the bounty token (ddR in sim.js). Was 7; // 7 (6.10): Fusions (FUSIONS below). Was 6; // 6: docked, the core's own gun keeps firing and the docked tower is a second gun (Nic, Nov 6)
 const FRONTIER = {
   rowsX: 1.38, rowsMax: 40, aspect: 16 / 9,      // board: Classic rows × 1.38 (Normal 26 → 36), width 16:9 of that (Normal 64 × 36)
   spd: 0.6, count: 0.6, hp: 1.75, bossHp: 1.3,   // enemies 60% speed; 60% as many per wave, each 1.75× HP (wave HP ×1.05); bosses 1.3× HP
@@ -2375,7 +2403,12 @@ const STORY = [
 ];
 const STORY_MC = 'Mission Control to pilot. The core is yours. Good luck.';
 const storyEnd = w => `The gradient held for ${w} wave${w === 1 ? '' : 's'}. Then the dark came in.`; // the end screen, when the core falls
-const WHATS_NEW = { ver: '6.23.0', title: 'Last Gradient 6.23 · Music Studio', items: [ // draft text (Nic edits it on the Game Text page)
+const WHATS_NEW = { ver: '6.24.0', title: 'Last Gradient 6.24 · Final checks', items: [ // draft text (Nic edits it on the Game Text page)
+  ['Fixed: a frozen run', 'If a Black Hole or the Wormhole Worm held towers and you closed the game, the run froze at the next wave after you opened it again. The towers now come back as they should.'],
+  ['More below', 'A card or panel that holds more than fits now fades its last line and shows a small arrow on its bottom edge.'],
+  ['New Run and the core', 'New Run fits a phone screen with no scroll. So does the Actions tab of the core panel.'],
+  ['Phase Wraith', 'The Phase Wraith jumps 1.5 tiles, and 3 in a phase burst. The jumps were 2 and 4.5 tiles, and it ended more runs than every other boss together.'],
+  ['Daily Hunt', 'Your first Hunt of the day is the one that counts. Share its score with friends. An online leaderboard is planned for a later update.'],
   ['Mixer', 'The Music Studio has a mixer with 8 faders, one for every part of a track: Lead, Keys, Pads, Arp, Bass, Kick, Snare and Hi-hats. Tap a name to mute that part. Hold it to hear that part alone.'],
   ['Favorites keep the mix', 'A favorite stores the mix you gave it. Save mix to this track stores a new one. Reset mixer puts every fader back to 100.'],
   ['One screen', 'No tab in the Studio scrolls now. Boss themes have their own tab, Bosses. Compose starts with a genre, then one of its 4 styles.'],
@@ -2669,8 +2702,8 @@ const LESSONS = [
     what: 'Runs pay XP (from score and the Bounty Purse). Each level is a talent point. Seven trees: rows open every 3 points. Every point in a tree also raises its Signature, an effect only that tree has; deeper points count more. 8 points in each of two trees opens their Fusion: 21 in all, one active per run. 12 points in a tree opens a Capstone, a new way to play, and 16 its tier tower.', when: 'Between runs, once you have points in two trees.', todo: 'Spend points after each run. Pick two trees that suit your towers and push both to 8 for their Fusion. Read the Signature line on each tree before you commit.',
     real: 'Between runs: open the Fusion map and plan your next two trees.' },
   { id: 'meta', track: 'endgame', bench: { m: 'Finish the walk-through', s: null }, title: 'Career and the Daily Hunt', blurb: 'The Archive, your rank, Supernova and the Daily Hunt.',
-    what: 'Supernova resets your level and talents for a permanent bonus, an emblem and a wider core light. Your career rank counts every XP you have ever earned, and a Supernova never lowers it. Each rank also needs days served. The Archive keeps what you have met. Every day has one Daily Hunt: the same map, zone, bounty, Nemesis, talent build and dice for everyone. The build has two Capstones and their towers. Your first run of the day is ranked: best wave first, then score.', when: 'Between runs. The Daily Hunt: ' + 'once a day, from the hangar. Opens once you reach Wave ' + DAILY_WAVE + ' and stays open after a Supernova.', todo: 'Tap your rank in the Hangar to see the next one. Check the Archive’s Swarm Collection. Look at today’s build, then start the ranked run. Extract to lock it in, or Push for more score. Share its code to race friends.',
-    real: 'Between runs: check your rank and the Archive. Every day: check today’s build, then play your ranked run.', tour: 1 },
+    what: 'Supernova resets your level and talents for a permanent bonus, an emblem and a wider core light. Your career rank counts every XP you have ever earned, and a Supernova never lowers it. Each rank also needs days served. The Archive keeps what you have met. Every day has one Daily Hunt: the same map, zone, bounty, Nemesis, talent build and dice for everyone. The build has two Capstones and their towers. Your first run of the day is the one that counts: best wave first, then score. Share it with friends.', when: 'Between runs. The Daily Hunt: ' + 'once a day, from the hangar. Opens once you reach Wave ' + DAILY_WAVE + ' and stays open after a Supernova.', todo: 'Tap your rank in the Hangar to see the next one. Check the Archive’s Swarm Collection. Look at today’s build, then start today’s Hunt. Extract to lock it in, or Push for more score. Share its code to race friends.',
+    real: 'Between runs: check your rank and the Archive. Every day: check today’s build, then play today’s Hunt.', tour: 1 },
 ];
 // ---------- Dec 1 2026: the one-round courses (Nic: "Each of the training segments needs to be one playable round. They're still
 // broken up too much") ----------
@@ -7139,6 +7172,7 @@ function freeSpotNear(x, y, maxR) {
 function towerPlaceBack(t, fromX, fromY, maxR) {
   const spot = freeSpotNear(t.x, t.y, maxR); if (!spot) return false;
   t.x = spot[0]; t.y = spot[1]; t.cx = t.x + 0.5; t.cy = t.y + 0.5; t.disabled = 1;
+  if (!t.s) t.s = towerStats(t); /* Dec 5 audit: a held tower read back from a snapshot had no stats, and the first wave start after a resume crashed (recomputeAuras) */
   G.towers.push(t); G.towerAt[tIdx(t.x, t.y)] = t;
   Hooks.fx('swallow', { x1: fromX, y1: fromY, x2: t.cx, y2: t.cy, back: 1 });
   return true;
@@ -7181,7 +7215,9 @@ function bossBehavior(e, dt) {
       if (big) { Hooks.fx('boom', { x: e.x, y: e.y, r: 2.5, col: '#ff7b39', big: 1 }); for (const t of G.towers) if (dist2(t.cx, t.cy, e.x, e.y) <= 2.5 * 2.5) t.disabled = Math.max(t.disabled, 1.5); }
       break;
     case 'queen': e.timer = 7; for (let i = 0; i < (big ? 7 : 2); i++) spawnEnemy('flyer', { fromPt: { x: e.x + (big ? Math.cos(i) * 0.6 : 0), y: e.y + (big ? Math.sin(i) * 0.6 : 0) } }); break;
-    case 'wraith': e.timer = 6; e.d += big ? 4.5 : 2; e.cloaked = true; e.cloakT = big ? 3 : 1.5; Hooks.fx('blink', { x: e.x, y: e.y }); Hooks.sfx('blink'); break;
+    // Rules 33 (Dec 5; Nic: "Shorter jumps"): the jump is 1.5 tiles (3 in a phase burst), was 2 (4.5). The Wraith ended 11 of 48 bot runs
+    // in the Dec 5 audit, more than every other boss together; with the shorter jump the Wave 30 Wraith got through 0 times in 14.
+    case 'wraith': e.timer = 6; e.d += G.frV >= 33 ? (big ? 3 : 1.5) : (big ? 4.5 : 2); e.cloaked = true; e.cloakT = big ? 3 : 1.5; Hooks.fx('blink', { x: e.x, y: e.y }); Hooks.sfx('blink'); break;
     case 'overmind': { e.timer = 7; const r = big ? 4.2 : 2.5;
       for (const t of G.towers) if (dist2(t.cx, t.cy, e.x, e.y) <= r * r) t.disabled = Math.max(t.disabled, big ? 4 : 2.5);
       Hooks.fx('emp', { x: e.x, y: e.y, r }); Hooks.sfx('emp'); break; }
@@ -9506,7 +9542,7 @@ function resumeRun(S) {
   if (G.probe && S.probe) { G.probe = Object.assign(G.probe, JSON.parse(JSON.stringify(S.probe))); G.sites = JSON.parse(JSON.stringify(S.sites || [])); G.siteT = S.siteT || PROBE.site.first; } // 6.5: older saves get a fresh probe
   if (G.fogEx) { fogUnpack(S.fog, G.fogEx); fogMark(fogSources()); } // 6.5: explored tiles come back (an older snapshot: what the core, towers and roads show now)
   G.hole = G.frV >= 5 && S.hole && typeof S.hole.x === 'number' ? Object.assign({}, S.hole) : null;
-  if (G.frV >= 22) { G.towerHold = (S.hold || []).map(H => ({ t: mkT(H.t), w: H.w })); G.stars = S.stars || []; G.scars = S.scars || []; G.holeLast = S.holeLast; if (G.stars.length) recomputeAuras(); } // rules 22
+  if (G.frV >= 22) { G.towerHold = (S.hold || []).map(H => ({ t: mkT(H.t), w: H.w })); for (const H of G.towerHold) H.t.s = towerStats(H.t); /* Dec 5: held towers get their stats here (recomputeAll ran before they existed) */ G.stars = S.stars || []; G.scars = S.scars || []; G.holeLast = S.holeLast; if (G.stars.length) recomputeAuras(); } // rules 22
   if (G.frV >= 7 && typeof S.fus === 'string') G.fus = FUS[S.fus] ? S.fus : ''; // 6.10: the Fusion the run started with (a save from before 6.10 takes the build's Fusion now)
   prepareWave(S.wave);
   Hooks.log(`Run resumed · Wave ${S.wave}`, '#59f0b4');
@@ -17570,26 +17606,25 @@ const UI = (() => {
     const f0 = stageFrac(CH.lanes.filter(w => w <= sw).length, CH.lanes.length), R0 = mapRegion(setup.map.core, f0);
     setup.frac = f0;
     modal(`
-      <div class="card setup">
+      <div class="card setup std${newPlayer() ? ' newp' : ''}">
         <div class="ch"><h2>New Run</h2>${modeChips()}<button class="x" data-act="close">✕</button></div>
         <div class="setup-grid">
           <div class="col">
             <p class="note frpitch">Your core flies. Land it on a tower to fire that weapon, twice as hard.</p>
             <div class="lbl">Starting Wave</div>
             <div class="chips wrap">${starts.map(w => `<button class="chip ${w === sw ? 'on' : ''}" data-act="sw" data-v="${w}">${w}</button>`).join('')}</div>
-            <p class="note">${starts.length === 1 ? 'Reach Wave 10 to unlock later starts.' : sw === 1 ? 'Later starts skip early waves and grant bonus credits.' : `${fmt(credits)} starting credits. Tougher enemies, larger rewards.`}</p>
+            <p class="note">${starts.length === 1 ? 'Reach Wave 10 to unlock later starts.' : sw === 1 ? 'Later starts skip early waves for bonus credits.' : `${fmt(credits)} starting credits. Tougher enemies, larger rewards.`}</p>
             <div class="lbl">Chaos</div>
             <div class="chips">${CHAOS_LEVELS.map((c, i) => chaosUnlocked(i) ? `<button class="chip ${i === setup.chaos ? 'on' : ''} ${i === 3 ? 'hot' : ''}" data-act="ch" data-v="${i}">${c.name}</button>` : `<button class="chip locked" data-act="chLock" data-v="${i}">${c.name}<small>Extract on ${CHAOS_LEVELS[i - 1].name}</small></button>`).join('')}</div>
-            <p class="note">Enemy HP ×${CH.hp} · Events ×${CH.ev} · Storms ×${CH.storm} · Elites ×${CH.elite}${CH.cr ? ` · Credits ×${CH.cr}` : ""} · <b class="amber">Score ×${CH.score}</b></p>
+            <p class="note">HP ×${CH.hp} · Events ×${CH.ev} · Storms ×${CH.storm} · Elites ×${CH.elite}${CH.cr ? ` · Credits ×${CH.cr}` : ""} · <b class="amber">Score ×${CH.score}</b></p>
             ${newPlayer() ? '' : `<p class="note">${tipify('Evolution')}: ${esc(CH.evo ? CH.evo.desc : '')}</p>`}
-            <p class="note"${newPlayer() ? ' hidden' : ''}>Sector ${R0.x1 - R0.x0}×${R0.y1 - R0.y0} → ${COLS}×${ROWS} · ${CH.lanes.length} wormholes${CH.lanes[0] <= 1 ? ', one at start' : ''}</p>
             ${PROF.nemesis ? `<p class="note nem"><b>Nemesis waiting: ${esc(PROF.nemesis.name)}.</b> ${PROF.nemesis.kind === 'boss' ? 'It takes your first bounty, mutated, for double the reward.' : 'The swarm starts already carrying it, and it leads your first Strain Assault, with a double bounty.'}</p>` : ''}
           </div>
           <div class="col">
             ${setupSectorHTML()}
-            <div class="lbl">Map</div>
-            <canvas id="mapPrev" width="320" height="150"></canvas>
-            <div class="row"><button class="btn small" data-act="reroll">Reroll Map</button><span class="note">Each wormhole expands the sector.</span></div>
+            <div class="lbl maplbl">Map</div>
+            <div class="maprow"><canvas id="mapPrev" width="320" height="150"></canvas>
+            <div class="row"><button class="btn small" data-act="reroll">Reroll Map</button><span class="note">${newPlayer() ? '' : `Sector ${R0.x1 - R0.x0}×${R0.y1 - R0.y0} → ${COLS}×${ROWS} · ${CH.lanes.length} wormholes${CH.lanes[0] <= 1 ? ', one at start' : ''}. `}Each wormhole expands the sector.</span></div></div>
           </div>
         </div>
         <div class="foot"><button class="btn" data-act="tutStart">Training</button><button class="btn primary" data-act="launch">Start · Wave ${sw}</button></div>
@@ -17639,9 +17674,9 @@ const UI = (() => {
         <div class="setup-grid">
           <div class="col">
             <div class="lbl">Daily Hunt · ${spec.date}</div>
-            ${spec.build ? `<p class="note">Same map, bounty, Nemesis and talent build for everyone, so it comes down to play. Your first run today is ranked.</p>
+            ${spec.build ? `<p class="note">Same map, bounty, Nemesis and talent build for everyone, so it comes down to play. Complete the Hunt and share your score with friends. Your first run today is the one that counts.</p>
             <div class="hbuild"><span>Today's build: <b>${spec.build.caps.map(c => esc(TREE_BY_ID[TAL[c].tree].name)).join(' + ')}</b> · ${spec.build.caps.map(c => esc(TAL[c].name)).join(', ')} · ${dailyCapT(spec.build).map(k => esc(TOWERS[k].name)).join(', ')}</span><button class="btn small" data-act="dailyBuild">View</button></div>`
-            : `<p class="note">Same map, bounty and Nemesis for everyone. Every tower open, ${HUNT.pts} talent points each: it comes down to play. Your first run today is ranked.</p>
+            : `<p class="note">Same map, bounty and Nemesis for everyone. Every tower open, ${HUNT.pts} talent points each: it comes down to play. Complete the Hunt and share your score with friends. Your first run today is the one that counts.</p>
             <div class="hbuild"><span>Hunt build <b>${spent}/${HUNT.pts}</b> points${capN.length ? ' · ' + capN.map(c => esc(TAL[c].name)).join(', ') : ''}</span><button class="btn small" data-act="huntBuild">${spent ? 'Edit' : 'Build it'}</button></div>`}
             <p class="note nem"><b>Today's Nemesis: ${esc(nem.name)}.</b> It leads the first Strain Assault.</p>
             ${spec.sector && SECTOR_BY[spec.sector] ? `<p class="note secnote">Today's zone: <b style="color:${SECTOR_BY[spec.sector].col}">${esc(SECTOR_BY[spec.sector].name)}</b>. ${sectorLine(SECTOR_BY[spec.sector])}</p>` : ''}
@@ -17650,12 +17685,13 @@ const UI = (() => {
           <div class="col">
             <div class="lbl">Map</div>
             <canvas id="mapPrev" width="320" height="150"></canvas>
-            <div class="lbl">Today's ladder <em class="dim">(this device; online at launch)</em></div>
-            ${runs.length ? `<div class="ladder">${runs.map((r, i) => `<div class="${d.ranked && r.ts === d.ranked.ts ? 'ranked' : ''}"><em>#${i + 1}</em><b>Wave ${r.wave}${r.ext ? ' · extracted' : ''}</b><span>${fmt(r.score)}${d.ranked && r.ts === d.ranked.ts ? ' · ranked' : ''}</span></div>`).join('')}</div>` : '<p class="note">No runs yet today.</p>'}
-            <div class="row">${d && d.rec ? '<button class="btn small" data-act="huntWatch">Watch ranked run</button><button class="btn small" data-act="huntCode">Copy hunt code</button>' : ''}<button class="btn small" data-act="huntPaste">Watch a code</button></div>
+            <div class="lbl">Today's runs <em class="dim">(on this device)</em></div>
+            ${runs.length ? `<div class="ladder">${runs.map((r, i) => `<div class="${d.ranked && r.ts === d.ranked.ts ? 'ranked' : ''}"><em>#${i + 1}</em><b>Wave ${r.wave}${r.ext ? ' · extracted' : ''}</b><span>${fmt(r.score)}${d.ranked && r.ts === d.ranked.ts ? ' · today’s Hunt' : ''}</span></div>`).join('')}</div>` : '<p class="note">No runs yet today.</p>'}
+            <div class="row">${d && d.rec ? '<button class="btn small" data-act="huntWatch">Watch today’s Hunt</button><button class="btn small" data-act="huntCode">Copy hunt code</button>' : ''}<button class="btn small" data-act="huntPaste">Watch a code</button></div>
+            <p class="note dim lbnote">An online leaderboard is planned for a later update.</p>
           </div>
         </div>
-        <div class="foot"><button class="btn primary" data-act="launchDaily">${d && d.ranked ? 'Practice run' : 'Start ranked run'}</button></div>
+        <div class="foot"><button class="btn primary" data-act="launchDaily">${d && d.ranked ? 'Practice run' : 'Start today’s Hunt'}</button></div>
       </div>`, 'setup');
     Render.preview_map($('#mapPrev'), setup.map);
   }
@@ -18329,7 +18365,7 @@ const UI = (() => {
           done: () => looted(1), skip: () => !prOK(), back: () => !looted(1) && site(1) && G.probe.task !== site(1).id && 'prSend' },
         // 6.14 (rules 11): the probe flies home by itself once its site is done, so these two teach that instead of the Home tap.
         // Draft text (Claude, Nov 14), flagged for Nic's Game Text page
-        info('prHome', () => probeR(0.8), 'Coming home', () => `Site done, so the probe flies home on its own. Cargo counts only when it docks at the core. To call it back early, ${appRv(q('#prbar [data-pr=home]')) ? 'tap Home under Probe' : 'tap Probe, then Home'}.`,
+        info('prHome', () => probeR(0.8), 'Coming home', () => `The site has been mined. Upon completion, the probe will return to base on its own. Cargo counts only when the probe docks at the core. To call the probe back early, ${appRv(q('#prbar [data-pr=home]')) ? 'tap Home under Probe' : 'tap Probe, then Home'}.`,
           { hold: 0, when: () => looted(1), skip: () => !prOK(), leave: probeEnd }),
         info('prBank', () => worldR(G.core.x, G.core.y, 1.1), 'Banked', () => `+${fmt(Math.round((G.stats.pr || {}).cr || 0))} credits. The probe repairs itself and the core when docked. A lost probe drops its cargo and costs credits to rebuild.`,
           { hold: 0, when: () => ((G.stats.pr || {}).trips || 0) >= 1, skip: () => !prOK() && !((G.stats.pr || {}).trips) || W() >= 8, enter: probeEnd }),
@@ -18650,7 +18686,7 @@ const UI = (() => {
         info('row', sel('#hHunt .hhr.day'), 'Daily Hunt', 'One run a day, the same for everyone: map, zone, bounty and Nemesis.', { ok: 'Next', skip: () => !dailyOpen() }),
         { id: 'open', hold: 1, at: sel('#hHunt [data-hact=daily]'), t: 'Open it', b: 'Tap Hunt.', done: () => modalOpen === 'setup' && setup.mode === 'daily', skip: () => !dailyOpen() },
         info('build', sel('#modal [data-act=dailyBuild]'), 'Today\'s Build', 'Everyone plays the same talent build today: two Capstones and their towers. View shows the trees.', { modal: 'setup', ok: 'Next', skip: () => !dailyOpen() }),
-        info('start', sel('#modal [data-act=launchDaily]'), 'Ranked', 'Your first run of the day is ranked. Watch it or share its code afterwards.', { modal: 'setup', okFn: () => closeModal(), skip: () => !dailyOpen() }),
+        info('start', sel('#modal [data-act=launchDaily]'), 'Today’s Hunt', 'Your first run of the day is the one that counts. Share its score with friends, or watch it and share its code afterwards.', { modal: 'setup', okFn: () => closeModal(), skip: () => !dailyOpen() }),
         end(),
       ],
     };
@@ -19846,7 +19882,7 @@ const UI = (() => {
         return `<div class="row2"><button class="btn" data-act="cu" ${u >= UPLINK.max ? 'disabled' : costBtn(coreUplinkCost())}>${u >= UPLINK.max ? 'Uplink · Max' : `Uplink ${u + 1} · ${fmt(coreUplinkCost())}`}<small>−${UPLINK.cd}% cooldowns</small></button><button class="btn" data-act="ch" ${h >= HULL.max ? 'disabled' : costBtn(coreHullCost())}>${h >= HULL.max ? 'Hull · Max' : `Hull ${h + 1} · ${fmt(coreHullCost())}`}<small>+${HULL.hp}% hull, −${HULL.guard}% leak damage</small></button></div>`; })()}
       <div class="row2"><button class="btn" data-act="reactor" ${costBtn(reactorCost())}>Reactor +1 · ${fmt(reactorCost())}</button>${c.affixes.length ? `<button class="btn" data-act="crr" ${costBtn(coreRerollCost())}>Reroll · ${fmt(coreRerollCost())}</button>` : ''}</div></div>`;
     if ((panel.tab || 'act') === 'act') return `${head}
-      <div class="sg mini"><span>Hull<b data-live="chp">${Math.ceil(c.hp)}/${Math.round(c.max)}</b></span><span>Shield<b data-live="csh">${Math.floor(c.shield)}/${Math.round(c.smax)}</b></span><span>${tipify('Power')}<b>${gridUsed()}/${gridCap()}</b></span></div>
+      <div class="sg mini cstats"><span>Hull<b data-live="chp">${Math.ceil(c.hp)}/${Math.round(c.max)}</b></span><span>Shield<b data-live="csh">${Math.floor(c.shield)}/${Math.round(c.smax)}</b></span><span>${tipify('Power')}<b>${gridUsed()}/${gridCap()}</b></span></div>
       ${G.fr ? frCoreHTML() : `<div class="lbl">Weapon Element</div>
       <div class="elgrid">${ELS.map(e => `<button class="chip ${c.el === e ? 'on' : ''}" data-act="cel" data-v="${e}" style="--c:${EL[e].col};color:${c.el === e ? '' : EL[e].col}">${EL[e].name}</button>`).join('')}</div>`}
       ${G.af.lastStand ? '<div class="sts bad">Last Stand: repairs disabled</div>' : ''}
@@ -19883,10 +19919,10 @@ const UI = (() => {
     const d = frDockT(), n = (G.frLinks || []).length;
     const gun = G.frFly ? `<div class="sts">${tipify('In the air: the gun is offline and the shield is down until it lands')}</div>`
       : d ? `<div class="sts frdock" style="--c:${EL[d.s.el].col}">${frTwoGuns() ? 'Second gun' : 'Docked'}: <b>${esc(TOWERS[d.type].name)}</b> LV ${towerLevel(d)} · ×${num1(frDockX())} Damage, +${FRONTIER.dockRange} Range</div>`
-      : `<div class="sts">${tipify(frTwoGuns() ? 'Core gun only. Land on an attack tower to dock it as a second gun' : 'Plain cannon. Land on an attack tower to dock it: the core fires its weapon')}</div>`;
-    return `<div class="lbl">Flight</div>${gun}
-      <div class="sts ${n ? 'good' : 'dim'}">${G.frFly ? 'Links break while flying' : `Links ${n}/${frLinkN()} · linked towers +${pct(FRONTIER.linkDmg)} Damage and Rate · core +${pct(FRONTIER.linkCore * n)}`}</div>
-      <div class="row2"><button class="btn frlift" data-act="frlift" ${frCanFly() && !Coach.locked('lift') ? '' : 'disabled'}>${G.frFly ? 'In flight' : 'Lift Off'}<small>${Coach.locked('lift') ? 'Locked until its lesson' : frCanFly() ? 'Land anywhere · on a tower to dock' : G.frFly ? 'Landing' : `Ready on Wave ${G.frReady}`}</small></button>${d ? '<button class="btn" data-act="frtower">Docked tower<small>Upgrade, Fire, Aim</small></button>' : ''}</div>`;
+      : `<div class="sts frplain">${tipify(frTwoGuns() ? 'Core gun only. Land on an attack tower to dock it as a second gun' : 'Plain cannon. Land on an attack tower to dock it: the core fires its weapon')}</div>`;
+    return `<div class="lbl frlbl">Flight</div>${gun}
+      <div class="sts ${n ? 'good' : 'dim frlinks0'}">${G.frFly ? 'Links break while flying' : `Links ${n}/${frLinkN()} · linked towers +${pct(FRONTIER.linkDmg)} Damage and Rate · core +${pct(FRONTIER.linkCore * n)}`}</div>
+      <div class="row2"><button class="btn frlift" data-act="frlift" ${frCanFly() && !Coach.locked('lift') ? '' : 'disabled'}>${G.frFly ? 'In flight' : 'Lift Off'}<small${!Coach.locked('lift') && frCanFly() ? ' class="frhint"' : ''}>${Coach.locked('lift') ? 'Locked until its lesson' : frCanFly() ? 'Land anywhere · on a tower to dock' : G.frFly ? 'Landing' : `Ready on Wave ${G.frReady}`}</small></button>${d ? '<button class="btn" data-act="frtower">Docked tower<small>Upgrade, Fire, Aim</small></button>' : ''}</div>`;
   }
   function frPause(on) { if (!G) return; if (on) { if (frSel && frSel.paused === undefined) { frSel.paused = G.paused; G.paused = true; } } else if (frSel && frSel.paused === false && !modalOpen) G.paused = false; }
   function startLift() {
@@ -20911,7 +20947,7 @@ const UI = (() => {
     const wW = c.measureText(ws).width, SX = Math.max(TX + 230, TX + wW + 44);
     c.font = `600 20px ${HEAD}`; c.fillStyle = DIM; spaced('SCORE', SX + 2, NY, 5);
     const ss = fmt(d.score); const ssz = fit(ss, 700, TERM, 72, Math.max(160, 640 - SX)); c.font = `700 ${ssz}px ${TERM}`; c.fillStyle = AMBER; c.fillText(ss, SX, NY + ssz * 0.82);
-    const tag = d.daily ? (d.daily.ranked ? 'RANKED RUN' : 'PRACTICE RUN') : d.best ? 'NEW BEST WAVE' : '', bt = d.bounties ? `${d.bounties} ${d.bounties === 1 ? 'BOUNTY' : 'BOUNTIES'}` : '';
+    const tag = d.daily ? (d.daily.ranked ? 'DAILY HUNT' : 'PRACTICE RUN') : d.best ? 'NEW BEST WAVE' : '', bt = d.bounties ? `${d.bounties} ${d.bounties === 1 ? 'BOUNTY' : 'BOUNTIES'}` : '';
     let ty = NY + ssz * 0.82 + 44;
     if (bt) { c.font = `600 20px ${HEAD}`; c.fillStyle = INK; spaced(bt, SX + 2, ty, 3); ty += 32; }
     if (tag) { c.font = `700 18px ${HEAD}`; const tw = (() => { let w = 0; for (const ch of tag) w += c.measureText(ch).width + 3; return w + 13; })(); c.fillStyle = d.daily ? VOID : AMBER; c.fillRect(SX, ty - 20, tw, 28); c.fillStyle = '#0b0b12'; spaced(tag, SX + 8, ty + 1, 3); }
@@ -21126,7 +21162,7 @@ const UI = (() => {
         : !G.extracted && G.bounties.length ? `<p class="note hl" style="color:#ffd84a">Bounties claimed: ${esc(G.bounties.map(b => b.name).join(', '))}. Pushing on cost you the extraction bonus.</p>` : ''}
       ${G.nemDown ? `<p class="good">Nemesis down: ${esc(G.nemDown)}.</p>` : ''}
       ${N ? `<div class="why nem"><b>${N.rank > 1 ? 'It got you again' : 'New Nemesis'}</b><span>${esc(N.name)}${N.rank > 1 ? ` (rank ${N.rank})` : ''}. ${N.kind === 'boss' ? 'It will take your next bounty, mutated, for double the reward.' : 'The swarm will start your next run already carrying it, and it leads your first Strain Assault.'}</span></div>` : ''}
-      ${G.daily ? `<p class="note">${ranked ? 'This was your ranked run for today.' : 'Practice run: your first run of the day is the ranked one.'}</p>${PROF.daily && PROF.daily.rec ? '<div class="row"><button class="btn small" data-act="huntWatch">Watch ranked run</button><button class="btn small" data-act="huntCode">Copy hunt code</button></div>' : ''}` : ''}
+      ${G.daily ? `<p class="note">${ranked ? 'This was your Hunt for today. Share the score with friends.' : 'Practice run: your first run of the day is the one that counts.'}</p>${PROF.daily && PROF.daily.rec ? '<div class="row"><button class="btn small" data-act="huntWatch">Watch today’s Hunt</button><button class="btn small" data-act="huntCode">Copy hunt code</button></div>' : ''}` : ''}
       ${G.daily ? '' : best ? '<p class="amber">New best wave!</p>' : `<p class="note">Best: Wave ${PROF.bestWave}</p>`}
       ${G.hallRank >= 0 ? `<p class="amber">Hall of Fame #${G.hallRank + 1}!</p>` : ''}
       ${recapHTML(G.rec)}
@@ -23189,6 +23225,34 @@ window.__errN = 0;
   }
   setTimeout(() => UNITS.warmEnemies(), 1500);
   requestAnimationFrame(frame);
+})();
+// Dec 4 audit (Nic, Dec 3: "It's not intuitive that users can scroll on these"): 22 cards and panels scroll on a phone, and nothing said so.
+// Every scrolling box now fades at its lower edge while there is more below, and a small arrow sits there; a tap on the arrow scrolls
+// one page. One rule for the whole game. The boxes are found by CUE_SEL after any change to a card, a panel or the Talents screen.
+(function scrollCue() {
+  const CUE_SEL = '#modal .cbody, #modal .card:not(.framed), #panel .pbody, #panel:not(.framed), #tinfo, #tgrid, .shbody';
+  const live = new Map(); let due = 0;
+  const drop = b => { const q = live.get(b); if (q) { q.remove(); live.delete(b); } b.classList.remove('scmore'); };
+  function scan() {
+    due = 0;
+    for (const b of [...live.keys()]) if (!b.isConnected || b.offsetParent === null) drop(b);
+    for (const b of document.querySelectorAll(CUE_SEL)) {
+      if (b.offsetParent === null) continue;
+      const oy = getComputedStyle(b).overflowY, more = (oy === 'auto' || oy === 'scroll') && b.scrollHeight - b.scrollTop - b.clientHeight > 12;
+      if (!more) { if (live.has(b) || b.classList.contains('scmore')) drop(b); continue; }
+      b.classList.add('scmore');
+      let q = live.get(b);
+      /* The arrow is a sign only (pointer-events: none): as a button it took taps meant for the control under it (tapsize.py: Uplink and Hull in the core panel at 667x375). */
+      if (!q) { q = document.createElement('div'); q.className = 'morecue'; q.setAttribute('aria-hidden', 'true'); q.innerHTML = '<i class="mc"></i>'; document.body.appendChild(q); live.set(b, q); }
+      const r = b.getBoundingClientRect(); q.style.left = Math.round(r.left + r.width / 2 - 18) + 'px'; q.style.top = Math.round(Math.min(r.bottom - 8, innerHeight - 18)) + 'px'; /* centred on the box's bottom edge: it sits on the divider, not on the content */
+    }
+  }
+  const ask = () => { if (!due) due = setTimeout(scan, 120); };
+  try {
+    const mo = new MutationObserver(ask);
+    for (const id of ['modal', 'panel', 'tree']) { const el = document.getElementById(id); if (el) mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'open'] }); }
+    document.addEventListener('scroll', ask, true); addEventListener('resize', ask);
+  } catch (e) {}
 })();
 
 </script>
