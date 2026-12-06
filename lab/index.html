@@ -1811,7 +1811,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 1';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -2418,7 +2418,7 @@ const RELOCATE_COST = 800, RELOCATE_RADIUS = 10;
 // FR_VER: Frontier rule changes after the lab prototype (1). 2: re-routed enemies keep their place in line for targeting (L.pre)
 // 3 (6.2): Power Nodes stay out of wormhole no-build zones (frNodeFix); support towers grow with the attack towers they serve (supGrow)
 const ODD_GATE = { from: 40, vet: 20, novas: 2 }; // rules 31: the first wave an oddball boss can come; `vet` from the second Supernova
-const FR_VER = 33; // 33 (Dec 5): the Phase Wraith jumps 1.5 tiles, and 3 in a phase burst (were 2 and 4.5; sim.js bossBehavior). // 32 (Nov 25): support towers no longer grow with their towers; every tower is levelled by hand (sim.js recomputeAuras). // 31 (Nov 25): oddball bosses wait for Wave 40, or Wave 20 from the second Supernova (sim.js bossFrom). // 30 (6.19.0, Nov 24): the Arc Coil gains +1 Chain at LV 3 and at LV 5 (sim.js towerStats). // 29 (Nov 23): Squall Array dmg 12 -> 10 (runs on rules 26-28 keep 12 through SQUALL.old). // 28 (Nov 23): only the last charge spent recharges (useAbility pulls G.abilTop down to charges + 1). // 27 (Nov 22): an ability recharges up to the biggest stack held this run (sim.js abilCap, G.abilTop; Nic: banked charges froze the cooldown). // 26 (6.17.0, Nov 22): the Squall Array, a second Cryo tower (TOWERS.squall, SQUALL). It cannot be built on older rules. // 25 (6.16.2, Nov 20): the Black Hole lesson's goal is 60% of a run's (HOLE22.tutGoal; the test driver fed it 23 of 21). // 24 (6.16.1, Nov 19): a kill within the Black Hole's reach feeds it too (HOLE22.mKill; Nic: a strong build starved it). // 23 (6.16.1, Nov 19): each Supernova widens the core's light (NOVA_LIGHT). // 22 (6.16.1, Nov 19): Black Hole v2, "it eats the board" (HOLE22, docs/notes/hole22.md); the Worm never loses a tower (towerHold). // 21 (6.16.1, Nov 16): a checkpoint starts only on a clear board (CP_CLEAR_CAP; Husks about to rise count). // 20 (6.16.1, Nov 16): a wormhole is found one wave before it opens, not two (prepareWave). // 19 (6.16.1, Nov 16): the next wave waits for a clear field (WAVE19), and calling it early pays per enemy still on the field. // 18 (6.16.1, Nov 15): talent last ranks: the last rank of Heavy Rounds, Fuel, Static, Stillness, Mark, Barrier and Telemetry adds a behaviour (TLAST, TLR). // 17 (6.16.1, Nov 15): Carrier drones capped: a Carrier keeps at most CARRIER.own of its drones alive, and none drop while CARRIER.all mites fly (checklist: "Carrier drones flood long runs"). // 16 (6.16, Nov 14 night): the Remnant, a new enemy family of 7 (ENEMIES with rules: 16, REMNANT, KIT blocks rise, front, repair, siege, magnet, adapt, command; Warden squads in genWave). // 15 (6.15.2, Nov 14 22:50): moving a tower is free during a checkpoint (Nic: "Allow free tower moves at check points"; selling already refunds 100% then). // 14 (6.15, Nov 14 night): the Black Hole hunts the nearest crowd (HOLE14); the core's light reveals cloaked enemies and shrinks with its health (LIGHT14); support, Forge and snare towers recover from EMP (their knock-out timer never counted down). // 13 (6.14): the Black Hole is fed or starved (HOLE13), storms act on enemies and the probe harvests them (STORM13). // 12 (6.14): gravity can slow an enemy but never stop it (GRAV allowance, gPull in sim.js). // 11 (6.14): a probe that finishes the site it was sent to flies home on its own (siteDone). // 10 (6.14): the enemy kit; the Reflector's hull finally deflects (its number never reached the enemy before); a checkpoint holds the next wave 90 s and the field keeps running (CP_HOLD). 9: 9 (6.13, Nov 12 night, shipped Nov 13): balance by mechanics (see SIGV8 and TAL_V7 below; called "rules 8" on bal618). 8 (6.12): shared Daily dice and the bounty token (ddR in sim.js). Was 7; // 7 (6.10): Fusions (FUSIONS below). Was 6; // 6: docked, the core's own gun keeps firing and the docked tower is a second gun (Nic, Nov 6)
+const FR_VER = 34; // 34 (Dec 6): pirates: delivery ships slow down and hover, one rival captain a run, crew lines react to the field, a thief gloats over its crate (sim.js updatePirates34, rival). // 33 (Dec 5): the Phase Wraith jumps 1.5 tiles, and 3 in a phase burst (were 2 and 4.5; sim.js bossBehavior). // 32 (Nov 25): support towers no longer grow with their towers; every tower is levelled by hand (sim.js recomputeAuras). // 31 (Nov 25): oddball bosses wait for Wave 40, or Wave 20 from the second Supernova (sim.js bossFrom). // 30 (6.19.0, Nov 24): the Arc Coil gains +1 Chain at LV 3 and at LV 5 (sim.js towerStats). // 29 (Nov 23): Squall Array dmg 12 -> 10 (runs on rules 26-28 keep 12 through SQUALL.old). // 28 (Nov 23): only the last charge spent recharges (useAbility pulls G.abilTop down to charges + 1). // 27 (Nov 22): an ability recharges up to the biggest stack held this run (sim.js abilCap, G.abilTop; Nic: banked charges froze the cooldown). // 26 (6.17.0, Nov 22): the Squall Array, a second Cryo tower (TOWERS.squall, SQUALL). It cannot be built on older rules. // 25 (6.16.2, Nov 20): the Black Hole lesson's goal is 60% of a run's (HOLE22.tutGoal; the test driver fed it 23 of 21). // 24 (6.16.1, Nov 19): a kill within the Black Hole's reach feeds it too (HOLE22.mKill; Nic: a strong build starved it). // 23 (6.16.1, Nov 19): each Supernova widens the core's light (NOVA_LIGHT). // 22 (6.16.1, Nov 19): Black Hole v2, "it eats the board" (HOLE22, docs/notes/hole22.md); the Worm never loses a tower (towerHold). // 21 (6.16.1, Nov 16): a checkpoint starts only on a clear board (CP_CLEAR_CAP; Husks about to rise count). // 20 (6.16.1, Nov 16): a wormhole is found one wave before it opens, not two (prepareWave). // 19 (6.16.1, Nov 16): the next wave waits for a clear field (WAVE19), and calling it early pays per enemy still on the field. // 18 (6.16.1, Nov 15): talent last ranks: the last rank of Heavy Rounds, Fuel, Static, Stillness, Mark, Barrier and Telemetry adds a behaviour (TLAST, TLR). // 17 (6.16.1, Nov 15): Carrier drones capped: a Carrier keeps at most CARRIER.own of its drones alive, and none drop while CARRIER.all mites fly (checklist: "Carrier drones flood long runs"). // 16 (6.16, Nov 14 night): the Remnant, a new enemy family of 7 (ENEMIES with rules: 16, REMNANT, KIT blocks rise, front, repair, siege, magnet, adapt, command; Warden squads in genWave). // 15 (6.15.2, Nov 14 22:50): moving a tower is free during a checkpoint (Nic: "Allow free tower moves at check points"; selling already refunds 100% then). // 14 (6.15, Nov 14 night): the Black Hole hunts the nearest crowd (HOLE14); the core's light reveals cloaked enemies and shrinks with its health (LIGHT14); support, Forge and snare towers recover from EMP (their knock-out timer never counted down). // 13 (6.14): the Black Hole is fed or starved (HOLE13), storms act on enemies and the probe harvests them (STORM13). // 12 (6.14): gravity can slow an enemy but never stop it (GRAV allowance, gPull in sim.js). // 11 (6.14): a probe that finishes the site it was sent to flies home on its own (siteDone). // 10 (6.14): the enemy kit; the Reflector's hull finally deflects (its number never reached the enemy before); a checkpoint holds the next wave 90 s and the field keeps running (CP_HOLD). 9: 9 (6.13, Nov 12 night, shipped Nov 13): balance by mechanics (see SIGV8 and TAL_V7 below; called "rules 8" on bal618). 8 (6.12): shared Daily dice and the bounty token (ddR in sim.js). Was 7; // 7 (6.10): Fusions (FUSIONS below). Was 6; // 6: docked, the core's own gun keeps firing and the docked tower is a second gun (Nic, Nov 6)
 const FRONTIER = {
   rowsX: 1.38, rowsMax: 40, aspect: 16 / 9,      // board: Classic rows × 1.38 (Normal 26 → 36), width 16:9 of that (Normal 64 × 36)
   spd: 0.6, count: 0.6, hp: 1.75, bossHp: 1.3,   // enemies 60% speed; 60% as many per wave, each 1.75× HP (wave HP ×1.05); bosses 1.3× HP
@@ -2516,7 +2516,19 @@ const PIRATE_LINES = {
   gold: ["Cap'n's orders", "Hide it from the Cap'n", 'Treasure!', 'X marks the spot', 'Mutiny pays'],
   thief: ['Finders keepers', "I'll take that", 'Yoink', 'Salvage rights!', 'Mine now', 'Thank ye kindly'],
   stow: ['Arr!', 'Surprise!', 'Ahoy, core!', 'Stowaway!'],
+  // rules 34 (Dec 6): one rival captain a run, who remembers. {cap} is the captain's name.
+  hello: ["Name's {cap}. My sector.", '{cap}, at yer service. Mostly.', "Ye'll be seeing a lot of {cap}", '{cap} delivers. Sometimes.'],
+  grudge: ['I remember ye', 'Still finding shrapnel', 'Ye owe me a hull', 'No hard feelings. Some.', 'Patched her meself', 'Me crew wants a word'],
+  gloat: ['Lovely crate ye had', 'Sold it already', 'Missing something?', 'Thanks for the tip', 'Finders keepers, again'],
+  hole: ['Not going near THAT', 'Abandon ship!', 'Nope. Nope. Nope.', 'That be bad for business', 'Who left that open?'],
+  boss: ['Ten credits on the big one', 'Not our problem', "We'll watch from here", 'Ye got this. Probably.', 'Dibs on the wreck'],
+  low: ['Ye look terrible', "We'll loot ye later", 'Need a tow?', "Hull's leaking, mate", 'Blink twice if ye need help'],
+  down: ["I'll be back!", 'Not the paint!', 'Me insurance!', "This isn't over", 'Tell me mum'],
 };
+// rules 34: a delivery ship flies in at `in` tiles a second (was 18; the flagship `goldIn`, was 14), brakes over the last `brake` tiles,
+// hovers `hover` s over its drop tile (the flagship `goldHover`), drops the crate `dropAt` s into the hover and leaves at up to `out`.
+// With a Black Hole on the field it hovers `holeHover` s only. A thief stops `gloat` s over the crate it took.
+const PIRATE = { in: 6, goldIn: 5, brake: 3, minV: 1.6, hover: 2, goldHover: 4, holeHover: 0.7, dropAt: 0.5, out: 9, acc: 9, gloat: 1.2, lowHull: 0.3, sayLife: 2.6 };
 // ---------- v4.4 Most Wanted: every run names one boss, a mutation for it and a bounty, announced at the start ----------
 const WANTED_MODS = [
   { id: 'colossal', name: 'Colossal', desc: '×1.6 health, 50% larger and 20% slower', hp: 1.6, spd: 0.8, size: 1.5 },
@@ -4328,9 +4340,50 @@ function frNodeFix() {
 const CACHE_LIFE = 22;
 const cacheAt = (x, y) => (G.caches || []).find(c => c.x === x && c.y === y);
 const pirateSay = (kind, x, y, chance) => { if (G.r() < chance) Hooks.fx('say', { x, y: y - 0.6, t: pick(G.r, PIRATE_LINES[kind]) }); };
+// ---------- rules 34 (Dec 6, Nic: "They quickly come on the screen and zoom off. Let's slow them down a little and think about how to
+// make them more interactive and a funny part of the game"; then: "I really like all of them ... Can we do it all?") ----------
+// Step 1 of 2: (1) delivery ships slow down, hover and always speak; (2) one RIVAL captain a run, who makes every visit and remembers
+// (shot down: comes back patched, "(again)"; a theft: gloats); (3) the crew reacts to the field (a Black Hole, a boss, a broken core).
+// The rival is drawn from the run's seed with its own generator, so the run's main random stream is as before up to the first ship.
+function rival() { if (!(G.frV >= 34)) return null;
+  if (!G.rival) G.rival = { cap: PIRATE_CAPTAINS[Math.floor(mulberry32((G.seed ^ 0x51ab3c7d) >>> 0)() * PIRATE_CAPTAINS.length)], downs: 0, steals: 0, met: 0, sd: 0, ss: 0 };
+  return G.rival; }
+const NTH = ['', ' (again)', ' (third time)', ' (fourth time)', ' (fifth time)'];
+const rivalTag = V => V.cap + (NTH[V.downs] !== undefined ? NTH[V.downs] : ` (${V.downs + 1} times now)`); // the name on the hull
+const rivalName = () => { const V = rival(); return V ? rivalTag(V) : null; };
+function pirateSay34(kind, x, y) { const V = rival(); Hooks.fx('say', { x, y: y - 0.6, t: pick(G.r, PIRATE_LINES[kind]).replace('{cap}', V.cap), life: PIRATE.sayLife, pirate: 1 }); }
+const bossUp = () => G.enemies.some(e => e.boss && !e.dead);
+// what the captain says over the drop: the first visit, then the field, then old scores, then the crate's own joke
+function dropLine(P) { const V = rival();
+  if (!V.met) { V.met = 1; V.sd = V.downs; V.ss = V.steals; if (!G.tut) Hooks.log(`${V.cap} works this sector`, '#ffd84a'); return 'hello'; }
+  if (G.hole) return 'hole';
+  if (P.kind === 'gold' && bossUp()) return 'boss';
+  if (V.downs > V.sd) { V.sd = V.downs; return 'grudge'; }
+  if (V.steals > V.ss) { V.ss = V.steals; return 'gloat'; }
+  if (G.core.hp < G.core.maxHp * PIRATE.lowHull && G.r() < 0.5) return 'low';
+  return P.kind; }
+function dropCrate(P) { P.dropped = true; const c = { x: P.tx, y: P.ty, t: CACHE_LIFE, id: G.eid++, kind: P.kind }; G.caches.push(c);
+  Hooks.fx('cache', { x: c.x + 0.5, y: c.y + 0.5, kind: c.kind }); Hooks.sfx('blink'); return c; }
+function updatePirates34(dt) { const R = G.region; if (G.pirates.length) rival(); // (the name is on the hull from the first approach)
+  for (const P of G.pirates) { const dir = P.vx > 0 ? 1 : -1, gold = P.kind === 'gold', goal = P.tx + 0.5;
+    if (!P.ph) { // flying in: brake over the last tiles
+      const left = (goal - P.x) * dir, v = Math.max(PIRATE.minV, (gold ? PIRATE.goldIn : PIRATE.in) * Math.min(1, left / PIRATE.brake)); P.v = v; P.x += dir * Math.min(v * dt, Math.max(0, left));
+      if (left <= v * dt + 1e-6) { P.x = goal; P.ph = 1; P.v = 0; P.ht = P.h0 = G.hole ? PIRATE.holeHover : gold ? PIRATE.goldHover : PIRATE.hover; }
+    } else if (P.ph === 1) { // hovering: the crate goes down, the captain speaks
+      P.ht -= dt;
+      if (!P.dropped && P.ht <= P.h0 - Math.min(PIRATE.dropAt, P.h0 / 2)) { dropCrate(P); pirateSay34(dropLine(P), P.x, P.y); }
+      if (gold && !P.heckled && P.ht <= P.h0 * 0.4 && bossUp()) { P.heckled = 1; pirateSay34('boss', P.x, P.y); } // the flagship stays to watch the boss
+      if (G.hole && !P.fled) { P.fled = 1; P.ht = Math.min(P.ht, PIRATE.holeHover); if (P.dropped) pirateSay34('hole', P.x, P.y); } // a Black Hole opens under a hovering ship
+      if (P.ht <= 0) { if (!P.dropped) { dropCrate(P); pirateSay34(dropLine(P), P.x, P.y); } P.ph = 2; }
+    } else { P.v = Math.min(PIRATE.out * (P.fled || G.hole ? 1.6 : 1), (P.v || 0) + PIRATE.acc * dt); P.x += dir * P.v * dt; }
+    if (P.x < R.x0 - 4 || P.x > R.x1 + 4) P.gone = true;
+  }
+  if (G.pirates.some(P => P.gone)) G.pirates = G.pirates.filter(P => !P.gone);
+}
 // drop ships: cosmetic fly-bys that release a crate as they pass over its tile
 function updatePirates(dt) {
   if (!G.pirates) G.pirates = [];
+  if (G.frV >= 34) return updatePirates34(dt);
   const R = G.region;
   for (const P of G.pirates) {
     P.x += P.vx * dt;
@@ -4351,10 +4404,10 @@ function spawnThief(c) {
   const a = { x: fromLeft ? R.x0 - 1.5 : R.x1 + 1.5, y: y0 }, m = { x: c.x + 0.5, y: c.y + 0.5 }, z = { x: fromLeft ? R.x1 + 1.5 : R.x0 - 1.5, y: clamp(m.y + (G.r() - 0.5) * 8, R.y0 + 0.5, R.y1 - 0.5) };
   const L = prepLane([a, m, z]);
   const e = spawnEnemy('pirate', { L, pirate: 1, hpm: hpMult(Math.max(1, G.wave)) * (G.CH.hp || 1) });
-  const cap = pick(G.r, PIRATE_CAPTAINS);
-  e.pirate = { cache: c, grabD: L.cum[1], got: false, captain: cap };
+  const V = rival(), cap = V ? rivalName() : pick(G.r, PIRATE_CAPTAINS); if (V && !V.met) { V.met = 1; Hooks.log(`${V.cap} works this sector`, '#ffd84a'); }
+  e.pirate = { cache: c, grabD: L.cum[1], got: false, captain: cap, patches: V ? V.downs : 0 };
   c.thief = e;
-  Hooks.toast('PIRATES', `${cap}'s skiff is after your salvage. Shoot it down for a bounty, or grab the crate first`, '#ff4d6a');
+  Hooks.toast('PIRATES', V ? `${V.cap} is ${V.downs ? 'back' : 'here'} for your salvage. Shoot the skiff down for a bounty, or grab the crate first` : `${cap}'s skiff is after your salvage. Shoot it down for a bounty, or grab the crate first`, '#ff4d6a');
   Hooks.sfx('pirate', { x: a.x, y: a.y });
   Hooks.fx('say', { x: a.x, y: a.y - 0.6, t: pick(G.r, PIRATE_LINES.thief) });
   return e;
@@ -4384,7 +4437,7 @@ function updateCaches(dt) {
     let kind = 'normal';
     if (G.wave % 10 === 0 && G.goldAt !== G.wave) { kind = 'gold'; G.goldAt = G.wave; }
     else if (G.wave >= 10 && G.r() < 0.22) kind = 'cursed';
-    const fromLeft = G.r() < 0.5, spd = kind === 'gold' ? 14 : 18;
+    const fromLeft = G.r() < 0.5, spd = kind === 'gold' ? 14 : 18; // (rules 34: vx gives the side only; updatePirates34 sets the speed)
     G.pirates.push({ id: G.eid++, x: fromLeft ? R.x0 - 3 : R.x1 + 3, y: y + 0.5, vx: fromLeft ? spd : -spd, tx: x, ty: y, kind, dropped: false });
     if (kind === 'gold') Hooks.toast("CAPTAIN'S CHEST", 'The pirate flagship is dropping treasure. Grab it', '#ffd84a');
     return;
@@ -7108,7 +7161,8 @@ function updateEnemies(dt) {
       }
     }
     if (e.netHold > 0) e.netHold -= dt;
-    if (st.stun > 0 || st.frozen > 0 || G.stasisT > 0 || e.napT > 0 || e.netHold > 0 || e.burrowT > 0 || e.planted) { /* held */ }
+    if (e.gloatT > 0) e.gloatT -= dt; // rules 34: a thief stops over the crate it took, to gloat
+    if (st.stun > 0 || st.frozen > 0 || G.stasisT > 0 || e.napT > 0 || e.netHold > 0 || e.burrowT > 0 || e.planted || e.gloatT > 0) { /* held */ }
     else {
       let spd = e.spd * (1 - Math.max(enemySlow(e), Math.min(0.75, sw.slow)));
       if (ev.surge) spd *= 1.35;
@@ -7129,10 +7183,10 @@ function updateEnemies(dt) {
       const P = e.pirate;
       if (!P.got && e.d >= P.grabD - 0.05) {
         P.got = true;
-        if (P.cache && G.caches.includes(P.cache)) { G.caches = G.caches.filter(o => o !== P.cache); Hooks.toast('LOOT STOLEN', 'Shoot the skiff down to get it back', '#ff4d6a'); Hooks.fx('cacheClaim', { x: e.x, y: e.y, kind: 'cursed' }); pirateSay('thief', e.x, e.y, 0.6); }
+        if (P.cache && G.caches.includes(P.cache)) { G.caches = G.caches.filter(o => o !== P.cache); Hooks.toast('LOOT STOLEN', 'Shoot the skiff down to get it back', '#ff4d6a'); Hooks.fx('cacheClaim', { x: e.x, y: e.y, kind: 'cursed' }); if (G.frV >= 34) { e.gloatT = PIRATE.gloat; pirateSay34('thief', e.x, e.y); } else pirateSay('thief', e.x, e.y, 0.6); }
         else P.cache = null;
       }
-      if (e.d >= e.L.len - 0.05) { e.dead = true; if (P.got && P.cache) Hooks.log(`${P.captain || 'Pirates'} escaped with the salvage`, '#ff4d6a'); }
+      if (e.d >= e.L.len - 0.05) { e.dead = true; if (P.got && P.cache) { Hooks.log(`${P.captain || 'Pirates'} escaped with the salvage`, '#ff4d6a'); if (G.frV >= 34 && rival()) rival().steals++; } }
       continue;
     }
     // Red Alert (v4.4): a boss closing on the core is called out once, and the core goes to Last Stand against it
@@ -7605,6 +7659,7 @@ function kill(e, src, o) {
     let msg = `+${bounty} bounty`;
     if (P.cache) { if (!G.caches.includes(P.cache)) G.caches.push(P.cache); const m = claimCache(P.cache); if (m) msg += ' · ' + m; }
     Hooks.toast('PIRATE DOWN', `${P.captain ? P.captain + ' shot down · ' : ''}${msg}`, '#ffe14d');
+    if (G.frV >= 34 && rival()) { rival().downs++; pirateSay34('down', e.x, e.y); } // the rival comes back, patched and annoyed
     G.stats.pirates = (G.stats.pirates || 0) + 1;
   }
   const M = G.mods;
@@ -9519,7 +9574,7 @@ function snapshotRun(waveNum) {
     seed: G.seed, cols: G.cols, rows: ROWS, grow: G.fullMap ? 0 : 1, chaos: G.chaos, startWave: G.startWave, wave: waveNum || G.wave + 1, credits: Math.round(G.credits + owed), score: Math.round(G.score),
     xpEarned: Math.round(G.xpEarned), kills: G.kills, time: Math.round(G.time), tiles: G.map.tiles.slice(), lanes: G.map.lanes.map(l => l.tiles), laneMeta: G.map.lanes.map(l => [l.openWave || 0, l.branch || 0]),
     core: { hp: G.core.hp, wLvl: G.core.wLvl, sLvl: G.core.sLvl, uLvl: G.core.uLvl || 0, hLvl: G.core.hLvl || 0, el: G.core.el, hpBonus: G.core.hpBonus || 0, affixes: G.core.affixes, rerolls: G.core.rerolls || 0 }, towers: tw, odUsed: G.odUsed || 0, odToldAt: G.odToldAt || 0,
-    anchor: G.anchor, relocUsed: G.relocUsed || 0, nodes: G.nodes, power: G.power || 0, goldAt: G.goldAt || 0, wanted: G.wanted || null, market: G.market || null, runUnlocks: G.runUnlocks || [], bossBribe: G.bossBribe || 0, placing: G.placing || null, placingRefund: G.placingRefund || 0, gridBonus: G.gridBonus || 0, bossHist: G.bossHist || {}, bossRecent: G.bossRecent || [], rlog: (G.rlog || []).slice(-1500), reactorN: G.reactorN || 0, strainN: G.strainN || {}, preAdapted: G.preAdapted || null, geneFit: G.geneFit || {}, geneExp: G.geneExp || {}, geneTold: G.geneTold || {}, assault: G.assault || null, assaultNext: G.assaultNext == null ? null : G.assaultNext, refit: !!G.refit, intel: G.intel || null,
+    anchor: G.anchor, relocUsed: G.relocUsed || 0, nodes: G.nodes, power: G.power || 0, goldAt: G.goldAt || 0, wanted: G.wanted || null, rival: G.rival || undefined, market: G.market || null, runUnlocks: G.runUnlocks || [], bossBribe: G.bossBribe || 0, placing: G.placing || null, placingRefund: G.placingRefund || 0, gridBonus: G.gridBonus || 0, bossHist: G.bossHist || {}, bossRecent: G.bossRecent || [], rlog: (G.rlog || []).slice(-1500), reactorN: G.reactorN || 0, strainN: G.strainN || {}, preAdapted: G.preAdapted || null, geneFit: G.geneFit || {}, geneExp: G.geneExp || {}, geneTold: G.geneTold || {}, assault: G.assault || null, assaultNext: G.assaultNext == null ? null : G.assaultNext, refit: !!G.refit, intel: G.intel || null,
     charges: Object.assign({}, G.charges), abilTop: Object.assign({}, G.abilTop || {}), abilCd: Object.assign({}, G.abilCd || {}), abilOn: Object.assign({}, G.abilOn || {}), runMods: Object.assign({}, G.runMods), tokens: G.tokens, legendQueue: G.legendQueue,
     rerollDisc: G.rerollDisc, dd: G.dd || 0, ddN: Object.assign({}, G.ddN || {}), nextMs: G.nextMs, lanesOpened: G.lanesOpened, unbreakUsed: G.unbreakUsed, cpDue: G.cpDue || 0, boonsTaken: G.boonsTaken,
     pushes: G.pushes || 0, bounties: G.bounties || [], huntChoice: G.huntChoice || null, nemesis: G.nemesis || null, extracted: G.extracted || 0,
@@ -9571,7 +9626,7 @@ function resumeRun(S) {
   G.region = regionAt(G.lanesOpened);
   G.daily = S.daily || null;
   if (G.daily) { G.laws = []; G.novaN = 0; } // dailies never carry Cosmic Laws, resumed or not
-  G.goldAt = S.goldAt || 0; G.wanted = S.wanted ? JSON.parse(JSON.stringify(S.wanted)) : null; if (G.wanted && !G.wanted.done) G.wanted.spawned = 0; G.market = S.market ? JSON.parse(JSON.stringify(S.market)) : null; G.runUnlocks = (S.runUnlocks || []).slice(); G.bossBribe = S.bossBribe || 0; G.placing = S.placing || null; G.placingRefund = S.placingRefund || 0; // bosses aren't saved (so a pending Wanted boss spawns again)
+  G.goldAt = S.goldAt || 0; G.wanted = S.wanted ? JSON.parse(JSON.stringify(S.wanted)) : null; if (S.rival) G.rival = JSON.parse(JSON.stringify(S.rival)); if (G.wanted && !G.wanted.done) G.wanted.spawned = 0; G.market = S.market ? JSON.parse(JSON.stringify(S.market)) : null; G.runUnlocks = (S.runUnlocks || []).slice(); G.bossBribe = S.bossBribe || 0; G.placing = S.placing || null; G.placingRefund = S.placingRefund || 0; // bosses aren't saved (so a pending Wanted boss spawns again)
   // a wave saved mid-fight replays from its start, so a live assault goes back to its announced state and the replay converts the wave again
   if (G.assault && G.assault.state === 'live' && G.assault.w === S.wave) Object.assign(G.assault, { state: 'warn', n: 0, killed: 0, leaked: 0 });
   G.core.wLvl = S.core.wLvl; G.core.sLvl = S.core.sLvl; G.core.uLvl = S.core.uLvl || 0; G.core.hLvl = S.core.hLvl || 0;
@@ -14107,6 +14162,8 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
   };
   const EN_SIZE = { drone: 15, swarmer: 9, tank: 20, flyer: 16, splitter: 14, phantom: 15, medic: 15, shielder: 17, voidling: 11, reflector: 15, carrier: 22, sapper: 13, leech: 14, husk: 14, bulwark: 20, welder: 15, lodestone: 16, crawler: 20, adapter: 15, warden: 24 };
   const pirateSprite = gold => UNITS.pirate(gold);
+  // rules 34: a hull patch for every time the rival was shot down (3 at most): a grey plate with two rivets
+  function pirPatches(g, n, w) { const at = [[-0.2, 1], [0.06, -2], [-0.05, 4]]; for (let i = 0; i < Math.min(3, n | 0); i++) { const x = Math.round(at[i][0] * w), y = at[i][1]; g.fillStyle = '#8a8f9c'; g.fillRect(x, y, 4, 3); g.fillStyle = '#2a2d38'; g.fillRect(x, y, 1, 1); g.fillRect(x + 3, y + 2, 1, 1); } }
   function enemySprite(type) {
     if (type === 'pirate') return pirateSprite(false);
     const s = EN_SIZE[type] || 14, c = ENEMY_COL[type] || '#ff5470';
@@ -15322,7 +15379,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     }
     if (cloaked) b.globalAlpha = 0.25;
     else if (e.cloak && e.cloakT < 0.6 && frame % 6 < 3) b.globalAlpha = 0.6; // v5.1 tell: it flickers just before it cloaks
-    if (e.pirate) { const fl = e.L.pts[e.L.pts.length - 1].x < e.L.pts[0].x; b.save(); b.translate(Math.round(X), Math.round(y)); if (fl) b.scale(-1, 1); b.drawImage(s, -hw, -hh, sw, hh * 2); b.restore(); }
+    if (e.pirate) { const fl = e.L.pts[e.L.pts.length - 1].x < e.L.pts[0].x; b.save(); b.translate(Math.round(X), Math.round(y)); if (fl) b.scale(-1, 1); b.drawImage(s, -hw, -hh, sw, hh * 2); if (e.pirate.patches) pirPatches(b, e.pirate.patches, sw); b.restore(); }
     else if (e.boss) { const fl = Math.cos(e._ha) < -0.3; b.save(); b.translate(Math.round(X * RES) / RES, Math.round(y * RES) / RES); if (fl && !(e.burrowT > 0)) b.scale(-1, 1); /* 6.15.1: burrowT ends a little below 0, so !e.burrowT kept the Wormhole Worm from ever facing left again after its first burrow */ b.drawImage(s, -hw, -hh, sw, hh * 2); b.restore(); }
     else b.drawImage(s, Math.round((X - hw) * RES) / RES, Math.round((y - hh) * RES) / RES, sw, hh * 2);
     if (e.stowaway) { R(b, X - 5, y - hh - 1, 10, 2, '#d8281a'); R(b, X + 5, y - hh - 1, 2, 1, '#d8281a'); P(b, X + 7, y - hh, '#d8281a'); }
@@ -15798,8 +15855,9 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       if (FOGON && !fogSee(P2.x, P2.y)) continue;
       const gold = P2.kind === 'gold', sp = pirateSprite(gold), k = (gold ? 1.5 : 1) * (sp.u || 1), w = sp.width * k, h = sp.height * k, X = P2.x * TILE, Y = P2.y * TILE - 16;
       b.fillStyle = 'rgba(0,0,0,0.3)'; b.fillRect(Math.round(X - w * 0.4), Math.round(P2.y * TILE + 4), Math.round(w * 0.8), 3);
-      b.save(); b.translate(Math.round(X), Math.round(Y + Math.sin(frame / 5 + P2.id) * 1.5)); if (P2.vx < 0) b.scale(-1, 1); b.drawImage(sp, -w / 2, -h / 2, w, h); b.restore();
-      if (frame % 2 === 0) parts.push({ x: X - Math.sign(P2.vx) * w / 2, y: Y + 2, vx: -P2.vx * 2, vy: (Math.random() - 0.5) * 6, life: 0.3, max: 0.3, col: '#6ae2ff', s: 2 });
+      b.save(); b.translate(Math.round(X), Math.round(Y + Math.sin(frame / 5 + P2.id) * (P2.ph === 1 ? 2.5 : 1.5))); if (P2.vx < 0) b.scale(-1, 1); b.drawImage(sp, -w / 2, -h / 2, w, h); if (G.rival) pirPatches(b, G.rival.downs, w); b.restore();
+      const pv = P2.v === undefined ? Math.abs(P2.vx) : P2.v; // rules 34: the ship's own speed (it brakes and hovers); the thruster idles while it hovers
+      if (frame % (pv > 1 ? 2 : 6) === 0) parts.push({ x: X - Math.sign(P2.vx) * w / 2, y: Y + 2, vx: -Math.sign(P2.vx) * Math.max(6, pv * 2), vy: (Math.random() - 0.5) * 6, life: 0.3, max: 0.3, col: '#6ae2ff', s: 2 });
       if (!P2.dropped) { const tx = (P2.tx + 0.5) * TILE, ty = (P2.ty + 0.5) * TILE; b.strokeStyle = hexA(CACHE_PAL[P2.kind][3], 0.4 + 0.3 * Math.sin(frame / 3)); b.lineWidth = 1; b.setLineDash([2, 3]); b.strokeRect(tx - 10, ty - 10, 20, 20); b.setLineDash([]); }
     }
     if (G.probe) drawProbe(v); // 6.5 guards and the probe fly above the swarm
@@ -16234,6 +16292,12 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         c.fillStyle = 'rgba(9,11,22,0.85)'; c.fillRect(Math.round(x - tw / 2 - u), y - Math.round(4.5 * u), Math.round(tw + 2 * u), Math.round(4.5 * u) + 1);
         c.fillStyle = '#9a96b0'; c.fillText('IDLE', x, y); c.textBaseline = 'alphabetic';
       } }
+    // rules 34: the rival's name over the delivery ship too (with "(again)" once it was shot down)
+    if (G.rival) for (const P2 of G.pirates || []) { if (FOGON && !fogSee(P2.x, P2.y)) continue;
+      const u = clamp(Math.round(ws * 1.1), 2, 4), x = Math.round(bx2s(P2.x * TILE)), y = Math.round(by2s(P2.y * TILE - 16 - 14)), nm = rivalTag(G.rival);
+      c.font = `${Math.max(8, 3.5 * u)}px "Oxanium Head", monospace`; c.textAlign = 'center'; c.textBaseline = 'bottom'; const tw = c.measureText(nm).width;
+      c.fillStyle = 'rgba(9,11,22,0.85)'; c.fillRect(Math.round(x - tw / 2 - u), y - Math.round(4.5 * u), Math.round(tw + 2 * u), Math.round(4.5 * u) + 1);
+      c.fillStyle = P2.kind === 'gold' ? '#ffd84a' : '#d8dcf0'; c.fillText(nm, x, y); c.textBaseline = 'alphabetic'; }
     // v5.2 pirates: the skiff's flight path ahead of it, its target, and its captain's name
     for (const e of G.enemies) if (e.pirate && !e.dead && !e._fogH) {
       const P = e.pirate, L = e.L, pts = [{ x: e.x, y: e.y }]; for (let i = 0; i < L.pts.length; i++) if (L.cum[i] > e.d) pts.push(L.pts[i]);
@@ -16605,7 +16669,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         if (d.t && d.t.spec === 2) rings.push({ x: T2P(d.x1), y: T2P(d.y1), r0: 4, r1: 30, life: 0.5, max: 0.5, col: '#59f0b4', w: 1, a: 0.6, nl: 1 }); break;
       case 'net': rings.push({ x: T2P(d.x), y: T2P(d.y), r0: 14, r1: 3, life: 0.35, max: 0.35, col: '#59f0b4', w: 2 }); burst(T2P(d.x), T2P(d.y), 8, '#c9fff0', 20 * K, 0.3);
         if (d.t && d.t.spec === 1) rings.push({ x: T2P(d.x), y: T2P(d.y), r0: 20, r1: 6, life: 0.45, max: 0.45, col: '#9fffd8', w: 1, dash: [2, 2] }); break;
-      case 'say': if (texts.filter(T => T.bub).length >= 4) break; text(d.x, d.y - 1.5, d.t, '#ffffff', 13, 1.6, -0.35, '"Oxanium Head", monospace'); texts[texts.length - 1].bub = 1; break;
+      case 'say': if (texts.filter(T => T.bub).length >= 4) break; text(d.x, d.y - 1.5, d.t, '#ffffff', 13, d.life || 1.6, d.life ? -0.22 : -0.35, '"Oxanium Head", monospace'); texts[texts.length - 1].bub = 1; break; // (rules 34: a pirate's line stays 2.6 s and rises slower)
       case 'song': for (let i = 0; i < 3; i++) rings.push({ x: T2P(d.x), y: T2P(d.y), r0: 6 + i * 10, r1: d.r * TILE, life: 0.6 + i * 0.25, max: 0.6 + i * 0.25, col: '#9fe7ff', w: 2 }); burst(T2P(d.x), T2P(d.y), 12, '#7dffb0', 30 * K, 0.6, -20 * K); break;
       case 'noodle': { const out = []; for (let k = 0; k <= 10; k++) { const t = k / 10, w = Math.sin(t * Math.PI * 3) * 8 * Math.sin(t * Math.PI); const dx = d.x2 - d.x1, dy = d.y2 - d.y1, L = Math.hypot(dx, dy) || 1; out.push({ x: T2P(lerp(d.x1, d.x2, t)) - dy / L * w, y: T2P(lerp(d.y1, d.y2, t)) + dx / L * w }); } lines.push({ pts: out, life: 0.7, max: 0.7, col: '#f2d27a', core: 0, w: 4 }); break; }
       case 'emp': rings.push({ x: T2P(d.x), y: T2P(d.y), r0: 2, r1: d.r * TILE, life: 0.4, max: 0.4, col: '#ffe14d', w: 3 }); burst(T2P(d.x), T2P(d.y), 10, '#ffffff', 40 * K, 0.25); break;
