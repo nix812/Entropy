@@ -18933,7 +18933,7 @@ const UI = (() => {
     const LOCKS = { call: 'call1', lift: 'lift', probe: 'prBtn', strike: 'strike', ready: 'ready' };
     // Dec 5 (Nic: "Hide the veteran upgrade button until it's time to do it in the training module"): `ready` is the Ready button.
     // It is HIDDEN while locked, not grey (updateHud counts 0 picks, so the "N ready" chip in the top bar stays away too); the
-    // 'ready' step shows it as its card opens. A tower's own panel still offers the pick.
+    // 'ready' step shows it as its card opens. A tower's own panel does not offer the pick either while locked (renderPanel).
     // Dec 1 (Nic, on the Field Basics round: "Hide or disable ability buttons until it's time to use them"): the same lock there, for
     // the four abilities the round teaches. Strike stays open: Basic Training taught it.
     const LOCKS_BY = { basic: LOCKS, cbasics: { scan: 'scan', nova: 'nova', stasis: 'stasis', overclock: 'frenzy' } };
@@ -19870,7 +19870,7 @@ const UI = (() => {
     else if (t.ascPend > 0) { const c = t.gift ? 0 : upgradeCost(t); up = `<button class="btn primary wide asc lvup" style="${tierStyle(towerLevel(t) + 1)}" disabled>Ascend to LV ${towerLevel(t) + 1} · ${t.gift ? 'Free' : fmt(c)}<small>Choose a perk ${(panel.tab || 'act') === 'info' ? 'on the Actions tab' : 'above'} first</small></button>`; }
     else { const c = t.gift ? 0 : upgradeCost(t); up = `<button class="btn primary wide asc lvup" style="${tierStyle(towerLevel(t) + 1)}" data-act="up" ${costBtn(c)}>Ascend to LV ${towerLevel(t) + 1} · ${t.gift ? 'Free' : fmt(c)}<small>${lvTier(towerLevel(t) + 1).name} · ×${G.ascV >= 2 ? ASC_DMG_T[t.type] || ASC_DMG : ASC_DMG_OLD} Damage${G.ascV >= 2 && perkPool(t).length ? ', perk' : ''}, affix</small></button>`; }
     let vet = '';
-    if (t.pending > 0) {
+    if (t.pending > 0 && !Coach.locked('ready')) { // (Dec 6, Nic: "Hide it too": in Basic Training a tower's panel does not offer the pick before the Veterans card either; a pick there made Training skip that card)
       const o = vetOffer(t);
       vet = `<div class="vet"><div class="lbl">Choose a mutation${t.pending > 1 ? ` · ${t.pending} ready` : ''}</div>${o.map((a, i) => `<button class="aff pickable" data-act="vet" data-v="${i}" style="--c:${RARITY[a.tier].col}"><i>${tipify(RARITY[a.tier].name)}</i>${tipify(affixText(a))}</button>`).join('')}</div>`;
     }
