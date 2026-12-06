@@ -1811,7 +1811,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 · SAME AS LIVE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + 6.24.0 + VET BUTTON + BOSS MUSIC';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -10509,7 +10509,16 @@ const SFX = (() => {
     // supersaw, pulse, chip, brass, melodica) keeps its phrases under A5 and every note under C6; the softer ones (bell, glass, bleep, piano,
     // flute) under C6 and E6. It was E6 and G6 for all. The slow genres keep their REG4 ceilings. Stored tracks keep their version and notes.
     const BRIGHT12 = /^(saw|supersaw|pulse|chip|brass|melodica|undefined)$/, reg12 = () => P && P.v >= 12 && !P.comp && !P.boss && !REG4[P.g] ? (BRIGHT12.test(String(P.S && P.S.lead && P.S.lead.kind)) ? [81, 84] : [84, 88]) : null;
-    const ceilNow = () => { const r = regNow(), q = reg12(); return q ? q[0] : r ? r.ceil[0] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][0] : LEAD_CEIL; }, hardNow = () => { const r = regNow(), q = reg12(); return q ? q[1] : r ? r.ceil[1] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][1] : LEAD_HARD; };
+    // Dec 5 (Nic: "Run through the boss music and make sure it's adhering to the music engine. The hive queen theme is really piercing"):
+    // the 13 boss themes were exempt from every rule since version 3 (the ceilings, the softer filters of version 12, the lead level).
+    // Measured at boss energy: the Hive Queen's saw lead played D5 to D6, 8 dB over the rest of its track (the engine's target is 3 dB
+    // under), with its filter open to 5 kHz; 92% of the theme's sound from 1.5 to 6 kHz was that lead. Boss themes now take the same
+    // rules: bossCeil is the ceiling pair (phrase, single note) of the theme's base genre and lead; bossLead moves a whole hook down by
+    // octaves when its top note is over the single-note ceiling (a folded note would break a handwritten melody); arps, pads and keys
+    // fold like any track; BOSS_LD is the lead trim. A boss theme has no version: a kept one changes with it.
+    const bossCeil = () => { const r = REG4[P.g]; return r ? r.ceil : BRIGHT12.test(String(P.S && P.S.lead && P.S.lead.kind)) ? [81, 84] : [84, 88]; };
+    const capOn = () => !!P && !P.comp && (!!P.boss || !!P.v2); // the tracks whose notes are held under a ceiling
+    const ceilNow = () => { if (P && P.boss) return bossCeil()[0]; const r = regNow(), q = reg12(); return q ? q[0] : r ? r.ceil[0] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][0] : LEAD_CEIL; }, hardNow = () => { if (P && P.boss) return bossCeil()[1]; const r = regNow(), q = reg12(); return q ? q[1] : r ? r.ceil[1] : P && P.v >= 3 && SLOW_CEIL[P.g] ? SLOW_CEIL[P.g][1] : LEAD_HARD; };
     let R = Math.random, M_noLD = false;
     const pick = a => a[Math.floor(R() * a.length)], chance = p => R() < p, rr = (a, b) => a + R() * (b - a);
     const wpick = (a, w) => { let t = 0; for (const x of w) t += x; let r = R() * t; for (let i = 0; i < a.length; i++) { r -= w[i]; if (r <= 0) return a[i]; } return a[0]; };
@@ -10755,28 +10764,28 @@ const SFX = (() => {
     const gallop = () => { let o = ''; for (let s = 0; s < 16; s += 4) o += `${s}:0:0.9 ${s + 2}:0:0.5 ${s + 3}:0:0.5 `; return o; };
     const roll16 = ivs => { let o = ''; for (let s = 0; s < 16; s++) if (ivs[s % ivs.length] !== null) o += `${s}:${ivs[s % ivs.length]}:0.9 `; return o; };
     const BOSS_THEMES = {
-      behemoth: { name: 'Behemoth', title: 'The Ripening', base: ['synthwave', 'darksynth'], bpm: 108, mode: 'phrygian', root: 40, kit: 'hard', trim: 1.59,
+      behemoth: { name: 'Behemoth', title: 'The Ripening', base: ['synthwave', 'darksynth'], bpm: 108, mode: 'phrygian', root: 40, kit: 'hard', trim: 1.82,
         loop: C([0, 0, 1, 6], ['m', 'm', 'M', 'M']), drums: { K: '9000900090009060', S: '0000900000009000', C: '0000600000006000', H: '5353535353535353', O: '0000000000000070' }, fill: 'toms',
         bass: { kind: 'sawoct', pat: gallop() }, keys: { kind: 'power', pat: [0, 3, 6, 10, 12], lv: 0 }, pad: { kind: 'dark', lv: 0.3 }, lead: { kind: 'brass', oct: 64 },
         hook: '0:0:2 3:0:1 4:1:4 12:3:3 16:1:3 20:0:8 30:-2:2', ans: '0:0:2 3:0:1 4:1:4 12:7:4 16:8:6 24:7:2 28:5:4', m2: 5,
         mix: { rev: 0.45, revS: 2.6, echo: 0.2, div: 0.75, fb: 0.3, side: 0.35, tone: 14000, tape: 0.1, crackle: 0, pump: 0.3 } },
-      queen: { name: 'Hive Queen', title: 'Royal Swarm', base: ['trance', 'uplifting'], bpm: 138, mode: 'harmonic', root: 47, kit: '909', trim: 0.86,
+      queen: { name: 'Hive Queen', title: 'Royal Swarm', base: ['trance', 'uplifting'], bpm: 138, mode: 'harmonic', root: 47, kit: '909', trim: 1.67,
         loop: C([0, 3, 4, 0], [null, null, '7', null]), drums: { K: '9000900090009000', O: '0080008000800080', H: '3434343434343434', C: '0000700000007000' }, fill: 'roll',
         bass: { kind: 'saw', pat: roll16([null, 0, 0, 0]) }, arp: { kind: 'pluck', rate: 16, oct: 2, lv: 0.25 }, pad: { kind: 'strings', lv: 0 }, keys: null, lead: { kind: 'saw', oct: 71 },
         hook: '0:12:1 1:11:1 2:12:1 3:11:1 4:7:4 8:8:2 10:7:2 12:3:4 16:12:1 17:11:1 18:12:1 19:11:1 20:14:4 24:15:2 26:14:2 28:11:4',
         ans: '0:15:2 2:14:2 4:12:2 6:11:2 8:12:6 16:7:4 20:8:4 24:11:4 28:12:4', m2: -5,
         mix: { rev: 0.55, revS: 3, echo: 0.3, div: 0.75, fb: 0.35, side: 0.55, tone: 15000, tape: 0, crackle: 0, pump: 0.55 } },
-      wraith: { name: 'Phase Wraith', title: 'Blink', base: ['dnb', 'roller'], bpm: 160, mode: 'phrydom', root: 42, kit: 'break', trim: 0.52,
+      wraith: { name: 'Phase Wraith', title: 'Blink', base: ['dnb', 'roller'], bpm: 160, mode: 'phrydom', root: 42, kit: 'break', trim: 1.3,
         loop: C([0, 0, 1, 0]), drums: { K: '9000000000900000', S: '0000000090000000', H: '6060606060606060', P: '0303030303030303', Z: '0000000000000034' }, fill: 'none',
         bass: { kind: 'reese', len32: 1, pat: '0:0:14 16:1:8 26:0:6' }, keys: { kind: 'stab', pat: [3, 11], how: 'dubtechno', lv: 0.2 }, pad: { kind: 'dark', lv: 0.2 }, lead: { kind: 'theremin', oct: 66 },
         hook: '0:0:6 6:7:2 8:8:6 14:7:2 16:4:8 24:1:4 28:0:4', ans: '0:0:6 6:7:2 8:8:6 14:10:2 16:12:10 28:13:4', m2: 12,
         mix: { rev: 0.6, revS: 4, echo: 0.4, div: 0.75, fb: 0.45, side: 0.2, tone: 12000, tape: 0.2, crackle: 0, pump: 0.2 } },
-      overmind: { name: 'Overmind', title: 'Mind Lock', base: ['techno', 'acid'], bpm: 132, mode: 'dorian', root: 45, kit: '909', trim: 1.18,
+      overmind: { name: 'Overmind', title: 'Mind Lock', base: ['techno', 'acid'], bpm: 132, mode: 'dorian', root: 45, kit: '909', trim: 1.28,
         loop: C([0, 0, 6, 3]), drums: { K: '9000900090009000', R: '0060000600600060', O: '0080008000800080', C: '0000300000003000', H: '0303030303030303', D: '2222222222222222' }, fill: 'none',
         bass: { kind: 'acid', pat: '0:0:1:a 2:12:1 3:0:1 5:10:1:s 6:0:1 8:7:1:a 10:0:1 11:12:1 13:3:1:s 14:0:1' }, keys: { kind: 'organ', pat: [0, 6], lv: 0.35 }, pad: { kind: 'dark', lv: 0.3 }, lead: { kind: 'bleep', oct: 72 },
         hook: '0:0:3 3:3:3 6:7:3 9:10:3 12:7:3 15:3:3 18:0:3 21:3:3 24:7:3 27:10:3 30:14:2', ans: '0:12:3 3:10:3 6:7:3 9:5:3 12:7:3 15:3:3 18:2:3 21:0:3 24:-2:3 27:0:5', m2: 5,
         mix: { rev: 0.45, revS: 3, echo: 0.45, div: 0.75, fb: 0.5, side: 0.4, tone: 16000, tape: 0.05, crackle: 0, pump: 0.35 } },
-      titan: { name: 'Titan', title: 'Shellbreak', base: ['synthwave', 'outrun'], bpm: 120, mode: 'harmonic', root: 38, kit: '909', trim: 0.59,
+      titan: { name: 'Titan', title: 'Shellbreak', base: ['synthwave', 'outrun'], bpm: 120, mode: 'harmonic', root: 38, kit: '909', trim: 1.48,
         loop: C([0, 5, 3, 4], [null, null, null, '7']), drums: { K: '9000000090000000', S: '0030903303009330', X: '4000000000000060', H: '5050505050505050' }, fill: 'toms',
         bass: { kind: 'sawoct', pat: '0:0:1.6 2:0:1.6 4:12:1.6 6:0:1.6 8:0:1.6 10:0:1.6 12:12:1.6 14:7:1.6' }, keys: { kind: 'stab', pat: [0, 6, 8], lv: 0 }, pad: { kind: 'strings', lv: 0 }, lead: { kind: 'supersaw', oct: 62 },
         hook: '0:0:3 3:7:1 4:8:4 8:7:3 11:5:1 12:7:4 16:0:3 19:7:1 20:8:3 23:11:1 24:12:8', ans: '0:12:3 3:11:1 4:8:4 8:7:3 11:5:1 12:3:4 16:2:3 19:-1:1 20:0:12', m2: 5,
@@ -10794,7 +10803,7 @@ const SFX = (() => {
         bass: { kind: 'wobble', pat: '0:0:6 6:0:2:a 8:3:4 12:-2:4' }, keys: { kind: 'stab', pat: [6, 14], lv: 0.4 }, pad: null, lead: { kind: 'drop', oct: 67 },
         hook: '0:0:2 2:0:2 4:7:2 6:5:2 8:3:4 12:0:2 14:-2:2 16:12:2 18:12:2 20:19:2 22:17:2 24:15:6', ans: '0:0:2 2:0:2 4:7:2 6:5:2 8:3:4 12:5:2 14:7:2 16:10:4 20:12:12', m2: 12,
         mix: { rev: 0.4, revS: 2.2, echo: 0.3, div: 0.5, fb: 0.3, side: 0.45, tone: 14000, tape: 0.05, crackle: 0, pump: 0.4 } },
-      whale: { name: 'Space Whale', title: 'Deep Song', base: ['downtempo', 'triphop'], bpm: 78, mode: 'aeolian', root: 36, kit: 'break', in: 6, trim: 0.83,
+      whale: { name: 'Space Whale', title: 'Deep Song', base: ['downtempo', 'triphop'], bpm: 78, mode: 'aeolian', root: 36, kit: 'break', in: 6, trim: 1.26,
         loop: C([0, 6, 5, 6]), drums: { K: '9000000000900000', S: '0000900000009000', H: '3535353535353535', O: '0000000000000060' }, fill: 'toms',
         bass: { kind: 'sawoct', pat: roll16([0, 0, 12, 0]) }, arp: { kind: 'glass', rate: 4, oct: 2, lv: 0.45 }, pad: { kind: 'strings', lv: 0 }, keys: null, lead: { kind: 'whale', oct: 60 },
         hook: '0:0:4 4:7:4 8:12:6 14:10:2 16:7:8 24:3:4 28:5:4', ans: '0:0:4 4:7:4 8:12:6 14:15:2 16:14:8 24:12:8', m2: '0:12:6 6:15:2 8:14:4 12:12:4 16:10:8 24:7:8',
@@ -10806,7 +10815,7 @@ const SFX = (() => {
         hook: '0:0:2 2:0:2 4:4:2 6:7:4 10:9:2 12:7:4 16:12:2 18:10:2 20:7:2 22:4:2 24:5:2 26:4:2 28:0:4', ans: '0:0:2 2:0:2 4:4:2 6:7:4 10:9:2 12:10:4 16:12:12', m2: 5,
         form: { 2: { n: 'Hop', hop: 1 } },
         mix: { rev: 0.35, revS: 2, echo: 0.2, div: 0.75, fb: 0.25, side: 0.5, tone: 15000, tape: 0, crackle: 0, pump: 0.5 } },
-      fsm: { name: 'Flying Spaghetti Monster', title: 'Al Dente', base: ['dub', 'rockers'], bpm: 152, mode: 'harmonic', root: 45, kit: 'break', swing: 0.66, trim: 1.63,
+      fsm: { name: 'Flying Spaghetti Monster', title: 'Al Dente', base: ['dub', 'rockers'], bpm: 152, mode: 'harmonic', root: 45, kit: 'break', swing: 0.66, trim: 2.49,
         loop: C([0, 3, 4, 0], [null, null, '7', null]), drums: { K: '9000900090009000', S: '0000700000007000', P: '6060606060606060' }, fill: 'toms',
         bass: { kind: 'upright', pat: '0:0:2 4:7:2 8:0:2 12:7:2' }, keys: { kind: 'organ', pat: [2, 6, 10, 14], lv: 0 }, arp: { kind: 'pluck', rate: 16, oct: 1, lv: 0.35 }, pad: null, lead: { kind: 'melodica', oct: 69 },
         hook: '0:0:2 2:3:2 4:7:2 6:8:2 8:7:2 10:3:2 12:2:2 14:3:2 16:0:2 18:3:2 20:7:2 22:8:2 24:11:2 26:12:6', ans: '0:12:2 2:11:2 4:8:2 6:7:2 8:5:2 10:3:2 12:2:2 14:-1:2 16:0:8', m2: 5,
@@ -10822,7 +10831,7 @@ const SFX = (() => {
         bass: { kind: 'sub', pat: '0:0:7 8:0:7' }, keys: { kind: 'organ', pat: [0], lv: 0.3, dur: 14 }, arp: { kind: 'pluck', rate: 16, oct: 1, lv: 0.2 }, pad: { kind: 'strings', lv: 0.3 }, lead: { kind: 'harpsi', oct: 72 },
         hook: '0:0:2 4:0:2 8:0:2 12:-1:4 16:3:2 18:2:2 20:0:8', ans: '0:0:2 4:0:2 8:0:2 12:-1:4 16:8:2 18:7:2 20:5:4 24:3:4 28:2:4', m2: 7,
         mix: { rev: 0.5, revS: 3.2, echo: 0.15, div: 0.75, fb: 0.2, side: 0.2, tone: 12000, tape: 0.1, crackle: 0, pump: 0.2 } },
-      snail: { name: 'The Immortal Snail', title: 'Inevitable', base: ['downtempo', 'triphop'], bpm: 64, mode: 'phrygian', root: 38, kit: 'hard', in: 6, trim: 1.17,
+      snail: { name: 'The Immortal Snail', title: 'Inevitable', base: ['downtempo', 'triphop'], bpm: 64, mode: 'phrygian', root: 38, kit: 'hard', in: 6, trim: 1.48,
         loop: C([0, 1], [], 2), drums: { K: '9000000000900000', S: '0000000090000000', H: '3030303030303030', D: '5000500050005000' }, fill: 'toms',
         bass: { kind: 'sub', pat: '0:0:8 8:0:6 14:1:2' }, keys: { kind: 'power', pat: [0, 8], lv: 0 }, pad: { kind: 'dark', lv: 0.2 }, lead: { kind: 'dist', oct: 62 },
         hook: '0:0:4 4:0:2 6:3:2 8:6:8 16:5:4 20:3:4 24:1:6 30:0:2', ans: '0:0:4 4:0:2 6:3:2 8:6:4 12:7:4 16:8:4 20:6:4 24:1:8', m2: 12,
@@ -11521,7 +11530,7 @@ const SFX = (() => {
       const e = t + dec + 0.4; for (const o of [car, m1, m2]) { o.start(t); o.stop(e); }
       sendFx(g, 0.35, 0.12, 'keys');
     }
-    function piano(n, t, v, dec, dest) { dec *= idOf().kd; /* dest: Dec 3, a piano lead plays on the Lead fader (it was on Keys) */ if (P && P.v2 && !P.comp && !P.boss) while (n > hardNow()) n -= 12; /* 6.14: under G6 in generated songs */ evlog('keys', 'piano', t, n, v); v *= earTrim(n); const f = mtof(n), g = vca(t, 0.002, dec, v * 0.9, dest || L.keys), fl = lp(Math.min(9000, f * 9), 0.5, g); fl.frequency.setTargetAtTime(f * 3, t, 0.25); osc('triangle', f, t, t + dec + 0.4, fl, -3); osc('triangle', f, t, t + dec + 0.4, fl, 3); osc('sine', f * 2, t, t + dec + 0.4, gainN(0.3, fl)); nhit(t, 'bandpass', f * 4, 1, 0.015, v * 0.06, g); sendFx(g, 0.35, 0.1, dest ? 'lead' : 'keys'); }
+    function piano(n, t, v, dec, dest) { dec *= idOf().kd; /* dest: Dec 3, a piano lead plays on the Lead fader (it was on Keys) */ if (capOn()) while (n > hardNow()) n -= 12; /* 6.14: under G6 in generated songs */ evlog('keys', 'piano', t, n, v); v *= earTrim(n); const f = mtof(n), g = vca(t, 0.002, dec, v * 0.9, dest || L.keys), fl = lp(Math.min(9000, f * 9), 0.5, g); fl.frequency.setTargetAtTime(f * 3, t, 0.25); osc('triangle', f, t, t + dec + 0.4, fl, -3); osc('triangle', f, t, t + dec + 0.4, fl, 3); osc('sine', f * 2, t, t + dec + 0.4, gainN(0.3, fl)); nhit(t, 'bandpass', f * 4, 1, 0.015, v * 0.06, g); sendFx(g, 0.35, 0.1, dest ? 'lead' : 'keys'); }
     function stab(ns, t, v, how) {
       for (const n of ns) evlog('keys', 'stab', t, n, v);
       const E = effE(), fl = lp(1, how === 'dubtechno' ? 3 : 2.5, null, how === 'dubtechno' ? 'bandpass' : 'lowpass'), g = vca(t, 0.003, how === 'dubtechno' ? 0.25 : 0.32, v, L.keys);
@@ -11533,7 +11542,7 @@ const SFX = (() => {
     }
     function organ(ns, t, v, dur) { for (const n of ns) { evlog('keys', 'organ', t, n, v); const g = vca(t, 0.004, dur, v * 0.32, L.keys); for (const [h, a] of [[1, 1], [2, 0.5], [3, 0.3], [4, 0.22]]) osc('sine', mtof(n) * h, t, t + dur + 0.3, gainN(a, g)); nhit(t, 'bandpass', mtof(n) * 6, 2, 0.008, v * 0.08, g); sendFx(g, 0.25, 0.2, 'keys'); } }
     function skank(ns, t, v) { for (const n of ns) evlog('keys', 'skank', t, n, v); const fl = lp(1400, 0.8, null, 'bandpass'), g = vca(t, 0.002, 0.12, v * 0.6, L.keys); fl.connect(g); for (const n of ns) { osc(0.25, mtof(n), t, t + 0.2, fl); osc('triangle', mtof(n), t, t + 0.2, fl); } sendFx(g, 0.5, 0.75, 'keys'); }
-    function pluck(n, t, v, dest, role) { if (P && P.v2 && !P.comp && !P.boss) { const cap = (role || 'arp') === 'arp' ? ceilNow() : hardNow(); while (n > cap) n -= 12; } /* 6.14: arps stay under E6, plucked keys under G6 */ evlog(role || 'arp', 'pluck', t, n, v); v *= earTrim(n); const fl = lp(1, 2.4, vca(t, 0.002, 0.45, v, dest || L.arp)); fl.frequency.setValueAtTime(1200 + 4000 * effE(), t); fl.frequency.setTargetAtTime(420, t, 0.07); osc('sawtooth', mtof(n), t, t + 0.5, fl, 0); }
+    function pluck(n, t, v, dest, role) { if (capOn()) { const cap = (role || 'arp') === 'arp' ? ceilNow() : hardNow(); while (n > cap) n -= 12; } /* 6.14: arps stay under E6, plucked keys under G6 */ evlog(role || 'arp', 'pluck', t, n, v); v *= earTrim(n); const fl = lp(1, 2.4, vca(t, 0.002, 0.45, v, dest || L.arp)); fl.frequency.setValueAtTime(1200 + 4000 * effE(), t); fl.frequency.setTargetAtTime(420, t, 0.07); osc('sawtooth', mtof(n), t, t + 0.5, fl, 0); }
     function chipNote(n, t, dur, v, duty, dest, role) { evlog(role, 'chip', t, n, v); v *= earTrim(n); const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v * 0.75, t + Math.min(dur * 0.5, 0.08)); g.gain.linearRampToValueAtTime(0.0001, t + dur); g.connect(dest); osc(duty, mtof(n), t, t + dur + 0.02, g); }
     // gated supersaw chord: one sustained 3-voice stack per note, chopped by the trance gate pattern
     function gateChord(ns, t, sp16, bars, v) {
@@ -11545,7 +11554,7 @@ const SFX = (() => {
     }
     // ---- pads ----
     function pad(ns, t, dur, v, kind) {
-      if (!kind) return; if (P && P.v2 && !P.comp && !P.boss) ns = ns.map(n => { while (n > ceilNow()) n -= 12; return n; }); /* 6.14: sustained pad notes stay under E6 */ for (const n of ns) evlog('pads', kind, t, n, v);
+      if (!kind) return; if (capOn()) ns = ns.map(n => { while (n > ceilNow()) n -= 12; return n; }); /* 6.14: sustained pad notes stay under E6 */ for (const n of ns) evlog('pads', kind, t, n, v);
       const ID = idOf(), E = effE(), atk = Math.min(dur * 0.6, (kind === 'warm' || kind === 'strings' ? Math.min(2.2, dur * 0.35) : kind === 'supersaw' ? 0.4 : 0.6) * ID.pa), top = ID.pt * (kind === 'dark' ? 500 + 500 * E : kind === 'juno' ? 900 + 2000 * E : kind === 'supersaw' ? 3000 + 5000 * E : kind === 'strings' ? 1400 + 1600 * E : 800 + 1400 * E);
       const fl = lp(300, kind === 'juno' ? 1.4 : 0.7), g = ctx.createGain();
       fl.frequency.setValueAtTime(300, t); fl.frequency.linearRampToValueAtTime(top, t + dur * 0.45); fl.frequency.linearRampToValueAtTime(top * 0.6, t + dur + 1.5);
@@ -11567,11 +11576,15 @@ const SFX = (() => {
     // (level only; the notes do not change). Composed tracks and boss themes are not touched. soft12: saw, supersaw and pulse leads
     // no longer open their filter as far (a saw went from 2.6 kHz to 5.1 kHz at Peak; now to 3.5 kHz).
     const LD12 = {/*LD12*/ 'ambient/drift/bell': -7.6, 'ambient/drift/flute': -12.0, 'ambient/drift/glass': -12.0, 'ambient/glass/glass': -11.8, 'ambient/nocturne/bell': -3.3, 'ambient/nocturne/flute': -2.8, 'ambient/void/flute': -12.0, 'ambient/void/glass': -12.0, 'ambient/void/theremin': -11.6, 'chiptune/gameboy/chip': 6.0, 'chiptune/nes/chip': 6.0, 'chiptune/saveroom/chip': 6.0, 'chiptune/speedrun/chip': 6.0, 'dnb/jungle/bell': -12.0, 'dnb/jungle/flute': -3.6, 'dnb/jungle/glass': -12.0, 'dnb/liquid/bell': -10.3, 'dnb/liquid/flute': -3.8, 'dnb/neuro/bell': -12.0, 'dnb/neuro/bleep': 1.1, 'dnb/neuro/piano': -12.0, 'dnb/roller/bell': -12.0, 'dnb/roller/flute': -3.4, 'downtempo/chillout/bell': -6.2, 'downtempo/chillout/flute': -8.3, 'downtempo/chillout/melodica': 0.7, 'downtempo/chillout/theremin': -10.7, 'downtempo/cinematic/bell': -1.3, 'downtempo/cinematic/glass': 2.4, 'downtempo/noir/flute': -8.6, 'downtempo/noir/glass': -10.2, 'downtempo/noir/melodica': -7.8, 'downtempo/noir/theremin': -5.3, 'downtempo/triphop/flute': -6.7, 'downtempo/triphop/glass': -6.9, 'downtempo/triphop/melodica': -3.4, 'downtempo/triphop/theremin': -6.1, 'dub/digital/chip': -1.2, 'dub/digital/flute': -11.9, 'dub/onedrop/bell': -12.0, 'dub/onedrop/flute': -12.0, 'dub/onedrop/melodica': -7.2, 'dub/rockers/bell': -12.0, 'dub/rockers/melodica': -9.8, 'dub/steppers/flute': -11.4, 'dub/steppers/melodica': -12.0, 'house/deep/bell': -5.2, 'house/deep/bleep': 6.0, 'house/deep/piano': 6.0, 'house/disco/bleep': 6.0, 'house/disco/piano': -2.9, 'house/piano/bell': -8.2, 'house/piano/piano': 4.4, 'house/tech/piano': -3.4, 'lofi/bedroom/bell': -8.4, 'lofi/bedroom/glass': -4.3, 'lofi/boombap/flute': -0.8, 'lofi/boombap/glass': -3.9, 'lofi/boombap/piano': 1.9, 'lofi/jazzhop/bell': -5.3, 'lofi/jazzhop/flute': -4.7, 'lofi/rainy/flute': -2.5, 'lofi/rainy/glass': 2.8, 'lofi/rainy/piano': -1.9, 'synthwave/chase/brass': -4.3, 'synthwave/chase/pulse': -2.5, 'synthwave/chase/saw': -9.4, 'synthwave/darksynth/brass': -1.4, 'synthwave/darksynth/pulse': -5.3, 'synthwave/darksynth/saw': -4.2, 'synthwave/dreamwave/pulse': 3.7, 'synthwave/dreamwave/saw': -7.7, 'synthwave/outrun/brass': -8.0, 'synthwave/outrun/pulse': -1.8, 'synthwave/outrun/saw': -8.6, 'techno/acid/bell': -12.0, 'techno/acid/bleep': 6.0, 'techno/acid/glass': -9.8, 'techno/detroit/bell': -8.7, 'techno/detroit/glass': -6.7, 'techno/industrial/bleep': 2.5, 'techno/industrial/glass': -11.2, 'techno/minimal/bell': -12.0, 'techno/minimal/bleep': -4.3, 'techno/minimal/glass': -12.0, 'trance/progressive/brass': -5.2, 'trance/progressive/supersaw': -9.5, 'trance/psy/brass': -4.0, 'trance/psy/saw': -3.5, 'trance/techtrance/brass': 6.0, 'trance/techtrance/saw': -2.2, 'trance/uplifting/brass': 6.0, 'trance/uplifting/saw': 6.0, 'trance/uplifting/supersaw': -1.7 /*LD12.*/}, LD12K = {/*LD12K*/ 'bell': -8.7, 'bleep': 2.9, 'brass': -1.6, 'chip': 4.6, 'flute': -7.0, 'glass': -7.7, 'melodica': -6.6, 'piano': -1.1, 'pulse': -1.5, 'saw': -4.2, 'supersaw': -5.6, 'theremin': -8.4 /*LD12K.*/};
-    const soft12 = () => P && !P.comp && !P.boss;
-    function ld12(kind, duty) { if (!P || P.comp || P.boss || duty === 'arp' || M_noLD) return 1; const lk = P.S && P.S.lead && P.S.lead.kind || kind, d = LD12[P.g + '/' + P.f + '/' + lk]; return Math.pow(10, (d !== undefined ? d : LD12K[lk] !== undefined ? LD12K[lk] : 0) / 20); }
+    const soft12 = () => P && !P.comp; // (Dec 5: boss themes too)
+    // Dec 5: the same for the boss themes, measured at boss energy with /scratch study (A-weighted, compressor off): the trim in dB that
+    // puts a boss lead 3 dB under the rest of its theme. Only leads that were over the target are trimmed; no lead is raised.
+    const BOSS_LD = {/*BOSS_LD*/ behemoth: -3.5, queen: -10.5, wraith: -11.6, overmind: -3.0, titan: -12, gloop: -1.6, whale: -6.1, fsm: -6.4, snail: -5.3 };
+    function ld12(kind, duty) { if (P && P.boss && duty !== 'arp' && !M_noLD) return Math.pow(10, (BOSS_LD[P.boss] || 0) / 20); if (!P || P.comp || P.boss || duty === 'arp' || M_noLD) return 1; const lk = P.S && P.S.lead && P.S.lead.kind || kind, d = LD12[P.g + '/' + P.f + '/' + lk]; return Math.pow(10, (d !== undefined ? d : LD12K[lk] !== undefined ? LD12K[lk] : 0) / 20); }
     function lead(n, t, dur, v, kind, duty) {
       const ID = idOf(); if (ID.lo && duty !== 'arp' && n + ID.lo >= 55) n += ID.lo; // the song's lead octave (version 6), kept above G3
       if (P && P.v2 && !P.comp && !P.boss) while (n > hardNow()) n -= 12;
+      if (P && P.boss && duty === 'arp') while (n > ceilNow()) n -= 12; // (a boss theme's hook is placed whole by bossLead; its arp folds here)
       evlog('lead', kind, t, n, v); v *= ld12(kind, duty); const v0 = v; v *= earTrim(n);
       const arpV = duty === 'arp', dest = arpV ? L.arp : L.lead, f = mtof(n); /* Dec 3: the glass shimmer of an arp plays on the Arp fader (it was on Lead) */
       if (kind === 'bell' || kind === 'glass') { const g = vca(t, 0.003, kind === 'glass' ? (duty === 'arp' ? 0.9 : 1.6) : 2.8, v * (arpV ? 0.5 : 1), arpV ? L.arp : L.spark), car = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(); car.frequency.value = f; m.frequency.value = f * (kind === 'glass' ? 7 : 3.5); mg.gain.setValueAtTime(f * 1.2 * Math.min(1, 659 / f), t); mg.gain.setTargetAtTime(f * 0.05, t, 0.4); /* Nov 28: above E5 the strike's sparkle shrinks with pitch (it sat at 4 to 8 kHz) */ m.connect(mg); mg.connect(car.frequency); car.connect(g); car.start(t); m.start(t); car.stop(t + 3.4); m.stop(t + 3.4); sendFx(g, 0.6, 0.35, arpV ? 'arp' : 'lead'); return; }
@@ -11854,7 +11867,7 @@ const SFX = (() => {
         if (s16 % every === 0) { const ns = []; for (let o = 0; o < (A0.oct || 1); o++) for (const n of C0.v) ns.push(n + 12 * o); const k = (s16 / every + bar * 3) % (ns.length * 2 - 2); let idx = k < ns.length ? k : ns.length * 2 - 2 - k;
           if (P.v2 && P.arpShape !== 'updown') { const j = s16 / every + bar * 4, Ln = ns.length; idx = P.arpShape === 'up' ? j % Ln : P.arpShape === 'down' ? Ln - 1 - j % Ln : P.arpShape === 'pinky' ? (j % 2 ? 1 + (j >> 1) % (Ln - 1) : 0) : (j * 2) % Ln + (Ln % 2 ? 0 : (Math.floor(j * 2 / Ln) % 2)); idx = Math.min(Ln - 1, idx); } // 6.3 v2 arp shapes
           /* Nov 28: in version 4 songs the glass shimmer goes up an octave only while it stays at or under G5; it rings shorter in every song (Ambient Glass was a wash of 700 Hz to 1 kHz tones) */
-          if (A0.kind === 'glass') { const gn = P.v >= 4 && !P.comp && !P.boss && ns[idx] + 12 > 79 ? ns[idx] : ns[idx] + 12; /* (version 4 songs only: saved songs keep their notes) */ lead(gn, tt, 1.2, 0.5 * lvl(A0.lv), 'glass', 'arp'); } else pluck(ns[idx] + (A0.kind === 'juno' ? 0 : 12), tt, 0.55 * lvl(A0.lv)); }
+          if (A0.kind === 'glass') { const gn = (P.boss || (P.v >= 4 && !P.comp)) && ns[idx] + 12 > 79 ? ns[idx] : ns[idx] + 12; /* (version 4 songs only: saved songs keep their notes) */ lead(gn, tt, 1.2, 0.5 * lvl(A0.lv), 'glass', 'arp'); } else pluck(ns[idx] + (A0.kind === 'juno' ? 0 : 12), tt, 0.55 * lvl(A0.lv)); }
       }
       // ---- lead (motif-based phrases) ----
       const Ld = S.lead, ll = Ld ? lvl(P.v2 && Ld.lv2 != null ? Ld.lv2 : Ld.lv, 1) * lead11(ph, barInPh) : 0;
@@ -11911,13 +11924,15 @@ const SFX = (() => {
     }
     // 6.3: a boss theme's lead. Slot = 2 bars; L picks the motif; 'up' doubles an octave higher in Final; the Auditor rings a desk bell
     function bossLead(tt, ph, barInPh, ll) {
-      const th = BOSS_THEMES[P.boss], Ld = P.S.lead, base = P.root + 12 * Math.round((Ld.oct - th.root) / 12), st = (barInPh % 2) * 16 + s16, sp16 = P.spb / 4;
-      if (th.ding && barInPh === 7 && s16 === 12 && ph.drums !== 0) lead(base + 24, tt, 1.2, 0.6, 'bell');
+      const th = BOSS_THEMES[P.boss], Ld = P.S.lead, cap = hardNow(), st = (barInPh % 2) * 16 + s16, sp16 = P.spb / 4;
+      if (P.hookDn === undefined) { const top = th.root + 12 * Math.round((Ld.oct - th.root) / 12) + Math.max(...P.motifs.map(m => Math.max(...(m || []).map(x => x.d), -99))); P.hookDn = top > cap ? 12 * Math.ceil((top - cap) / 12) : 0; } // (Dec 5) once a theme, from its written key: a phase's key lift never moves the hook back down
+      const base = P.root + 12 * Math.round((Ld.oct - th.root) / 12) - P.hookDn;
+      if (th.ding && barInPh === 7 && s16 === 12 && ph.drums !== 0) { let dn = base + P.hookDn + 24; while (dn > cap) dn -= 12; lead(dn, tt, 1.2, 0.6, 'bell'); }
       if (ll <= 0 || !ph.L) return; const mi = ph.L[Math.floor(barInPh / 2)], mot = mi >= 0 ? P.motifs[mi] : null; if (!mot) return;
       for (const nn of mot) if (nn.st === st) {
         const kind = nn.k === 'm' && Ld.k2 ? Ld.k2 : Ld.kind, v = 0.85 * Math.max(0.6, ll);
         lead(base + nn.d, tt, Math.max(sp16, nn.len * sp16), v, kind);
-        if (ph.up && barInPh >= 4 && Ld.oct <= 70) lead(base + nn.d + 12, tt, Math.max(sp16, nn.len * sp16), v * 0.55, kind);
+        if (ph.up && barInPh >= 4 && Ld.oct <= 70 && base + nn.d + 12 <= cap + (P.root - th.root)) lead(base + nn.d + 12, tt, Math.max(sp16, nn.len * sp16), v * 0.55, kind); // (Dec 5: the octave doubling in Final stops at the ceiling)
       }
     }
     // 6.3: a power chord (root, fifth, octave) on driven saws, held until the next hit
@@ -18390,7 +18405,7 @@ const UI = (() => {
         call('call4', 4, 'Shellbacks are slow. Let them walk into the Rail.', { when: () => after(3) }),
         ...frSteps(() => W() >= 4, () => W() >= 5), // 6.1: dock on the Rail, links, Move (6.2: during Wave 4, one lesson at a time)
         // veterans (6.6: as Wave 4 ends, before Strike, so two lessons never meet in one break)
-        { id: 'ready', ls: 'vets', when: () => (after(4) || W() >= 5) && vetsReady().length > 0 && !panel, skip: () => W() >= 8 || used('vet') || (W() >= 5 && !vetsReady().length), hold: 1, at: sel('#bReady'), t: 'Veterans ready',
+        { id: 'ready', ls: 'vets', when: () => (after(4) || W() >= 5) && vetsReady().length > 0 && !panel, skip: () => W() >= 8 || used('vet') || (W() >= 5 && !vetsReady().length), hold: 1, at: sel('#bReady'), t: 'Veterans ready', enter: () => updateHud(true), // (Dec 5: the button is hidden until this card; show it before the card looks for it)
           b: 'Towers that fight earn veteran ranks. This button counts towers with a rank selection waiting. Tap it.', done: () => modalOpen === 'vets' },
         { id: 'vpick', when: () => modalOpen === 'vets', skip: () => W() >= 8 || used('vet') || modalOpen !== 'vets', hold: 1, modal: 'vets', at: selU('#modal [data-act=vpick]'), t: 'Pick a mutation', b: 'Three choices for this tower. The color is its rarity: Orange > Yellow > Blue > White. Tap one.', done: () => used('vet') },
         call('call5', 5, 'A large pack is coming. Get ready to use an ability.', { when: () => after(4) }),
@@ -18915,7 +18930,10 @@ const UI = (() => {
     // 6.11.6 (Nic: "Don't have the buttons active yet in the tutorial til they need to be used. Like lift off and the probe"):
     // in Basic Training a HUD button stays locked (grey, no action) until the step that teaches it opens its card, or Training
     // passes that step (a skipped lesson must not leave a button dead). LOCKS: button -> the step id that teaches it.
-    const LOCKS = { call: 'call1', lift: 'lift', probe: 'prBtn', strike: 'strike' };
+    const LOCKS = { call: 'call1', lift: 'lift', probe: 'prBtn', strike: 'strike', ready: 'ready' };
+    // Dec 5 (Nic: "Hide the veteran upgrade button until it's time to do it in the training module"): `ready` is the Ready button.
+    // It is HIDDEN while locked, not grey (updateHud counts 0 picks, so the "N ready" chip in the top bar stays away too); the
+    // 'ready' step shows it as its card opens. A tower's own panel still offers the pick.
     // Dec 1 (Nic, on the Field Basics round: "Hide or disable ability buttons until it's time to use them"): the same lock there, for
     // the four abilities the round teaches. Strike stays open: Basic Training taught it.
     const LOCKS_BY = { basic: LOCKS, cbasics: { scan: 'scan', nova: 'nova', stasis: 'stasis', overclock: 'frenzy' } };
@@ -19088,7 +19106,7 @@ const UI = (() => {
       const h = parts.join(''); if (db && db.dataset.h !== h) { db.innerHTML = h; db.dataset.h = h; db.hidden = !h; }
     }
     for (const E of G.evList) chips.push(`<span class="evchip ${E.good ? 'good' : 'bad'}" title="${esc(E.desc)}">${esc(E.name)}</span>`);
-    { const rdy = vetsReady().length; if (rdy) chips.unshift(`<span class="evchip warn ready" data-ready="1" style="--c:#ffe14d">${rdy} ready</span>`);
+    { const rdy = Coach.locked('ready') ? 0 : vetsReady().length; if (rdy) chips.unshift(`<span class="evchip warn ready" data-ready="1" style="--c:#ffe14d">${rdy} ready</span>`);
       { const lb = $('#bLift'); if (lb) { const on = !!(G.fr && !G.over && !G.watch), lbl = on ? (G.frFly ? 'Flying' : frCanFly() ? 'Lift Off' : `Lift · W${G.frReady}`) : ''; // Frontier
         if (lb.hidden === on) lb.hidden = !on; if (on && lb.dataset.l !== lbl) { lb.dataset.l = lbl; lb.firstChild.textContent = lbl; lb.classList.toggle('fly', !!G.frFly); lb.classList.toggle('cool', !G.frFly && !frCanFly()); lb.classList.add('go'); } lb.classList.toggle('tlock', on && Coach.locked('lift')); } }
       prBtnUI(); // 6.5
