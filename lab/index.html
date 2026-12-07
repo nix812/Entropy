@@ -1814,7 +1814,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -14550,12 +14550,18 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
   let mapZone = null, oldLayer = null, wipe = null, zGlints = [], zMs = 0; // zMs: time spent in the zone layer per frame, summed (drawbench ZONE)
   // crate palettes: frame, body, lid, beacon
   const CACHE_PAL = { normal: ['#3a2a10', '#a8741c', '#e0a640', '#ffe14d'], cursed: ['#2a0a18', '#8a1a3a', '#c8325a', '#ff4d6a'], gold: ['#5a4206', '#e8b820', '#fff0a0', '#ffffff'] };
+  // Dec 7, the road look (Nic: "I think we've neglected the roads quality and look ... while not pulling from its retro grid styling"; he saw a
+  // sample and said "Looks good let's get these into the current version of the test copy"). The road is a trench in the deck: darker plates
+  // on the grid with rivets, two tread rails that follow the lane through its turns, the top and left walls in shadow and the bottom and right
+  // walls lit, corners cut at 45 degrees in 1-unit steps, a post at an inside corner, a diamond at a junction; and each chevron lights in turn
+  // toward the core. All baked into the map layer but the lights. `Render.road2 = false` paints the road as before (tests compare the two).
+  let road2 = true; const h2a = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   // bakes a board into m (world units): ground and its decals, obstacles, roads, edges and chevrons, conduits and the road glow.
   // B = { tiles, deco, lanes, cols, rows, seed }. Used for the map layer, the zone wipe and the zone swatches (glow off)
   function bakeBoard(m, B, zid, glow) {
     const Z = ZLOOK[zid] || ZL0, cols = B.cols, rows = B.rows, map = B;
     const isP = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && (map.tiles[y * cols + x] === 1 || map.tiles[y * cols + x] === 4);
-    const C = { cols, rows, isP, zr: mulberry32(((B.seed || 1) ^ (Z.salt || 0) * 0x9e3779b1) >>> 0), glints: [], conds: [], sw: B.sw };
+    const C = { cols, rows, isP, zr: mulberry32(((B.seed || 1) ^ (Z.salt || 0) * 0x9e3779b1) >>> 0), glints: [], conds: [], sw: B.sw, rd: new Set() };
     const dec = ZDECO[zid], S = Z.seam, M = Z.mk, F = Z.mkf;
     for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
       const i = ty * cols + tx, t = map.tiles[i], d = map.deco[i], X = tx * TILE, Y = ty * TILE;
@@ -14579,8 +14585,15 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         R(m, X, Y, TILE, TILE, Z.rsv[0]);
         for (let k = 0; k < TILE; k += 6) { R(m, X + k, Y, 3, 1, Z.rsv[1]); R(m, X + k, Y + TILE - 1, 3, 1, Z.rsv[1]); R(m, X, Y + k, 1, 3, Z.rsv[1]); R(m, X + TILE - 1, Y + k, 1, 3, Z.rsv[1]); }
       } else if (t === 1 || t === 4) {
-        R(m, X, Y, TILE, TILE, Z.road);
-        for (let k = 0; k < 14; k++) { m.fillStyle = Z.rsp[k % 3]; m.fillRect(X + ((d * (k + 3) * 7) % 48) / 2, Y + ((d * (k + 5) * 11) % 48) / 2, 0.5, 0.5); }
+        if (!road2) { R(m, X, Y, TILE, TILE, Z.road);
+        for (let k = 0; k < 14; k++) { m.fillStyle = Z.rsp[k % 3]; m.fillRect(X + ((d * (k + 3) * 7) % 48) / 2, Y + ((d * (k + 5) * 11) % 48) / 2, 0.5, 0.5); } }
+        else { const rc = h2a(Z.road); // plates on the grid: a tone a plate, a seam and a bevel where the next tile is road too, four rivets
+          R(m, X, Y, TILE, TILE, rgbH(rc, 0.62 + (d % 3) * 0.05));
+          for (let k = 0; k < 6; k++) { m.fillStyle = Z.rsp[k % 3]; m.fillRect(X + ((d * (k + 3) * 7) % 48) / 2, Y + ((d * (k + 5) * 11) % 48) / 2, 0.5, 0.5); }
+          const sd = rgbH(rc, 0.3), sl = rgbH(rc, 0.95);
+          if (isP(tx, ty - 1)) { m.fillStyle = sd; m.fillRect(X, Y, TILE, 0.5); m.fillStyle = sl; m.fillRect(X + 0.5, Y + 0.5, TILE - 1, 0.5); }
+          if (isP(tx - 1, ty)) { m.fillStyle = sd; m.fillRect(X, Y, 0.5, TILE); m.fillStyle = sl; m.fillRect(X + 0.5, Y + 0.5, 0.5, TILE - 1); }
+          for (const [bx, by] of [[2, 2], [20.5, 2], [2, 20.5], [20.5, 20.5]]) { m.fillStyle = sd; m.fillRect(X + bx, Y + by, 1.5, 1.5); m.fillStyle = rgbH(rc, 1.5); m.fillRect(X + bx, Y + by, 1, 1); m.fillStyle = 'rgba(255,255,255,0.5)'; m.fillRect(X + bx, Y + by, 0.5, 0.5); } }
       } else if (t === 2) {
         const K = Z.crate, Q = Z.rock;
         if (zid === 'hive') { // brood mounds instead of rocks
@@ -14606,6 +14619,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       if (L.openWave) continue;
       L.tiles.forEach((p, k) => {
         const X = p.x * TILE, Y = p.y * TILE;
+        if (road2) { road2Tile(m, Z, C, L, p, k, X, Y); if (ov) { const d = map.deco[p.y * cols + p.x]; [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([ex, ey], sd) => { const qx = p.x + ex, qy = p.y + ey; if (!isP(qx, qy) && qx >= 0 && qy >= 0 && qx < cols && qy < rows && map.tiles[qy * cols + qx] !== 5) ov(m, C, X, Y, sd, d); }); } return; }
         if (!isP(p.x, p.y - 1)) { R(m, X, Y, TILE, 2, E[0]); R(m, X, Y + 2, TILE, 1, E[1]); }
         if (!isP(p.x, p.y + 1)) { R(m, X, Y + TILE - 2, TILE, 2, E[2]); R(m, X, Y + TILE - 3, TILE, 1, E[0]); }
         if (!isP(p.x - 1, p.y)) { R(m, X, Y, 2, TILE, E[0]); R(m, X + 2, Y, 1, TILE, E[1]); }
@@ -14656,6 +14670,35 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       m.save(); m.globalCompositeOperation = 'lighter'; m.globalAlpha = 0.5; m.imageSmoothingEnabled = true; m.drawImage(glowLayer, 0, 0, BWm, BHm); m.restore();
     }
     return C;
+  }
+  // One road tile of a lane (see `road2` above). A trench: a bright rim all round, the top and left walls in shadow, the bottom and right walls lit.
+  // Two tread grooves follow the lane through its turns. Corners are cut at 45 degrees in 1-unit steps, inside corners get a post.
+  function road2Tile(m, Z, C, L, p, k, X, Y) {
+    const isP = C.isP, ti = p.y * C.cols + p.x, first = !C.rd.has(ti); C.rd.add(ti); // (lanes share tiles near the core: walls and corners once a tile, or their shadows stack)
+    const E = Z.edge, rc = h2a(Z.road), ec = h2a(E[0]), lit = rgbH(mixc(rc, ec, 0.5), 0.85), gnd = `rgb(${Z.g[0]},${Z.g[1]},${Z.g[2]})`, T = TILE;
+    const pv = L.tiles[k - 1], nx = L.tiles[k + 1], a = pv ? { x: p.x - pv.x, y: p.y - pv.y } : nx ? { x: nx.x - p.x, y: nx.y - p.y } : { x: 1, y: 0 }, c = nx ? { x: nx.x - p.x, y: nx.y - p.y } : a;
+    const sig = ti + ':' + a.x + a.y + c.x + c.y, way = !C.rd.has(sig); C.rd.add(sig); // (a second lane the same way over this tile: no second pair of rails over the cut corners)
+    // tread grooves
+    const cx = X + 12, cy = Y + 12, gd = rgbH(rc, 0.28), gl = rgbH(mixc(rc, [190, 195, 230], 0.4), 1), seg = (x0, y0, x1, y1) => { const x = Math.min(x0, x1), y = Math.min(y0, y1), w = Math.abs(x1 - x0), h = Math.abs(y1 - y0); if (w >= h) { m.fillStyle = gd; m.fillRect(x - 0.5, y, w + 1, 1.5); m.fillStyle = gl; m.fillRect(x - 0.5, y - 0.5, w + 1, 1); } else { m.fillStyle = gd; m.fillRect(x, y - 0.5, 1.5, h + 1); m.fillStyle = gl; m.fillRect(x - 0.5, y - 0.5, 1, h + 1); } };
+    if (way && Math.abs(a.x) + Math.abs(a.y) === 1 && Math.abs(c.x) + Math.abs(c.y) === 1) for (const o of [-4, 4]) { const pa = { x: -a.y * o, y: a.x * o }, pc = { x: -c.y * o, y: c.x * o }, kx = cx + pa.x + (a.x === c.x && a.y === c.y ? 0 : pc.x), ky = cy + pa.y + (a.x === c.x && a.y === c.y ? 0 : pc.y);
+      seg(cx - a.x * 12 + pa.x, cy - a.y * 12 + pa.y, kx, ky); seg(kx, ky, cx + c.x * 12 + pc.x, cy + c.y * 12 + pc.y); }
+    // chevron (as before; once a tile)
+    if (nx && k % 2 === 0 && !C.rd.has(ti + 'c')) { C.rd.add(ti + 'c'); const dx = nx.x - p.x, dy = nx.y - p.y; for (let s = -4; s <= 4; s++) { const q = Math.abs(s); R(m, cx + dx * (2 - q * 0.75) - dy * s, cy + dy * (2 - q * 0.75) + dx * s, 2, 2, Z.chev); } }
+    if (!first) return;
+    // walls
+    const up = !isP(p.x, p.y - 1), dn = !isP(p.x, p.y + 1), lf = !isP(p.x - 1, p.y), rt2 = !isP(p.x + 1, p.y), sh = ['rgba(4,3,10,0.78)', 'rgba(4,3,10,0.55)', 'rgba(4,3,10,0.32)', 'rgba(4,3,10,0.14)'];
+    if (up) { for (let i = 0; i < 4; i++) R(m, X, Y + 1 + i * 2, T, 2, sh[i]); R(m, X, Y, T, 1, E[1]); }
+    if (lf) { for (let i = 0; i < 4; i++) R(m, X + 1 + i * 2, Y, 2, T, sh[i]); R(m, X, Y, 1, T, E[1]); }
+    if (dn) { R(m, X, Y + T - 4, T, 3, lit); m.fillStyle = 'rgba(255,255,255,0.18)'; m.fillRect(X, Y + T - 4.5, T, 0.5); R(m, X, Y + T - 1, T, 1, E[1]); }
+    if (rt2) { R(m, X + T - 4, Y, 3, T, lit); m.fillStyle = 'rgba(255,255,255,0.18)'; m.fillRect(X + T - 4.5, Y, 0.5, T); R(m, X + T - 1, Y, 1, T, E[1]); }
+    // corners: (ix, iy) points from the tile's corner into the tile
+    const cell = (qx, qy, ix, iy, u, s, col) => R(m, ix > 0 ? qx + u : qx - u - 1, iy > 0 ? qy + s : qy - s - 1, 1, 1, col);
+    for (const [ix, iy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const qx = ix > 0 ? X : X + T, qy = iy > 0 ? Y : Y + T, sx = !isP(p.x - ix, p.y), sy = !isP(p.x, p.y - iy), dg = !isP(p.x - ix, p.y - iy);
+      if (sx && sy) { for (let u = 0; u < 11; u++) for (let s = 0; u + s < 11; s++) cell(qx, qy, ix, iy, u, s, u + s < 7 ? gnd : u + s === 7 ? E[1] : (ix > 0 && iy > 0) ? sh[Math.min(3, u + s - 8)] : (ix < 0 && iy < 0) ? lit : sh[2]); } // the road's outside corner: cut
+      else if (!sx && !sy && dg) { for (let u = 0; u < 8; u++) for (let s = 0; u + s < 8; s++) cell(qx, qy, ix, iy, u, s, u + s < 5 ? gnd : u + s === 5 ? E[1] : sh[Math.min(3, u + s - 5)]); // an inside corner: cut, with a post on the deck
+        R(m, qx - ix * 2 - 1.5, qy - iy * 2 - 1.5, 3, 3, '#07060d'); R(m, qx - ix * 2 - 1, qy - iy * 2 - 1.5, 2, 2, E[1]); m.fillStyle = 'rgba(255,255,255,0.7)'; m.fillRect(qx - ix * 2 - 1, qy - iy * 2 - 1.5, 0.5, 0.5); } }
+    // a junction (three or more road neighbours): a diamond on the plate
+    if ((isP(p.x, p.y - 1) ? 1 : 0) + (isP(p.x, p.y + 1) ? 1 : 0) + (isP(p.x - 1, p.y) ? 1 : 0) + (isP(p.x + 1, p.y) ? 1 : 0) >= 3) for (let s = -4; s <= 4; s++) { const q = 4 - Math.abs(s); R(m, cx - q - 0.5, cy + s - 0.5, 1, 1, E[1]); R(m, cx + q - 0.5, cy + s - 0.5, 1, 1, E[1]); }
   }
   let mapGen = 0, miniCv = null, miniKey = '';
   function drawMap() {
@@ -15804,8 +15847,10 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     // 6.5 fog of war: which enemies are hidden this frame (bosses and Scanned enemies always show; a boss in fog is drawn over it)
     const FOGON = fogUpdate();
     for (const e of G.enemies) { const see = !FOGON || fogSee(e.x, e.y); e._fogH = !see && !e.boss && !(e.scanned > 0); e._fogB = !see && !!e.boss; }
-    // animated path glow running toward the core
-    if (frame % 2 === 0) { const dc = hexA((ZLOOK[mapZone] || ZL0).dot, 0.35); for (const L of G.map.lanes) if (!L.openWave) { const k = (frame >> 1) % L.tiles.length; for (let j = k; j < L.tiles.length; j += 9) { const p = L.tiles[j]; R(b, p.x * TILE + 11, p.y * TILE + 11, 2, 2, dc); } } }
+    // Dec 7 running lights: every chevron lights up in turn, toward the core (5 tiles a second, one pulse every 16 tiles); only those in view
+    if (road2) { const Zc = ZLOOK[mapZone] || ZL0; for (const L of G.map.lanes) if (!L.openWave) for (let j = 0; j + 1 < L.tiles.length; j += 2) { const ph = (((j / 2 - frame / 24) % 8) + 8) % 8; if (ph > 2.6) continue;
+      const p = L.tiles[j], nx = L.tiles[j + 1]; if (p.x * TILE < v.vx - TILE || p.x * TILE > v.vx + v.vw || p.y * TILE < v.vy - TILE || p.y * TILE > v.vy + v.vh) continue; const dx = nx.x - p.x, dy = nx.y - p.y, cx = p.x * TILE + 12, cy = p.y * TILE + 12; b.globalAlpha = 0.9 * (1 - ph / 2.6); for (let s = -4; s <= 4; s++) { const q = Math.abs(s); R(b, cx + dx * (2 - q * 0.75) - dy * s, cy + dy * (2 - q * 0.75) + dx * s, 2, 2, Zc.edge[1]); } } b.globalAlpha = 1; }
+    else if (frame % 2 === 0) { const dc = hexA((ZLOOK[mapZone] || ZL0).dot, 0.35); for (const L of G.map.lanes) if (!L.openWave) { const k = (frame >> 1) % L.tiles.length; for (let j = k; j < L.tiles.length; j += 9) { const p = L.tiles[j]; R(b, p.x * TILE + 11, p.y * TILE + 11, 2, 2, dc); } } }
     if (!(G.fr && G.frFly)) drawCoreBase(false); // 6.15 keystone: the core's deck, under the towers, nodes, salvage and field effects
     if (window.__rdbg & 16) { const t0 = performance.now(); zoneAmb(v); zMs += performance.now() - t0; } else zoneAmb(v); // 6.3: the zone's weather and particles, under everything that matters (__rdbg 16: timed for drawbench)
     if (G.rift && !G.spawningDone) { const p = G.rift.pts[0]; strokeRing(p.x * TILE, p.y * TILE, 9 + Math.sin(frame / 5) * 2, '#b86cff', 0.9, 2); strokeRing(p.x * TILE, p.y * TILE, 5 + Math.sin(frame / 3), '#ff4d6a', 0.9, 2); }
@@ -16970,7 +17015,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     set glow(v) { R_.glow = v; }, set bloom(v) { R_.bloom = v; }, set sharp(v) { R_.sharp = v; }, set zfx(v) { R_.zfx = v; }, get zfx() { return R_.zfx; },
     tintStats: () => { let px = 0; for (const c of tintLRU.keys()) px += c.width * c.height; return { kept: tintLRU.size, made: tintMade, cap: TINT_CAP, mb: Math.round(px * 4 / 104857.6) / 10 }; }, // 6.6 test hook (perf66)
     zoneSwatch, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
-    set lerp(v) { lerpA = v; }, get lerp() { return lerpA; }, BOSS_FALL, get falls() { return falls.length; }, BM, BOSS_TELL, get bossMotion() { return bossMotion; }, set bossMotion(v) { bossMotion = !!v; },
+    set lerp(v) { lerpA = v; }, get lerp() { return lerpA; }, BOSS_FALL, get falls() { return falls.length; }, BM, BOSS_TELL, get road2() { return road2; }, set road2(v) { road2 = !!v; mapDirty = true; }, get mapLayer() { return mapLayer; } /* the baked board, for test/roadlook.py */, get RES() { return RES; }, get bossMotion() { return bossMotion; }, set bossMotion(v) { bossMotion = !!v; },
     init, resize, draw, fx, reset, settle, towerIcon, towerCard, preview_map, screenToTile, zoomAt, panBy, resetCam,
     set sel(v) { selTile = v; }, set hover(v) { hoverTile = v; }, set selT(v) { selTower = v; }, set prev(v) { preview = v; }, set aim(v) { aimPos = v; },
     get shaking() { return shakeT > 0; }, set full(v) { fullHud = v; }, set nums(v) { showNums = v; }, set shakeOn(v) { doShake = v; },
