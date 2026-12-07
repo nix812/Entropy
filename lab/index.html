@@ -1814,7 +1814,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -11021,7 +11021,7 @@ const SFX = (() => {
       if (!cfg.custom && mood === 'boss') return 'downtempo';
       if (live().journey) return journeyGenre();
       const g = live().genres.filter(x => GENRES[x]); if (!g.length) return 'lofi';
-      const pool = g.length > 1 ? g.filter(x => x !== lastG) : g; return pool[Math.floor(Math.random() * pool.length)];
+      const back = FP_OLD ? [] : gHist.slice(-Math.min(3, g.length - 1)), pool = g.length > 1 ? g.filter(x => x !== lastG && !back.includes(x)) : g; return (pool.length ? pool : g)[Math.floor(Math.random() * (pool.length || g.length))]; // Dec 7: a playlist of your own genres rotates like Journey (none of the last 3, or of the last n - 1 on a shorter list)
     }
     function chooseFlavour(g) {
       const F = GENRES[g].flavours, ids = Object.keys(F), E = effE(), w = ids.map(id => (id === lastF && ids.length > 1 ? 0.15 : 1) * (0.15 + Math.pow(1 - Math.abs(F[id].hard - E), 2) * 1.6));
@@ -11141,22 +11141,28 @@ const SFX = (() => {
       const lu = { k: L0.k, g: {} }; if (L0.apply) L0.apply(S, lu); return lu;
     }
     // What a listener notices first about a song, for the radio's choice of the next one. Weights: the melody's voice and the sound count most.
-    let fpHist = [];
+    let fpHist = [], gHist = [];
     const fpOf = () => { const S = P.S || {}, m = P.mel8 || {}; return { g: P.g + '/' + P.f, lead: S.lead ? S.lead.kind : '', pace: m.pace || '', line: (m.smooth ? 's' : 'a') + (m.shape || ''), snd: P.id ? P.id.key : '', lu: P.lu ? P.lu.k : '', maj: P.scale && P.scale[2] === 4 ? 1 : 0, key: P.root % 12,
-      bpm: P.bpmJ || 1, bass: S.bass ? S.bass.line + '/' + S.bass.kind : '', keys: S.keys ? S.keys.kind : '', pad: S.pad ? S.pad.kind : '', loop: P.loop ? P.loop.degs.join() : '', oct: S.lead ? S.lead.oct : 0 }; };
-    const FPW = { lead: 3, pace: 2.5, line: 1.5, snd: 2, lu: 1.5, maj: 1.5, key: 1, bass: 1, keys: 1, pad: 1, loop: 1.5, oct: 1 };
-    function fpScore(c) { let low = 99; fpHist.forEach((h, i) => { let d = Math.min(1.5, Math.abs(c.bpm - h.bpm) * 15); for (const k in FPW) if (c[k] !== h[k]) d += FPW[k]; d *= i === fpHist.length - 1 ? 1 : 1.25; if (d < low) low = d; }); return low; } // (the newest song counts most: an older one may be a little closer)
+      bpm: P.bpmJ || 1, bass: S.bass ? S.bass.line + '/' + S.bass.kind : '', keys: S.keys ? S.keys.kind : '', pad: S.pad ? S.pad.kind : '', loop: P.loop ? P.loop.degs.join() : '', oct: S.lead ? S.lead.oct : 0,
+      fig: P.bassPat && P.bassPat.fig || '', chipK: P.chipK || '', chipD: P.chipD || 0, drums: S.drums ? (S.drums.K || '') + '|' + (S.drums.S || '') : '' }; };
+    // Dec 7 (Nic: "I just want adjacent tracks to sound different so it doesn't become monotonous"): the picker also knows the style, the
+    // version 13 keys pattern and bass figure, the pulse width and the kick and snare pattern; it remembers 5 tracks (was 3) and drafts 8
+    // candidates across the styles of the genre (was 5 of one style). Against the track that just played, the same lead sound, key,
+    // style, keys pattern or bass figure costs extra (FPN), so two neighbours do not share them when any candidate can avoid it.
+    const FPW = { lead: 3, pace: 2.5, line: 1.5, snd: 2, lu: 1.5, maj: 1.5, key: 1, bass: 1, keys: 1, pad: 1, loop: 1.5, oct: 1, g: 1.5, fig: 1.5, chipK: 2, chipD: 0.5, drums: 1.5 };
+    const FPN = { lead: 5, key: 3, chipK: 3, fig: 2, g: 3 }, FP13 = { g: 1, fig: 1, chipK: 1, chipD: 1, drums: 1 }; let FP_KEEP = 5, FP_DRAFT = 8, FP_OLD = false; // (FP_OLD: the picker of Nov 28, for test/pick13.py to compare with)
+    function fpScore(c) { let low = 99; fpHist.forEach((h, i) => { const age = fpHist.length - 1 - i; let d = Math.min(1.5, Math.abs(c.bpm - h.bpm) * 15); for (const k in FPW) if (c[k] !== h[k] && !(FP_OLD && FP13[k])) d += FPW[k]; d *= FP_OLD ? (age ? 1.25 : 1) : age ? 1.1 + 0.15 * age : 1; if (!age && !FP_OLD) for (const k in FPN) if (c[k] && c[k] === h[k]) d -= FPN[k]; if (d < low) low = d; }); return low; } // (the newest song counts most: an older one may be a little closer)
     function newPiece(force) {
       if (!force && cfg.custom && cfg.favOnly && cfg.favs.length) { force = cfg.favs[favIdx % cfg.favs.length]; favIdx++; }
       if (force && force.boss && BOSS_THEMES[force.boss]) return bossPiece(force);
       let g = force && GENRES[force.genre] ? force.genre : chooseGenre();
       let f = force && GENRES[g].flavours[force.flav] ? force.flav : chooseFlavour(g);
       let seed = force && force.seed !== undefined ? force.seed : (Math.random() * 4294967296) >>> 0;
-      if (!force && fpHist.length) { // Nov 28 (Nic: in one genre the songs "start blending together"): the radio drafts 5 songs and plays the one least like the last three
-        const keep = { P, R, lastG, lastF }; let best = -1;
-        for (let i = 0; i < 5; i++) { const sd = i ? (Math.random() * 4294967296) >>> 0 : seed; let sc = 0;
-          try { newPiece({ genre: g, flav: f, seed: sd, v: VCUR, dry: 1 }); sc = fpScore(fpOf()); } catch (e) { sc = 0; }
-          if (sc > best) { best = sc; seed = sd; } }
+      if (!force && fpHist.length) { // Nov 28 (Nic: in one genre the songs "start blending together"): the radio drafts songs and plays the one least like the last ones (Dec 7: 8 drafts over the genre's styles, 5 songs back)
+        const keep = { P, R, lastG, lastF }, f0 = f; let best = -99;
+        for (let i = 0; i < FP_DRAFT; i++) { const sd = i ? (Math.random() * 4294967296) >>> 0 : seed, fi = i && !FP_OLD ? chooseFlavour(g) : f0; let sc = -98;
+          try { newPiece({ genre: g, flav: fi, seed: sd, v: VCUR, dry: 1 }); sc = fpScore(fpOf()); } catch (e) { sc = -98; }
+          if (sc > best) { best = sc; seed = sd; f = fi; } }
         P = keep.P; R = keep.R; lastG = keep.lastG; lastF = keep.lastF;
       }
       R = mulberry32(seed);
@@ -11184,7 +11190,7 @@ const SFX = (() => {
       let root = S.keyR[0] + Math.floor(R() * (S.keyR[1] - S.keyR[0] + 1)); let name = pick(ADJ) + ' ' + pick(NOUN);
       if (vv) root = Math.round((S.keyR[0] + S.keyR[1]) / 2) - 5 + vv.keyOff; // v2: any of the 12 keys, centred on the genre's register
       if (force && force.name) name = String(force.name).slice(0, 32); // renamed or composed tracks keep their own name
-      lastG = g; lastF = f; if (JOURNEY[g] !== undefined && !(force && force.seed !== undefined)) { jHist = jHist.filter(x => x !== g); jHist.push(g); if (jHist.length > 3) jHist.shift(); }
+      lastG = g; lastF = f; if (!(force && force.dry)) { gHist.push(g); if (gHist.length > 3) gHist.shift(); } if (JOURNEY[g] !== undefined && !(force && force.seed !== undefined)) { jHist = jHist.filter(x => x !== g); jHist.push(g); if (jHist.length > 3) jHist.shift(); }
       P = { g, f, S, G0, seed, name, mode, scale: MODES[mode], loop, root, bar: 0,
         swing: S.swing, motifs: null, bassPat: null, keysPat: null, gatePat: pick(['xx.xx.x.xx.xx.x.', 'x.xxx.xxx.xxx.x.', 'xxx.xx.xxx.xx.x.', 'x.x.xx.xx.x.xx.x']),
         acc: [], lastChordV: null, loopB, form: makeForm(S.form), stabShape: pick([[0, 3, 7, 10], [0, 3, 7, 10, 14], [0, 3, 10, 14], [0, 7, 10, 15]]), drop: {} };
@@ -11197,7 +11203,7 @@ const SFX = (() => {
       if (P.v >= 6 && !(force && force.comp)) { P.id = rollSound(); genDrums(S, g); P.lu = rollLineup(S); P.bpmJ = 1 + ((P.bpmJ || 1) - 1) * 2; } // version 6: the song's sound character and line-up, drawn last so the notes match version 5
       if (force && force.comp) applyComp(P, force.comp);
       if (force && force.dry) return;
-      fpHist.push(fpOf()); if (fpHist.length > 3) fpHist.shift();
+      fpHist.push(fpOf()); if (fpHist.length > FP_KEEP) fpHist.shift();
       if (force && force.snd) loadSnd(force.snd, g);
       P.bpm = pieceBpm(); P.spb = 60 / P.bpm; tempoNow = 0;
       applyGenreMix(true);
@@ -12328,7 +12334,7 @@ const SFX = (() => {
       get energyNow() { return effE(); },
       get battle() { return battle; },
       // tests: log every note event while rendering offline
-      set debug(v) { EV = v ? [] : null; }, _dbgP() { return P ? { motifs: P.motifs, melAbs: P.melAbs, lead: P.S.lead, v: P.v, bassFig: P.bassPat && P.bassPat.fig || '', bass: (P.bassPat || []).map(x => ({ st: x.st, len: x.len, iv: x.iv })), chipK: P.chipK || '', chipD: P.chipD || 0 } : null; }, get events() { return EV; },
+      set debug(v) { EV = v ? [] : null; }, _fp() { return P ? fpOf() : null; }, set _pickOld(v) { FP_OLD = !!v; FP_KEEP = v ? 3 : 5; FP_DRAFT = v ? 5 : 8; fpHist = []; gHist = []; }, _dbgP() { return P ? { motifs: P.motifs, melAbs: P.melAbs, lead: P.S.lead, v: P.v, bassFig: P.bassPat && P.bassPat.fig || '', bass: (P.bassPat || []).map(x => ({ st: x.st, len: x.len, iv: x.iv })), chipK: P.chipK || '', chipD: P.chipD || 0 } : null; }, get events() { return EV; },
       renderAhead(seconds, curve) { start(); const step = 0.1; for (let t = 0; t < seconds; t += step) { if (curve) targetB = curve(t / seconds); battle += (targetB - battle) * 0.3; const h = t + step; while (nextT < h) { const tt = nextT; scheduleStep(tt); nextT += liveSpb() / 4; } } },
       get log() { return pieceLog; },
       get piece() { if (!P) return null; const ph = phAt(bar); return { name: P.name, genre: P.g, genreName: GENRES[P.g].name, sound: P.id ? P.id.name : '', mel: P.mel8 || null, lineup: P.lu ? P.lu.k : '', drumMap: P.S && P.S.drums ? Object.assign({}, P.S.drums) : null, flav: P.f, flavName: flavName(P.g, P.f), mode: P.mode, key: NOTE[P.root % 12] + ' ' + MODE_NAME[P.mode], root: P.root, bpm: Math.round(P.bpm), now: Math.round(tempoNow || P.bpm), bar, bars: pieceBars(), step: s16, loop: P.loop.degs.slice(), loopB: P.loopB ? P.loopB.degs.slice() : null, loopGen: P.loop.gen ? 1 : 0, loopQ: (P.loop.q || []).slice(), seed: P.seed, comp: !!P.comp, saved: cfg.favs.some(isP), energy: +effE().toFixed(2), section: ph.n || 'Groove', length: cfg.length || 'standard', v: P.v || 1,
