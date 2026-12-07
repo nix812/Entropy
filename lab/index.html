@@ -1814,7 +1814,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES + BOSS MOTION';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -15387,6 +15387,83 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     b.save(); b.translate(ex, ey); b.rotate(a); b.scale((1 + 0.6 * f) * sc, (1 - 0.35 * f) * sc); b.rotate(-a + (1 - sc) * 4); b.translate(-ex, -ey); drawEnemy(e); b.restore();
     hbDefer = dfr;
   }
+  // ---------- boss motion (Dec 6). Nic: "Can we do anything about animations on bosses" ... a before/after film of the Titan ...
+  // "I like where we're headed ... let's do some research" ... "let's run with the first 5": (1) a tell before each move, (2) weight,
+  // (3) an entrance on the field, (4) a short freeze on a phase break (ui.js, UI.hitstop), (5) it all follows the Screen shake setting.
+  // DRAWING ONLY: nothing here reads a rule's dice or writes a field the rules use (only e._an). A boss still has ONE picture; the body
+  // is scaled about its feet, tilted and moved. The research note is in HANDOFF.md (Dec 6): a tell must read alone and no two alike
+  // (Birkhead), slow and heavy for weight, volume kept in a squash (width up as height goes down), shake and flashes with an off switch.
+  // No flash is added here: the game's own hit flash (e.hitFlash) and phase effects stay as they are.
+  // walk: stomp (w = weight: dust from 0.6, a light view shake at 1) | waddle | pounce | ooze | float.  in: how it arrives.
+  // tell: the pose in the last BOSS_TELL s before its move (e.timer runs down to it); r: the move's reach in tiles, drawn as a ring
+  // (the numbers mirror bossBehavior in sim.js: test/bossmotion.py checks them against the rules).
+  const BOSS_TELL = 0.5, BM = {
+    behemoth: { walk: 'stomp', w: 1, in: 'drop', tell: 'rear' }, queen: { walk: 'float', in: 'swoop', tell: 'swell' }, wraith: { walk: 'float', in: 'fade', tell: 'thin' },
+    overmind: { walk: 'stomp', w: 0.6, in: 'drop', tell: 'charge', r: 2.5 }, titan: { walk: 'stomp', w: 1, in: 'drop' }, // (the Titan's moves answer its health: nothing to wind up)
+    cat: { walk: 'pounce', in: 'hop', tell: 'cat', r: 2.5 }, gloop: { walk: 'ooze', in: 'grow', tell: 'jelly' }, whale: { walk: 'float', in: 'swoop', tell: 'inhale', r: 3, T: 0.8 },
+    duck: { walk: 'waddle', in: 'hop', tell: 'crouch', r: 2 }, fsm: { walk: 'float', in: 'swoop', tell: 'wiggle', r: 3 }, auditor: { walk: 'stomp', w: 0.35, in: 'grow', tell: 'stamp' },
+    snail: { walk: 'ooze', in: 'grow', tell: 'shell' } }; // (the Wormhole Worm is drawn in segments and is not in this table)
+  let bossMotion = true; const calmMQ = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const obk = k => { const c = 1.70158; k -= 1; return 1 + (c + 1) * k * k * k + c * k * k; }; // ease out, with a small overshoot
+  function bossAnim(e, X, Y, hh) {
+    const M = BM[e.boss], calm = !doShake || !!(calmMQ && calmMQ.matches), o = { sx: 1, sy: 1, rot: 0, dx: 0, dy: 0, a: 1, tell: 0, big: 0, ring: 0 };
+    const A = e._an || (e._an = { born: rt, fresh: !e.gen && e.d < 1.2 && !(e.napT > 0), hp: e.hp, rc: 0, st: 0, step: null, shk: 0, ph: e.phase | 0, pl: e.plates, landed: 0, pt: e.timer || 0, rel: 0 });
+    const col = BOSS_COL[e.boss] || '#ff3355', w = M.w || 0;
+    const dust = n => { if (LITE) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = (18 + Math.random() * 30) * K; parts.push({ x: X + Math.cos(a) * hh * 0.5, y: Y + hh * 0.75, vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp * 0.5, g: 90 * K, life: 0.4, max: 0.4, col: i % 2 ? '#8a8fa8' : '#5a5f78', s: 2.5 }); } };
+    const sq = k => { o.sy *= 1 - k; o.sx *= 1 + k * 0.72; }; // a squash that keeps the volume (k < 0 stretches)
+    // (3) the entrance: only a boss that has just come out of its wormhole
+    const age = rt - A.born;
+    if (A.fresh && !A.landed) { const D = M.in === 'drop' ? 0.55 : M.in === 'swoop' ? 0.8 : 0.6, k = Math.min(1, age / D);
+      if (M.in === 'drop') { o.dy = -(1 - k * k) * TILE * 2.6; sq(-0.2 * (1 - k)); o.a = Math.min(1, k * 3); }
+      else if (M.in === 'swoop') { const u = 1 - k; o.dy = -u * u * TILE * 2.4; o.dx = -u * u * TILE * 1.6 * (Math.cos(e._ha || 0) < -0.3 ? -1 : 1); o.a = Math.min(1, k * 2); o.rot = -0.25 * u; }
+      else if (M.in === 'grow') { const g = 0.15 + 0.85 * obk(k); o.sx *= g; o.sy *= g; o.a = Math.min(1, k * 3); }
+      else if (M.in === 'fade') { o.a = k * (calm ? 1 : 0.55 + 0.45 * Math.sin(age * 42)); sq(-0.18 * (1 - k)); }
+      else if (M.in === 'hop') { o.dy = -Math.abs(Math.sin(k * Math.PI * 2)) * TILE * 0.9 * (1 - k * 0.5); o.a = Math.min(1, k * 4); }
+      if (k >= 1) { A.landed = 1; if (M.in === 'drop') { A.st = 1.4 + w * 0.4; dust(8 + Math.round(8 * w)); if (!calm) shakeAt(3 + 3 * w, 0.3); rings.push({ x: X, y: Y + hh * 0.6, r0: 4, r1: TILE * (1.4 + 0.8 * w), life: 0.4, max: 0.4, col: '#a4aac4' }); } else if (M.in === 'hop') { A.st = 1; dust(6); } else A.rel = 0.6; } }
+    else A.landed = 1;
+    // (2) weight: it breathes, and it moves the way it is built
+    const br = Math.sin(rt * 2.3 + e.id); o.sy *= 1 + 0.024 * br; o.sx *= 1 - 0.013 * br;
+    const ph = (e._wd || 0) * 2.2 + e.wob, step = Math.floor(ph);
+    if (M.walk === 'stomp') { if (A.step !== null && step !== A.step && A.landed) { A.st = Math.max(A.st, 1); if (w >= 0.6) dust(Math.round(5 * w)); if (w >= 1 && !calm) shakeAt(1.4, 0.07); } o.rot += (0.02 + 0.03 * w) * Math.sin(ph * Math.PI); }
+    else if (M.walk === 'waddle') { o.rot += 0.11 * Math.sin(ph * Math.PI); o.dy -= Math.abs(Math.sin(ph * Math.PI)) * 2; }
+    else if (M.walk === 'pounce') { sq(-0.04 * Math.sin(ph * 6.283)); o.dy -= Math.max(0, Math.sin(ph * 6.283)) * 1.5; }
+    else if (M.walk === 'ooze') sq(0.055 * Math.sin(ph * 6.283));
+    else o.rot += 0.04 * Math.sin(rt * 1.3 + e.id); // float: a slow sway
+    A.step = step;
+    if (A.st > 0) { A.st = Math.max(0, A.st - fdt / 0.24); const q = Math.min(1, A.st); sq((0.03 + 0.045 * w) * q * q * (A.st > 1 ? 1.6 : 1)); }
+    // a heavy hit pushes it back (the game's own white flash, e.hitFlash, is drawn after this)
+    const dh = A.hp - e.hp; A.hp = e.hp; if (dh > e.maxHp * 0.002) A.rc = Math.min(1, A.rc + dh / e.maxHp * 45);
+    if (A.rc > 0) { A.rc = Math.max(0, A.rc - fdt * 4.5); const R2 = 5 * (1 - 0.4 * w) * A.rc; o.dx -= Math.cos(e._ha || 0) * R2; o.dy -= Math.sin(e._ha || 0) * R2; o.rot -= 0.09 * A.rc; }
+    // a phase break (and a Titan plate): the body shudders
+    if ((e.phase | 0) !== A.ph || (e.plates !== undefined && e.plates !== A.pl)) { A.ph = e.phase | 0; A.pl = e.plates; A.shk = 0.75; rings.push({ x: X, y: Y, r0: 6, r1: TILE * 2.6, life: 0.45, max: 0.45, col }); }
+    if (A.shk > 0) { A.shk = Math.max(0, A.shk - fdt); const k = A.shk / 0.75, wv = Math.cos(k * 16); if (!calm) o.dx += (Math.random() - 0.5) * 6 * k; sq(-0.17 * k * wv); o.rot -= 0.16 * k * k; }
+    // (1) the tell: the last half second before its move. A held boss's clock still runs, so the tell is honest.
+    const T = e.timer || 0, TT = M.tell ? (M.T || BOSS_TELL) : 0; let kind = M.tell;
+    if (kind === 'cat') kind = e.napT > 0 ? null : e.timer2 === 1 ? 'yawn' : ((e.timer2 - 1) % 5 === 0 && e.timer2 > 1 && G.towers.some(t => { const dx = t.cx - e.x, dy = t.cy - e.y; return dx * dx + dy * dy <= 6.25; })) ? 'swat' : null;
+    if (kind && A.landed && T > 0 && T <= TT && !(e.burrowT > 0)) { const k = 1 - T / TT, z = k * k; o.tell = z; o.ring = M.r && kind !== 'yawn' ? M.r : 0;
+      if (kind === 'rear') { o.rot -= 0.14 * z; sq(-0.10 * z); }
+      else if (kind === 'swell') { const g = 1 + 0.10 * z + (calm ? 0 : 0.03 * Math.sin(k * 30) * z); o.sx *= g; o.sy *= g; }
+      else if (kind === 'thin') { sq(-0.2 * z); o.a *= 1 - (calm ? 0.3 * z : 0.5 * z * (0.5 + 0.5 * Math.sin(rt * 50))); }
+      else if (kind === 'charge') { o.dy -= 5 * z; o.sx *= 1 + 0.06 * z; o.sy *= 1 + 0.06 * z; if (!calm) o.dx += (Math.random() - 0.5) * 2.4 * z; }
+      else if (kind === 'inhale') { o.sx *= 1 + 0.12 * z; o.sy *= 1 + 0.12 * z; }
+      else if (kind === 'crouch') sq(0.16 * z);
+      else if (kind === 'wiggle') { o.rot += (calm ? 0.05 : 0.10 * Math.sin(k * 40)) * z; o.sx *= 1 + 0.05 * z; o.sy *= 1 + 0.05 * z; }
+      else if (kind === 'stamp') { o.dy -= 6 * z; sq(-0.06 * z); }
+      else if (kind === 'jelly') sq((calm ? 0.06 : 0.10 * Math.sin(k * 25)) * z);
+      else if (kind === 'shell') { o.sx *= 1 - 0.08 * z; o.sy *= 1 - 0.08 * z; }
+      else if (kind === 'yawn') sq(0.12 * z);
+      else if (kind === 'swat') { o.rot += 0.16 * z; o.dx += Math.cos(e._ha || 0) * 3 * z; } }
+    // the move went off (the clock jumped back up): the follow-through
+    if (T > A.pt + 0.9 && A.pt <= (M.T || BOSS_TELL) && M.tell && A.landed) { A.rel = 1; if (M.tell === 'rear' || M.tell === 'stamp') { A.st = 1.6; dust(8); if (!calm) shakeAt(2.5, 0.15); } }
+    A.pt = T;
+    if (A.rel > 0) { A.rel = Math.max(0, A.rel - fdt / 0.3); sq(-0.09 * A.rel * Math.cos((1 - A.rel) * 9)); }
+    if (e.empowered) o.big = 1;
+    A.o = o; return o; }
+  // the reach of the coming move, on the ground under the boss: a dashed circle that fills in as the move comes
+  function bossRing(e, X, Y, A) { const r = A.ring * TILE, z = A.tell, col = BOSS_COL[e.boss] || '#ff3355';
+    b.save(); b.fillStyle = hexA(col, 0.07 * z); b.beginPath(); b.arc(X, Y, r, 0, 6.283); b.fill();
+    b.strokeStyle = hexA(col, 0.2 + 0.5 * z); b.lineWidth = 1.5; b.setLineDash([5, 4]); b.lineDashOffset = -frame * 0.5; b.beginPath(); b.arc(X, Y, r, 0, 6.283); b.stroke(); b.setLineDash([]);
+    b.strokeStyle = hexA(col, 0.5 * z); b.lineWidth = 1; b.beginPath(); b.arc(X, Y, r * (1 - z) + 3, 0, 6.283); b.stroke(); b.restore(); }
   function drawEnemy(e) {
     const X = e.x * TILE, Y = e.y * TILE, st = e.st;
     const cloaked = e.cloaked && !(e.revealed > 0);
@@ -15394,7 +15471,8 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     // scuttles, one that is held stands still. A boss stomps (a slower, heavier step). Fliers keep their hover.
     const bob = e.fly ? Math.round(Math.sin(frame / 6 + e.wob) * 1.5) : ((Math.floor((e._wd || 0) * (e.boss ? 2.2 : 4.5) + e.wob) & 1) ? -1 : 0);
     const y = Y - (e.fly ? 7 : 0) + bob;
-    let s;
+    let s, BA = null; // BA: this boss's motion this frame (bossAnim); bossBlit draws a picture with it, scaled about the feet
+    const bossBlit = img => { const fl = Math.cos(e._ha) < -0.3; b.save(); b.translate(Math.round((X + BA.dx) * RES) / RES, Math.round((y + BA.dy) * RES) / RES); b.rotate(fl ? -BA.rot : BA.rot); if (fl) b.scale(-1, 1); b.translate(0, hh); b.scale(BA.sx, BA.sy); b.translate(0, -hh); b.drawImage(img, -hw, -hh, sw, hh * 2); b.restore(); };
     if (e.boss === 'worm') {
       if (e.burrowT > 0) { // only the wormhole shows while it's under
         const k = (frame % 30) / 30; b.strokeStyle = hexA('#c46cff', 0.8 - k * 0.6); b.lineWidth = 2; b.beginPath(); b.arc(X, Y, 6 + k * 14, 0, 6.283); b.stroke();
@@ -15442,10 +15520,11 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     if (cloaked) b.globalAlpha = 0.25;
     else if (e.cloak && e.cloakT < 0.6 && frame % 6 < 3) b.globalAlpha = 0.6; // v5.1 tell: it flickers just before it cloaks
     if (e.pirate) { const fl = e.L.pts[e.L.pts.length - 1].x < e.L.pts[0].x; b.save(); b.translate(Math.round(X), Math.round(y)); if (fl) b.scale(-1, 1); b.drawImage(s, -hw, -hh, sw, hh * 2); if (e.pirate.patches) pirPatches(b, e.pirate.patches, sw); b.restore(); }
+    else if (e.boss && bossMotion && BM[e.boss]) { BA = bossAnim(e, X, Y, hh); if (BA.ring && !cloaked) bossRing(e, X, Y, BA); const ga = b.globalAlpha; b.globalAlpha = ga * BA.a; bossBlit(s); b.globalAlpha = ga; }
     else if (e.boss) { const fl = Math.cos(e._ha) < -0.3; b.save(); b.translate(Math.round(X * RES) / RES, Math.round(y * RES) / RES); if (fl && !(e.burrowT > 0)) b.scale(-1, 1); /* 6.15.1: burrowT ends a little below 0, so !e.burrowT kept the Wormhole Worm from ever facing left again after its first burrow */ b.drawImage(s, -hw, -hh, sw, hh * 2); b.restore(); }
     else b.drawImage(s, Math.round((X - hw) * RES) / RES, Math.round((y - hh) * RES) / RES, sw, hh * 2);
     if (e.stowaway) { R(b, X - 5, y - hh - 1, 10, 2, '#d8281a'); R(b, X + 5, y - hh - 1, 2, 1, '#d8281a'); P(b, X + 7, y - hh, '#d8281a'); }
-    const ovl = col => { const tc = tintOf(s, col); if (e.boss && Math.cos(e._ha) < -0.3) { b.save(); b.translate(Math.round(X * RES) / RES, Math.round(y * RES) / RES); b.scale(-1, 1); b.drawImage(tc, -hw, -hh, sw, hh * 2); b.restore(); } else b.drawImage(tc, Math.round((X - hw) * RES) / RES, Math.round((y - hh) * RES) / RES, sw, hh * 2); };
+    const ovl = col => { const tc = tintOf(s, col); if (BA) bossBlit(tc); else if (e.boss && Math.cos(e._ha) < -0.3) { b.save(); b.translate(Math.round(X * RES) / RES, Math.round(y * RES) / RES); b.scale(-1, 1); b.drawImage(tc, -hw, -hh, sw, hh * 2); b.restore(); } else b.drawImage(tc, Math.round((X - hw) * RES) / RES, Math.round((y - hh) * RES) / RES, sw, hh * 2); };
     if (ba < 1 && !cloaked) { b.globalAlpha = (1 - ba) * 0.8; ovl('#ffffff'); }
     e._sp = s; e._sw = sw; e._sy = y; // 6.8: what the death pop needs
     if (e.hitFlash > 0) { b.globalAlpha = cloaked ? 0.2 : e.boss ? 0.3 : 0.55; ovl('#ffffff'); }
@@ -16878,7 +16957,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     set glow(v) { R_.glow = v; }, set bloom(v) { R_.bloom = v; }, set sharp(v) { R_.sharp = v; }, set zfx(v) { R_.zfx = v; }, get zfx() { return R_.zfx; },
     tintStats: () => { let px = 0; for (const c of tintLRU.keys()) px += c.width * c.height; return { kept: tintLRU.size, made: tintMade, cap: TINT_CAP, mb: Math.round(px * 4 / 104857.6) / 10 }; }, // 6.6 test hook (perf66)
     zoneSwatch, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
-    set lerp(v) { lerpA = v; }, get lerp() { return lerpA; }, BOSS_FALL, get falls() { return falls.length; },
+    set lerp(v) { lerpA = v; }, get lerp() { return lerpA; }, BOSS_FALL, get falls() { return falls.length; }, BM, BOSS_TELL, get bossMotion() { return bossMotion; }, set bossMotion(v) { bossMotion = !!v; },
     init, resize, draw, fx, reset, settle, towerIcon, towerCard, preview_map, screenToTile, zoomAt, panBy, resetCam,
     set sel(v) { selTile = v; }, set hover(v) { hoverTile = v; }, set selT(v) { selTower = v; }, set prev(v) { preview = v; }, set aim(v) { aimPos = v; },
     get shaking() { return shakeT > 0; }, set full(v) { fullHud = v; }, set nums(v) { showNums = v; }, set shakeOn(v) { doShake = v; },
@@ -22710,7 +22789,9 @@ const UI = (() => {
     // 6.8: a boss kill gets a beat. The blast plays for 1 s before the boon pick covers it, and the sim runs slow where it keeps running
     // 6.18: a boss death is staged. The body breaks up for Render.BOSS_FALL seconds, then the blast, then 1.2 seconds before the
     // boon card (it was 1 s in all). The blast sound waits for the blast (bossDieAt, played in frame()).
-    Hooks.fx = (t, d) => { if (t === 'death' && d.boss && !d.gen && !G.watch) { d.stage = 1; UI.beat = Render.BOSS_FALL + 1.2; /* 1.2 s after the blast */ UI.slowmo = Math.max(UI.slowmo, 0.6); } Render.fx(t, d); };
+    const HITSTOP = 0.06; // seconds (the research's 40 to 60 ms)
+    Hooks.fx = (t, d) => { if ((t === 'bossPhase' || t === 'plates') && !G.watch && !G.bench) UI.hitstop = HITSTOP; // Dec 6 boss motion (4): the field holds still for a moment on a phase break
+      if (t === 'death' && d.boss && !d.gen && !G.watch) { d.stage = 1; UI.beat = Render.BOSS_FALL + 1.2; /* 1.2 s after the blast */ UI.slowmo = Math.max(UI.slowmo, 0.6); } Render.fx(t, d); };
     Hooks.bossIntro = (e, B) => bossIntro(e, B);
     Hooks.evoIntro = () => { if (G && G.tut) return; if (!PROF.seenEvo && screen === 'game') evoWait = true; }; // 6.2: shown by tick when the teaching gate allows
     Hooks.assaultWarn = () => { if (!PROF.seenAssault && screen === 'game') setTimeout(() => { if (!modalOpen && G && !G.over && G.assault) { teachMark(); openAssault(true); } }, 700); }; // (an assault can't wait: it is this wave)
@@ -23424,7 +23505,8 @@ window.__errN = 0;
       const halted = G.over || G.paused || G.draft || G.huntChoice || cpHalt() || Tree.isOpen || UI.modalOpen || UI.coachHold;
       if (!halted) {
         const ff = UI.coachFF; if (!!ff !== !!UI.walkFF) { UI.walkFF = !!ff; UI.hudNow(); } // 6.7: Training's walk-in fast-forward (» on SPEED)
-        acc += dt * Math.max(G.speed, ff) * (UI.slowmo > 0 ? 0.3 : 1);
+        if (UI.hitstop > 0) UI.hitstop -= dt; // (the rules lose no step: the same steps run a moment later)
+        else acc += dt * Math.max(G.speed, ff) * (UI.slowmo > 0 ? 0.3 : 1);
         let n = 0;
         const tS0 = performance.now();
         while (acc >= STEP && n < 10) { snapMotion(); simStep(STEP); acc -= STEP; n++; }
