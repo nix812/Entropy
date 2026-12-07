@@ -1814,7 +1814,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -9392,7 +9392,7 @@ function gameOver() {
   if (ghostRun()) { Hooks.onGameOver(); return; }
   if (G.probe) rlog('prEnd', Object.assign({ lv: Object.values(G.probe.lv).join(''), alive: G.probe.alive ? 1 : 0 }, G.stats.pr || {})); // 6.5 probe telemetry for the run log
   { const by = {}; for (const t of G.towers) by[t.type] = (by[t.type] || 0) + Math.round(t.dmgDone);
-    rlogWave(); rlog('end', { sc: Math.round(G.score), killer: G.stats.lastLeak || '', leaks: G.stats.leaks, kills: G.kills, el: G.stats.dmgByEl, combos: G.stats.combos, dmgBy: by, boons: G.boonsTaken, anoms: G.anoms, ...(G.ganoms && G.ganoms.length ? { gan: G.ganoms.map(a => a.name) } : {}), reactor: G.reactorN || 0, peakGene: G.stats.peakGene || null, strain: topStrain(), ...(G.fr ? { fr: frSummary() } : {}) }); }
+    rlogWave(); rlog('end', { sc: Math.round(G.score), ...(G.aborted ? { abort: 1 } : {}), killer: G.stats.lastLeak || '', leaks: G.stats.leaks, kills: G.kills, el: G.stats.dmgByEl, combos: G.stats.combos, dmgBy: by, boons: G.boonsTaken, anoms: G.anoms, ...(G.ganoms && G.ganoms.length ? { gan: G.ganoms.map(a => a.name) } : {}), reactor: G.reactorN || 0, peakGene: G.stats.peakGene || null, strain: topStrain(), ...(G.fr ? { fr: frSummary() } : {}) }); }
   if (G.score > PROF.bestScore) PROF.bestScore = Math.round(G.score);
   huntEnd();
   masteryEnd();
@@ -9409,7 +9409,7 @@ function gameOver() {
   if (typeof careerRun === 'function') G.career = careerRun(G.xpEarned, G.wave - (G.startWave || 1) >= RANK_DAY.played ? G.wave : 0); // a day served needs waves played in this run too (a Wave 40 start is not a free day) // polish 43: days served and rested XP (ranks.js; not in the node harness)
   PROF.playTime += G.time;
   PROF.runSnap = null;
-  Hooks.sfx('gameover');
+  if (!G.aborted) Hooks.sfx('gameover'); // (no core-death sound for a run the player ended)
   Hooks.onGameOver();
 }
 // v5.8 Tower Mastery: XP per tower type from its share of the run's damage (support towers: how many stood at the end),
@@ -9435,6 +9435,7 @@ function masteryEnd() {
 }
 function abandonRun() {
   if (!G || G.over) return;
+  G.aborted = true; // Dec 7 (Nic: "If I manually quit/end a run it shouldn't say core destroyed it should say something like 'mission aborted'"): the end card, the share card and the run log say so; the core does not blow up. Records count the run as before
   gameOver();
 }
 
@@ -21246,7 +21247,7 @@ const UI = (() => {
   const SHARE = { w: 1200, h: 675, k: 2 }; // k: drawn at 2x (2400 x 1350), so a phone shows it sharp (Nic, Dec 1: the galaxies looked low quality at 1x)
   let shareCache = null, lorenzPts = null;
   function shareData() {
-    const d = { ext: !!G.extracted, wave: G.wave | 0, score: Math.round(G.score || 0), bounties: G.bounties.length, best: !G.daily && G.wave > (G.bestAtStart || 0),
+    const d = { ext: !!G.extracted, abort: !!G.aborted, wave: G.wave | 0, score: Math.round(G.score || 0), bounties: G.bounties.length, best: !G.daily && G.wave > (G.bestAtStart || 0),
       seed: ((G.seed >>> 0) ^ Math.imul(G.wave | 0, 2654435761)) >>> 0, daily: null, chaos: CHAOS_LEVELS[G.chaos] ? CHAOS_LEVELS[G.chaos].name : '' };
     if (G.daily) {
       const sp = dailySpec(G.daily), S = SECTOR_BY[sp.sector];
@@ -21348,8 +21349,8 @@ const UI = (() => {
       c.globalAlpha = 1;
     }
     // the result: how it ended and where
-    const head = d.ext ? 'EXTRACTED' : 'CORE DESTROYED', where = d.daily ? 'DAILY HUNT · ' + d.daily.date : (d.chaos || '').toUpperCase();
-    c.font = `700 26px ${HEAD}`; c.fillStyle = d.ext ? GOOD : BAD; const hw = spaced(head, TX, 246, 3);
+    const head = d.ext ? 'EXTRACTED' : d.abort ? 'MISSION ABORTED' : 'CORE DESTROYED', where = d.daily ? 'DAILY HUNT · ' + d.daily.date : (d.chaos || '').toUpperCase();
+    c.font = `700 26px ${HEAD}`; c.fillStyle = d.ext ? GOOD : d.abort ? '#c9cfe8' : BAD; const hw = spaced(head, TX, 246, 3);
     if (where) { c.fillStyle = d.daily ? VOID : AMBER; c.font = `600 22px ${HEAD}`; spaced('·  ' + where, TX + hw + 14, 246, 2); }
     // the numbers: Wave is the hero, Score beside it
     const NY = d.daily ? 300 : 330; // with no Daily rows below, the numbers sit lower and larger
@@ -21564,7 +21565,7 @@ const UI = (() => {
     const N = G.newNemesis, ranked = !!G.rankedRun;
     if (G.daily) prepHuntCode();
     prepShare();
-    modal(`<div class="card over"><div class="ch">${G.extracted ? '<h2 class="good">Extracted</h2>' : '<h2 class="bad">Core Destroyed</h2>'}<span class="note">${G.daily ? 'Daily Hunt · ' + esc(G.daily) : CHAOS_LEVELS[G.chaos] ? CHAOS_LEVELS[G.chaos].name : ''}</span><button class="btn small shr" data-act="shareRun" aria-label="Share this run as an image">Share</button></div>
+    modal(`<div class="card over"><div class="ch">${G.extracted ? '<h2 class="good">Extracted</h2>' : G.aborted ? '<h2>Mission Aborted</h2>' : '<h2 class="bad">Core Destroyed</h2>'}<span class="note">${G.daily ? 'Daily Hunt · ' + esc(G.daily) : CHAOS_LEVELS[G.chaos] ? CHAOS_LEVELS[G.chaos].name : ''}</span><button class="btn small shr" data-act="shareRun" aria-label="Share this run as an image">Share</button></div>
       ${G.extracted ? '' : `<p class="storyend">${esc(storyEnd(G.wave))}</p>`}
       <div class="bigstats"><span>Wave<b>${G.wave}</b></span><span>Score<b>${fmt(G.score)}</b></span><span>XP<b>+${fmt(G.xpEarned)}</b></span><span>${G.daily ? 'Bounties' : 'Levels'}<b>${G.daily ? G.bounties.length : '+' + gained}</b></span></div>
       ${G.rankUp ? `<div class="rankup reveal"><img src="${rankImgURL('r', G.rankUp.step)}" alt=""><div><b>RANK UP</b><span>${esc(G.rankUp.name)}</span></div></div>` : ''}
@@ -22916,7 +22917,7 @@ const UI = (() => {
     Hooks.log = log;
     Hooks.toast = toast;
     Hooks.onDraft = opts => { closePanel(); if (!(UI.beat > 0)) openDraft(opts); }; // 6.8: during the boss-kill beat UI.tick opens it when the beat ends
-    Hooks.onGameOver = () => { closePanel(); if (!ghostRun()) { Render.fx('coreDeath'); UI.beat = 1.2; } setTimeout(openGameOver, ghostRun() ? 900 : 1300); };
+    Hooks.onGameOver = () => { closePanel(); const ab = !!(G && G.aborted); if (!ghostRun() && !ab) { Render.fx('coreDeath'); UI.beat = 1.2; } setTimeout(openGameOver, ab ? 350 : ghostRun() ? 900 : 1300); }; // (Dec 7: a run the player ended has no core death)
     Hooks.onLevel = (L, n) => { toast('LEVEL UP · ' + L, `+${n} talent point${n > 1 ? 's' : ''}`, '#59f0b4'); Save.save(); };
     Hooks.onUnlock = k => { if (G) (G.unlocks || (G.unlocks = [])).push(k); if (panel && panel.kind === 'build') renderPanel(); };
     Hooks.onChange = () => { if (G && panel) renderPanel(); Save.save(); };
