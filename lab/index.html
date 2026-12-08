@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS + CAMERA STRIP + LIFT LOCK + STRIPS + CLEAN CUT';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS + CAMERA STRIP + LIFT LOCK + STRIPS + CLEAN CUT + MUSIC 14';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -11005,7 +11005,7 @@ const SFX = (() => {
     // Chiptune keys (CHIPK: 6 patterns and 3 pulse widths; was one 32nd-note arpeggio on every track), the Chiptune bass (6 figures; was root,
     // octave, fifth, octave on every eighth note), the Synthwave bass (6 figures; was root and octave eighths) and the Techno bass (5 figures;
     // was the root on the four off-beats). A style weights the choices; the track's seed picks. Fallback: VCUR = 12.
-    const VCUR = 13; // was 12: // Dec 3: version 12 = version 11 + the lead tune-up (LD12: lower ceilings for bright leads, a rest at the end of every 4 bars); fallback: VCUR = 11. // Dec 2 night: Dec 2 night: version 11 = version 10 + melody variety (see MEL11 below); fallback: VCUR = 10. // Dec 2: version 10 = version 9 + a complete-song floor (coreE), fewer slow melodies and shorter held notes; fallback: VCUR = 9. // Nov 28: version 9 = version 8 + a melody shape per song (arch, climb, fall, pendulum); 8: version 8 = version 7 + a melody voice per song (rollMel8: instrument, pace, smooth or angular line); 7: version 7 = version 6 + a written theme per song (makeTheme); 6: Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
+    const VCUR = 14; // Dec 8: version 14 = version 13 + the Chiptune keys again (CHIPK14: 12 patterns in 5 families, a second pattern for the Hook, Bridge and Return, the chord turned over); fallback: VCUR = 13. // was 12: // Dec 3: version 12 = version 11 + the lead tune-up (LD12: lower ceilings for bright leads, a rest at the end of every 4 bars); fallback: VCUR = 11. // Dec 2 night: Dec 2 night: version 11 = version 10 + melody variety (see MEL11 below); fallback: VCUR = 10. // Dec 2: version 10 = version 9 + a complete-song floor (coreE), fewer slow melodies and shorter held notes; fallback: VCUR = 9. // Nov 28: version 9 = version 8 + a melody shape per song (arch, climb, fall, pendulum); 8: version 8 = version 7 + a melody voice per song (rollMel8: instrument, pace, smooth or angular line); 7: version 7 = version 6 + a written theme per song (makeTheme); 6: Nov 28: version 6 = version 5 + a sound character per song (SOUNDS, P.id); 5 = version 4 + generated chord progressions and a second progression for the breakdown or bridge (genLoop); 4 = the slow genres sit lower (REG4)
     let bossNow = null, bossPhase = 0, bossRet = null; // 6.3: the boss on the field (UI.tick), its phase, and what to go back to after the fight
     let P = null, lastG = '', lastF = '', bar = 0, s16 = 0, forceNext = null, favIdx = 0, tempoNow = 0, EV = null;
     const pieceLog = [];
@@ -11156,13 +11156,13 @@ const SFX = (() => {
     let fpHist = [], gHist = [];
     const fpOf = () => { const S = P.S || {}, m = P.mel8 || {}; return { g: P.g + '/' + P.f, lead: S.lead ? S.lead.kind : '', pace: m.pace || '', line: (m.smooth ? 's' : 'a') + (m.shape || ''), snd: P.id ? P.id.key : '', lu: P.lu ? P.lu.k : '', maj: P.scale && P.scale[2] === 4 ? 1 : 0, key: P.root % 12,
       bpm: P.bpmJ || 1, bass: S.bass ? S.bass.line + '/' + S.bass.kind : '', keys: S.keys ? S.keys.kind : '', pad: S.pad ? S.pad.kind : '', loop: P.loop ? P.loop.degs.join() : '', oct: S.lead ? S.lead.oct : 0,
-      fig: P.bassPat && P.bassPat.fig || '', chipK: P.chipK || '', chipD: P.chipD || 0, drums: S.drums ? (S.drums.K || '') + '|' + (S.drums.S || '') : '' }; };
+      fig: P.bassPat && P.bassPat.fig || '', chipK: P.chipK || '', chipF: CHIPFAM[P.chipK] || '', chipD: P.chipD || 0, drums: S.drums ? (S.drums.K || '') + '|' + (S.drums.S || '') : '' }; };
     // Dec 7 (Nic: "I just want adjacent tracks to sound different so it doesn't become monotonous"): the picker also knows the style, the
     // version 13 keys pattern and bass figure, the pulse width and the kick and snare pattern; it remembers 5 tracks (was 3) and drafts 8
     // candidates across the styles of the genre (was 5 of one style). Against the track that just played, the same lead sound, key,
     // style, keys pattern or bass figure costs extra (FPN), so two neighbours do not share them when any candidate can avoid it.
-    const FPW = { lead: 3, pace: 2.5, line: 1.5, snd: 2, lu: 1.5, maj: 1.5, key: 1, bass: 1, keys: 1, pad: 1, loop: 1.5, oct: 1, g: 1.5, fig: 1.5, chipK: 2, chipD: 0.5, drums: 1.5 };
-    const FPN = { lead: 5, key: 3, chipK: 3, fig: 2, g: 3 }, FP13 = { g: 1, fig: 1, chipK: 1, chipD: 1, drums: 1 }; let FP_KEEP = 5, FP_DRAFT = 8, FP_OLD = false; // (FP_OLD: the picker of Nov 28, for test/pick13.py to compare with)
+    const FPW = { lead: 3, pace: 2.5, line: 1.5, snd: 2, lu: 1.5, maj: 1.5, key: 1, bass: 1, keys: 1, pad: 1, loop: 1.5, oct: 1, g: 1.5, fig: 1.5, chipK: 2, chipF: 1.5, chipD: 0.5, drums: 1.5 };
+    const FPN = { lead: 5, key: 3, chipK: 3, chipF: 3, fig: 2, g: 3 }, FP13 = { g: 1, fig: 1, chipK: 1, chipF: 1, chipD: 1, drums: 1 }; let FP_KEEP = 5, FP_DRAFT = 8, FP_OLD = false; // (FP_OLD: the picker of Nov 28, for test/pick13.py to compare with)
     function fpScore(c) { let low = 99; fpHist.forEach((h, i) => { const age = fpHist.length - 1 - i; let d = Math.min(1.5, Math.abs(c.bpm - h.bpm) * 15); for (const k in FPW) if (c[k] !== h[k] && !(FP_OLD && FP13[k])) d += FPW[k]; d *= FP_OLD ? (age ? 1.25 : 1) : age ? 1.1 + 0.15 * age : 1; if (!age && !FP_OLD) for (const k in FPN) if (c[k] && c[k] === h[k]) d -= FPN[k]; if (d < low) low = d; }); return low; } // (the newest song counts most: an older one may be a little closer)
     function newPiece(force) {
       if (!force && cfg.custom && cfg.favOnly && cfg.favs.length) { force = cfg.favs[favIdx % cfg.favs.length]; favIdx++; }
@@ -11211,7 +11211,9 @@ const SFX = (() => {
         if (ver >= 7 && !(force && force.comp)) { const m8 = ver >= 8 ? rollMel8(S, g, f, ver) : null; P.motifs = makeTheme(S.lead, m8, ver); P.mel4 = 1; P.melAbs = chance(m8 && m8.smooth ? 0.7 : 0.5) ? 1 : 0; if (m8) P.mel8 = m8; } }
       P.bassPat = makeBass(S.bass, P.v >= 12 && !(force && force.comp), P.v >= 13 && !(force && force.comp), f); if (P.v >= 5 && !(force && force.comp) && !P.bassPat.fig) P.bassPat = varyBass(S.bass, P.bassPat); // (a version 13 figure is already one of several)
       P.keysPat = makeKeys(S.keys); P.dense = {};
-      if (P.v >= 13 && !(force && force.comp) && S.keys && S.keys.rhythm === 'arp') { P.chipK = wpk(CHIPK[f] || CHIPK._); P.chipD = pick([0.125, 0.125, 0.25, 0.5]); P.chipU = chance(0.5) ? 1 : 0; } // version 13: this track's Chiptune keys
+      if (P.v === 13 && !(force && force.comp) && S.keys && S.keys.rhythm === 'arp') { P.chipK = wpk(CHIPK[f] || CHIPK._); P.chipD = pick([0.125, 0.125, 0.25, 0.5]); P.chipU = chance(0.5) ? 1 : 0; } // version 13: this track's Chiptune keys
+      if (P.v >= 14 && !(force && force.comp) && S.keys && S.keys.rhythm === 'arp') { const W = CHIPK14[f] || CHIPK14._, W2 = {}; P.chipK = wpk(W); P.chipD = pick([0.125, 0.125, 0.25, 0.5]); P.chipU = chance(0.5) ? 1 : 0; P.chipI = pick([0, 0, 1, 2]);
+        for (const k in W) if (CHIPFAM[k] !== CHIPFAM[P.chipK]) W2[k] = W[k]; const k2 = wpk(W2); P.chipK2 = chance(0.7) ? k2 : ''; } // version 14: 12 patterns; 7 tracks in 10 change to a pattern of another family in the Hook, Bridge and Return
       if (P.v >= 6 && !(force && force.comp)) { P.id = rollSound(); genDrums(S, g); P.lu = rollLineup(S); P.bpmJ = 1 + ((P.bpmJ || 1) - 1) * 2; } // version 6: the song's sound character and line-up, drawn last so the notes match version 5
       if (force && force.comp) applyComp(P, force.comp);
       if (force && force.dry) return;
@@ -11562,6 +11564,12 @@ const SFX = (() => {
     }
     const CHIPK = { _: { fast: 2, sixteenth: 2, eighth: 2, duo: 1, stab: 1, echo: 2 }, nes: { fast: 3, sixteenth: 2, eighth: 2, stab: 2, echo: 2 }, gameboy: { duo: 3, eighth: 3, echo: 2, sixteenth: 2, fast: 1 },
       speedrun: { fast: 4, sixteenth: 3, stab: 2, echo: 1 }, saveroom: { eighth: 4, duo: 3, echo: 2, sixteenth: 1 } };
+    // Dec 8 (version 14; Nic, on a Speedrun track: "It seems we're reusing this a lot for this specific genre"): 12 patterns, not 6. Speedrun gave a running
+    // arpeggio (fast or sixteenth: they sound alike) to 70% of its tracks; now 38%. CHIPFAM puts patterns that sound alike in one family for the picker.
+    const CHIPK14 = { _: { fast: 2, sixteenth: 2, eighth: 2, duo: 1, stab: 1, echo: 2, octave: 2, gallop: 2, call: 2, pedal: 1, wide: 2, ping: 1 },
+      nes: { fast: 2, sixteenth: 2, eighth: 2, stab: 2, echo: 2, octave: 2, gallop: 2, call: 2, pedal: 1, wide: 1 }, gameboy: { duo: 3, eighth: 3, echo: 2, sixteenth: 1, fast: 1, wide: 2, ping: 2, octave: 2, call: 1 },
+      speedrun: { fast: 2, sixteenth: 2, stab: 2, echo: 1, gallop: 3, octave: 2, call: 2, pedal: 2 }, saveroom: { eighth: 3, duo: 3, echo: 2, sixteenth: 1, ping: 3, wide: 2 } };
+    const CHIPFAM = { fast: 'run', sixteenth: 'run', pedal: 'run', call: 'half', gallop: 'half', eighth: 'broken', wide: 'broken', octave: 'broken', duo: 'hold', ping: 'hold', stab: 'chop', echo: 'chop' }, CHIP_B = /Hook|Bridge|Return/;
     function makeKeys(K) {
       if (!K) return [];
       const S = s => s.split('').map((c, i) => c === 'x' ? i : -1).filter(i => i >= 0);
@@ -12049,15 +12057,22 @@ const SFX = (() => {
       const K = S.keys;
       if (K && K.rhythm !== 'gate' && (ph.keys === undefined || ph.keys) && lvl(K.lv || 0, 1) > 0 && !(P.dropouts && P.dropouts.keys) && !hop) {
         const kl = lvl(K.lv || 0, 1) * (ph.keys === 0.5 ? 0.6 : 1);
-        if (K.rhythm === 'arp' && P.chipK && P.chipK !== 'fast') { // version 13: the Chiptune chord, five more ways (CHIPK)
-          const ns = C0.v.slice(0, 3), ud = P.chipU ? [0, 1, 2, 1] : [0, 1, 2, 0], d = P.chipD || 0.125, cn = (i, at, len, v) => chipNote(ns[((i % ns.length) + ns.length) % ns.length] + 12, at, len, v * kl, d, L.keys, 'keys');
-          if (P.chipK === 'sixteenth') cn(ud[s16 % 4] + (s16 % 8 >= 4 && !P.chipU ? 1 : 0), tt, sp16 * 0.8, 0.5); // half the speed of the fast arpeggio, as a shape
-          else if (P.chipK === 'eighth') { if (s16 % 2 === 0) cn(ud[(s16 / 2) % 4], tt, sp16 * 1.7, 0.55); } // a broken chord in eighth notes
-          else if (P.chipK === 'duo') { if (s16 % 8 === 0) { cn(0, tt, sp16 * 7.4, 0.22); cn(s16 === 0 ? 1 : 2, tt, sp16 * 7.4, 0.22); } } // two notes of the chord, held half a bar
-          else if (P.chipK === 'stab') { if (s16 % 4 === 2) for (let h = 0; h < 3; h++) cn(h, tt + h * sp16 / 3, sp16 * 0.3, 0.5); } // a quick roll of the chord on every off-beat
-          else if (P.chipK === 'echo') { const i = [0, 3, 6, 8, 11, 14].indexOf(s16); if (i >= 0) { cn(ud[i % 4], tt, sp16 * 1.3, 0.5); cn(ud[i % 4], tt + sp16 * 1.5, sp16 * 0.8, 0.2); } } // 3 + 3 + 2, each note with a quiet repeat
+        const ck = K.rhythm === 'arp' ? (P.chipK2 && CHIP_B.test(ph.n || '') ? P.chipK2 : P.chipK) : '', ci = P.chipI || 0; /* (version 14: the second pattern, and the chord turned over by ci notes) */
+        if (ck && ck !== 'fast') { // version 13: the Chiptune chord, five more ways (CHIPK); version 14: six more (CHIPK14)
+          const ns = C0.v.slice(0, 3), ud = P.chipU ? [0, 1, 2, 1] : [0, 1, 2, 0], d = P.chipD || 0.125, cn = (i, at, len, v, up) => chipNote(ns[(((i + ci) % ns.length) + ns.length) % ns.length] + 12 + (up || 0), at, len, v * kl, d, L.keys, 'keys');
+          if (ck === 'sixteenth') cn(ud[s16 % 4] + (s16 % 8 >= 4 && !P.chipU ? 1 : 0), tt, sp16 * 0.8, 0.5); // half the speed of the fast arpeggio, as a shape
+          else if (ck === 'eighth') { if (s16 % 2 === 0) cn(ud[(s16 / 2) % 4], tt, sp16 * 1.7, 0.55); } // a broken chord in eighth notes
+          else if (ck === 'duo') { if (s16 % 8 === 0) { cn(0, tt, sp16 * 7.4, 0.22); cn(s16 === 0 ? 1 : 2, tt, sp16 * 7.4, 0.22); } } // two notes of the chord, held half a bar
+          else if (ck === 'stab') { if (s16 % 4 === 2) for (let h = 0; h < 3; h++) cn(h, tt + h * sp16 / 3, sp16 * 0.3, 0.5); } // a quick roll of the chord on every off-beat
+          else if (ck === 'echo') { const i = [0, 3, 6, 8, 11, 14].indexOf(s16); if (i >= 0) { cn(ud[i % 4], tt, sp16 * 1.3, 0.5); cn(ud[i % 4], tt + sp16 * 1.5, sp16 * 0.8, 0.2); } } // 3 + 3 + 2, each note with a quiet repeat
+          else if (ck === 'octave') { if (s16 % 2 === 0) { const j = (s16 / 2) % 4; cn(j === 2 ? 2 : 0, tt, sp16 * 1.5, 0.5, j % 2 ? 0 : -12); } } // low root, high root, low fifth, high root in eighth notes
+          else if (ck === 'gallop') { if (s16 % 4 !== 1) cn(ud[(s16 >> 2) % 4] + (s16 % 4 === 3 ? 1 : 0), tt, sp16 * (s16 % 4 ? 0.7 : 1.5), s16 % 4 ? 0.42 : 0.52); } // long, short, short on every beat
+          else if (ck === 'call') { if (s16 >= 8) cn(ud[s16 % 4] + (s16 >= 12 ? 1 : 0), tt, sp16 * 0.8, 0.5); else if (s16 === 0) cn(0, tt, sp16 * 3, 0.3); } // one note, a rest, then a run up in the second half of the bar
+          else if (ck === 'pedal') { if (s16 % 2) cn(2, tt, sp16 * 0.7, 0.26); else cn((P.chipU ? [0, 1, 0, 1] : [0, 1, 1, 0])[(s16 / 2) % 4], tt, sp16 * 0.8, 0.5); } // the top note repeats between the notes of a slow line
+          else if (ck === 'wide') { if (s16 % 2 === 0) { const j = [0, 1, 2, 3, 4, 3, 2, 1][s16 / 2]; cn(j % 3, tt, sp16 * 1.7, 0.5, j >= 3 ? 0 : -12); } } // a broken chord over two octaves, up and down
+          else if (ck === 'ping') { if (s16 === 0 || s16 === 6) cn(s16 ? 2 : (bar % 2 ? 1 : 0), tt, sp16 * 5, 0.34); else if (s16 === 12 && bar % 2) cn(1, tt, sp16 * 3, 0.24); } // two or three long single notes a bar
         }
-        else if (K.rhythm === 'arp') { if (s16 % 1 === 0) { const ns = C0.v.slice(0, 3); for (let h = 0; h < 2; h++) chipNote(ns[(s16 * 2 + h) % ns.length] + 12, tt + h * sp16 / 2, sp16 * 0.45, 0.5 * kl, P.chipD || 0.125, L.keys, 'keys'); } }
+        else if (K.rhythm === 'arp') { if (s16 % 1 === 0) { const ns = C0.v.slice(0, 3); for (let h = 0; h < 2; h++) chipNote(ns[(s16 * 2 + h + ci) % ns.length] + 12, tt + h * sp16 / 2, sp16 * 0.45, 0.5 * kl, P.chipD || 0.125, L.keys, 'keys'); } }
         else if (P.keysPat.includes(s16)) {
           const kind = K.kind;
           if (kind === 'rhodes') { const ant = K.rhythm === 'lofi' && s16 === 0; for (const n of C0.v) rhodes(n, tt + R() * 0.018 + (ant ? -0.012 : 0), kl * (s16 === 0 ? 0.85 : 0.55) * (0.85 + R() * 0.3), P.g === 'lofi' ? 1.6 : 2.2); }
@@ -12367,7 +12382,7 @@ const SFX = (() => {
       get energyNow() { return effE(); },
       get battle() { return battle; },
       // tests: log every note event while rendering offline
-      set debug(v) { EV = v ? [] : null; }, _fp() { return P ? fpOf() : null; }, set _pickOld(v) { FP_OLD = !!v; FP_KEEP = v ? 3 : 5; FP_DRAFT = v ? 5 : 8; fpHist = []; gHist = []; }, _dbgP() { return P ? { motifs: P.motifs, melAbs: P.melAbs, lead: P.S.lead, v: P.v, bassFig: P.bassPat && P.bassPat.fig || '', bass: (P.bassPat || []).map(x => ({ st: x.st, len: x.len, iv: x.iv })), chipK: P.chipK || '', chipD: P.chipD || 0 } : null; }, get events() { return EV; },
+      set debug(v) { EV = v ? [] : null; }, _fp() { return P ? fpOf() : null; }, set _pickOld(v) { FP_OLD = !!v; FP_KEEP = v ? 3 : 5; FP_DRAFT = v ? 5 : 8; fpHist = []; gHist = []; }, _dbgP() { return P ? { motifs: P.motifs, melAbs: P.melAbs, lead: P.S.lead, v: P.v, bassFig: P.bassPat && P.bassPat.fig || '', bass: (P.bassPat || []).map(x => ({ st: x.st, len: x.len, iv: x.iv })), chipK: P.chipK || '', chipK2: P.chipK2 || '', chipI: P.chipI || 0, form: P.form.map(x => x.n), chipD: P.chipD || 0, keys: P.S.keys ? { kind: P.S.keys.kind, rhythm: P.S.keys.rhythm, pat: (P.keysPat || []).join(' ') } : null } : null; }, get events() { return EV; },
       renderAhead(seconds, curve) { start(); const step = 0.1; for (let t = 0; t < seconds; t += step) { if (curve) targetB = curve(t / seconds); battle += (targetB - battle) * 0.3; const h = t + step; while (nextT < h) { const tt = nextT; scheduleStep(tt); nextT += liveSpb() / 4; } } },
       get log() { return pieceLog; },
       get piece() { if (!P) return null; const ph = phAt(bar); return { name: P.name, genre: P.g, genreName: GENRES[P.g].name, sound: P.id ? P.id.name : '', mel: P.mel8 || null, lineup: P.lu ? P.lu.k : '', drumMap: P.S && P.S.drums ? Object.assign({}, P.S.drums) : null, flav: P.f, flavName: flavName(P.g, P.f), mode: P.mode, key: NOTE[P.root % 12] + ' ' + MODE_NAME[P.mode], root: P.root, bpm: Math.round(P.bpm), now: Math.round(tempoNow || P.bpm), bar, bars: pieceBars(), step: s16, loop: P.loop.degs.slice(), loopB: P.loopB ? P.loopB.degs.slice() : null, loopGen: P.loop.gen ? 1 : 0, loopQ: (P.loop.q || []).slice(), seed: P.seed, comp: !!P.comp, saved: cfg.favs.some(isP), energy: +effE().toFixed(2), section: ph.n || 'Groove', length: cfg.length || 'standard', v: P.v || 1,
