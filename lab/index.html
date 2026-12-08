@@ -515,7 +515,7 @@ canvas.eico { width: 32px; height: 32px; image-rendering: pixelated; background:
 #coach .cpips i { font-style: normal; font-family: var(--f-pix); font-size: 8px; letter-spacing: 1px; text-transform: uppercase; padding: 4px 6px 3px; color: var(--dim); box-shadow: inset 0 0 0 1px var(--dim); }
 #coach .cpips i.on { color: #07080f; background: var(--good); box-shadow: none; }
 /* Dec 8: a strip, for a step the player does on the field itself (the camera step): one row of title, boxes and buttons, one or two lines of text */
-#coach .ccard.mini { width: min(600px, calc(100% - 150px)); padding: 3px 10px 6px; display: grid; grid-template-columns: auto 1fr auto auto; grid-template-areas: "ct pips hd ft" "cb cb cb cb"; align-items: center; column-gap: 10px; row-gap: 2px; background: rgba(10, 12, 24, 0.9); }
+#coach .ccard.mini { width: min(600px, calc(100% - 190px)); /* (190: clear of the Strike and Next buttons and their rings on a 667-wide phone) */ padding: 3px 10px 6px; display: grid; grid-template-columns: auto 1fr auto auto; grid-template-areas: "ct pips hd ft" "cb cb cb cb"; align-items: center; column-gap: 10px; row-gap: 2px; background: rgba(10, 12, 24, 0.9); }
 #coach .ccard.mini .chd { grid-area: hd; gap: 4px; } #coach .ccard.mini .chd em { display: none; }
 #coach .ccard.mini .ct { grid-area: ct; margin: 0; } #coach .ccard.mini .cpips { grid-area: pips; }
 #coach .ccard.mini .cb { grid-area: cb; font-size: 14px; line-height: 1.1; }
@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS + CAMERA STRIP + LIFT LOCK';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS + CAMERA STRIP + LIFT LOCK + STRIPS + CLEAN CUT';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -11865,17 +11865,17 @@ const SFX = (() => {
       comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 2.5; comp.knee.value = 12; comp.attack.value = 0.015; comp.release.value = 0.25;
       outAn = ctx.createAnalyser(); outAn.fftSize = 256; outAn.smoothingTimeConstant = 0.75;
       pauseG = gainN(paused ? 0 : 1, comp); trimG = gainN(1, pauseG); toneLP.connect(toneHS); toneHS.connect(trimG); comp.connect(synthOut()); comp.connect(outAn); // v5.5: pauseG mutes the music (Studio Pause)
-      revSend = ctx.createGain(); revRet = gainN(0.5, toneLP);
+      fxCut = gainN(1, toneLP); revSend = ctx.createGain(); revRet = gainN(0.5, fxCut); // (fxCut: every echo and reverb return passes it; a track change closes it, see hardCut)
       revHP = lp(200, 0.7, null, 'highpass'); revSend.connect(revHP); selectRoom(1, ctx.currentTime); // only the active room is fed (CPU)
       if (!offline) [3, 6, 9].forEach((s0, i) => setTimeout(() => { try { ensureRoom(i); } catch (e) {} }, s0 * 1000)); // build the other rooms in quiet moments, not at a song change
       // gated reverb for the synthwave snare: a short bright room cut by a gate opened on each snare
-      gateConv = ctx.createGain(); gateCv = ctx.createConvolver(); gateCv.buffer = impulse(2.2, 0.5); gateG = gainN(0); gateCv.connect(gateG); gateG.connect(toneLP); // patched in for gated kits only
+      gateConv = ctx.createGain(); gateCv = ctx.createConvolver(); gateCv.buffer = impulse(2.2, 0.5); gateG = gainN(0); gateCv.connect(gateG); gateG.connect(fxCut); // patched in for gated kits only
       // ping-pong echo
       echoIn = ctx.createGain(); echoL = ctx.createDelay(3); echoR = ctx.createDelay(3); echoFb = gainN(0.35); echoRet = gainN(0.6);
       const ehp = lp(220, 0.7, null, 'highpass'), elp = lp(3500, 0.7);
-      echoIn.connect(echoL); echoL.connect(elp); elp.connect(ehp); ehp.connect(echoR); echoR.connect(echoFb); echoFb.connect(echoL);
+      echoIn.connect(echoL); echoL.connect(elp); elp.connect(ehp); ehp.connect(echoR); echoR.connect(echoFb); fbCut = gainN(1, echoL); echoFb.connect(fbCut);
       const pan = (v) => { if (!ctx.createStereoPanner) return echoRet; const p = ctx.createStereoPanner(); p.pan.value = v; p.connect(echoRet); return p; };
-      ehp.connect(pan(-0.6)); echoR.connect(pan(0.6)); echoRet.connect(toneLP); echoRet.connect(gainN(0.2, revSend));
+      ehp.connect(pan(-0.6)); echoR.connect(pan(0.6)); echoRet.connect(fxCut); echoRet.connect(gainN(0.2, revSend));
       for (const c of CHN) { CH[c] = ctx.createGain(); const up = ctx.createBiquadFilter(), dn = ctx.createBiquadFilter(); up.type = 'highshelf'; up.frequency.value = 8000; up.gain.value = 0; dn.type = 'highshelf'; dn.frequency.value = 3000; dn.gain.value = 0;
         CH[c].connect(up); up.connect(dn); dn.connect(c === 'drums' ? mIn : scG); CHT[c] = { up, dn }; AN[c] = ctx.createAnalyser(); AN[c].fftSize = 256; CH[c].connect(AN[c]); } // Nov 28: per-song tilt (P.id.tl): + at 8 kHz air, - from 3 kHz
       const lay = (v, ch) => gainN(v, CH[ch]);
@@ -11896,10 +11896,30 @@ const SFX = (() => {
     const roomFor = sz => sz <= 2.3 ? 0 : sz <= 3.8 ? 1 : 2;
     function ensureRoom(i) { if (room[i]) return room[i]; const cv = ctx.createConvolver(); cv.buffer = impulse(ROOMS[i][0], ROOMS[i][1]); const g = gainN(0, revRet); cv.connect(g); return (room[i] = { cv, g }); }
     function selectRoom(i, t) {
-      if (i === roomNow) return; const r = ensureRoom(i), was = roomNow; roomNow = i;
+      if (i === roomNow) return; const r = ensureRoom(i), was = roomNow; roomNow = i; roomWas = was; roomT = t;
       try { revHP.connect(r.cv); } catch (e) {} r.g.gain.setTargetAtTime(1, t, 0.4);
       if (was >= 0) { const o = room[was]; o.g.gain.setTargetAtTime(0, t, 0.4); const off = () => { if (roomNow !== was) try { revHP.disconnect(o.cv); } catch (e) {} }; if (offline) off(); else setTimeout(off, 2500); }
     }
+    // Dec 8 (Nic: "When I select a next song it seems there's a carry over of notes from the previous song that bleed into the new track
+    // is there a way to force a silence before the new track starts"): a track change closed the pause gate for 0.33 s, but the old
+    // track's notes kept sounding behind it (long pad and lead notes, notes already scheduled up to a second ahead, and their echoes and
+    // reverb) and came back when the gate opened. hardCut ends them: every sound source the scheduler makes is noted (musSrc), and a track
+    // change stops and unplugs them all once the gate is shut; the echo's feedback and all effect returns close until the echo's delay
+    // lines have run empty. Only for a change the player asks for (Next, Back, a media key, a code): a track that ends by itself rings out.
+    let fxCut = null, fbCut = null, musReg = false, musSrc = [], noCut = false, roomWas = -1, roomT = -9, cutT = -9; // (noCut: test/musjump.py compares with the old behaviour)
+    function musWrap(c) { if (!c || c._lgSrc) return; c._lgSrc = 1; for (const k of ['createOscillator', 'createBufferSource']) { const f0 = c[k].bind(c); c[k] = function () { const n = f0(); if (musReg) { musSrc.push(n); n.addEventListener('ended', () => { n._dead = 1; }); if (musSrc.length > 500) musSrc = musSrc.filter(x => !x._dead); } return n; }; } }
+    function hardCut(t) { const old = musSrc; musSrc = []; const end = t + 0.06;
+      for (const n of old) if (!n._dead) { try { n.stop(end); } catch (e) {} }
+      if (!offline) setTimeout(() => { for (const n of old) { try { n.disconnect(); } catch (e) {} } }, 90); // (Safari may refuse a second stop: unplugging is certain, and the gate is shut by then)
+      // the reverb: a convolver cannot be emptied, so the room the old track rang in gets a fresh convolver with the same impulse (the gated one too)
+      // (at most twice a second: a new convolver costs memory until the old one is collected, and 440 jumps in a row with no time passing crashed a test page)
+      const fresh = t - cutT > 0.5 || t < cutT; if (fresh) cutT = t;
+      if (fresh) for (const i of [Math.abs(t - roomT) < 0.02 && roomWas >= 0 ? roomWas : roomNow]) { const o = room[i]; if (!o) continue; try { /* one room: the one the old track rang in; the new track's room, if it just changed, is quiet */ const cv = ctx.createConvolver(); cv.buffer = o.cv.buffer; cv.connect(o.g); try { revHP.disconnect(o.cv); } catch (e) {} o.cv.disconnect(); o.cv = cv; if (i === roomNow && !leanM) revHP.connect(cv); } catch (e) {} }
+      if (fresh && gateOn && gateCv) { try { const cv = ctx.createConvolver(); cv.buffer = gateCv.buffer; cv.connect(gateG); gateConv.disconnect(gateCv); gateCv.disconnect(); gateCv = cv; gateConv.connect(cv); } catch (e) {} }
+      // the echo: its two delay lines sit in a row, so what is inside takes up to both delay times to leave
+      const hold = 1.6; // (a delay line keeps 3 s of what went in, and the new track may set longer delay times than the old one had: 1.6 s covers two lines of the longest setting)
+      for (const g of [fxCut, fbCut]) if (g) { const p = g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0, t + 0.05); p.setValueAtTime(0, t + hold); p.linearRampToValueAtTime(1, t + hold + 0.08); }
+      return hold; }
     let P_flG = null, sweepLP = null, trimG = null, pauseG = null, toneHS = null, revHP = null, gateCv = null, crushOn = false, gateOn = false;
     function applyGenreMix(newGenre) {
       if (!mIn || !P) return;
@@ -12147,7 +12167,8 @@ const SFX = (() => {
     function nearestPc(n, pc) { let best = n, bd = 99; for (let x = n - 6; x <= n + 6; x++) if ((x % 12 + 12) % 12 === pc && Math.abs(x - n) < bd) { bd = Math.abs(x - n); best = x; } return best; }
     function varyMotif(m) { const c = m.map(x => ({ ...x })); const i = Math.floor(R() * c.length); if (chance(0.5)) c[i].d += pick([-1, 1]); else if (c.length > 2) c.splice(i, 1); if (chance(0.3)) for (const x of c) if (x.st >= 24) x.st = x.st; return c; }
     function liveSpb() { const c = live(), want = Math.max(40, P.bpm * (1 + (battle - 0.4) * 0.06 * c.follow)); tempoNow = tempoNow ? tempoNow + (want - tempoNow) * 0.02 : want; P.spb = 60 / tempoNow; return P.spb; }
-    function schedule(horizon) {
+    function schedule(horizon) { if (ctx && !ctx._lgSrc) musWrap(ctx); musReg = true; try { return schedule0(horizon); } finally { musReg = false; } } // (the sources made in here are the music's notes, for hardCut)
+    function schedule0(horizon) {
       if (!ctx || !P) return;
       battle += (targetB - battle) * 0.04;
       if (nextT < ctx.currentTime - 0.4) nextT = ctx.currentTime + 0.05;
@@ -12307,7 +12328,7 @@ const SFX = (() => {
       // start a piece now instead of at the next bar: fade out what is already scheduled, then begin after the lookahead window
       jump(force) {
         if (!ctx || !P) { forceNext = force || null; return; }
-        const t = ctx.currentTime; newPiece(force || null); forceNext = null; nextT = t + 0.34;
+        const t = ctx.currentTime; newPiece(force || null); forceNext = null; nextT = t + 0.34; if (!noCut) hardCut(t);
         if (pauseG) { const g = pauseG.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 0.05); if (!paused && !held) g.setValueAtTime(1, t + 0.33); }
       },
       get spec() { return P ? specOf() : null; },
@@ -12339,7 +12360,7 @@ const SFX = (() => {
       autoMel() { if (!P || !P.motifs || !P.motifs[0]) return null; const o = Array(16).fill(null); for (const n of P.motifs[0]) if (n.st < 16) { let d = n.d; while (d < 0) d += 7; while (d > 7) d -= 7; o[n.st] = d; } return o; },
       meters() { const o = {}; for (const c of CHN.concat(DRN)) o[c] = meterOf(AN[c]); return o; },
       set _noLD(v) { M_noLD = !!v; }, /* tests: play the leads without the LD12 trim, to measure it */
-      set _ldCut(v) { LD_CUT = v; } /* tests: the lead cut in dB */,
+      set _ldCut(v) { LD_CUT = v; } /* tests: the lead cut in dB */, set _noCut(v) { noCut = !!v; },
       _flat() { if (comp) { comp.threshold.value = 0; comp.ratio.value = 1; comp.knee.value = 0; } }, /* tests: no music compressor, so a soloed part can be measured against the mix */
       get _sendMiss() { return sendMiss; }, get _sendMissBy() { return sendMissBy; }, get solo() { return solo; }, set solo(k) { solo = k || null; applyGenreMix(false); },
       spectrum(arr) { if (outAn) outAn.getByteFrequencyData(arr); },
@@ -19166,6 +19187,15 @@ const UI = (() => {
     let pl = { key: '', step: '', ix: -1, t: 0 }, plOff = { dx: 0, dy: 0 }; // plOff: a camera glide that has just started (the screen will shift by this much)
     /* Dec 2 (Nic, phone shot of "The Fusion Map" card at the left screen edge: "This card clips into the Dynamic Island"): over a full-screen page (Talents, the hangar, a modal) the card used the whole app, from x = 0. It now stays inside the phone's safe area (the --sal/--sar/--sat/--sab insets), like the game screen's stage already does. */
     function safeR() { let pr = document.getElementById('safeProbe'); if (!pr) { pr = document.createElement('div'); pr.id = 'safeProbe'; pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:var(--sal);right:var(--sar);top:var(--sat);bottom:var(--sab);'; $('#app').appendChild(pr); } return appR(pr); }
+    // Dec 8 (Nic saw three cards as strips: "I love the new approach its a more consistent place for the tool tips. Let's move forward with
+    // the changes"; his rule: "I'm fine with the ones that are telling you to tap a particular place with a tooltip but if they're more
+    // informational or general could we put these into the same banner style"; "keep the ring it draws attention to the subject"):
+    // a step that only explains (it has a button to go on and nothing the player must do) shows as a strip along the bottom edge, or
+    // along the top edge when the bottom would cover what it talks about. The ring and the arrow stay on the subject. A step can say
+    // mini: 1 or mini: 0 itself. Basic Training first; not over a full-screen page (Talents, the Hangar, a dialog): a strip could cover
+    // that page's own buttons.
+    const MINI_PLANS = { basic: 1 };
+    const isMini = S => !!S && (S.mini === 1 || (S.mini !== 0 && !!MINI_PLANS[plan] && !!S.ok && !S.done && !S.modal && !S.tree && !tour() && screen === 'game'));
     function place(S, r) {
       const card = el.querySelector('.ccard'), app = $('#app');
       const AW = app.clientWidth, AH = app.clientHeight, full = S.modal || S.tree || tour() || screen !== 'game', st = full ? safeR() || { x: 0, y: 0, w: AW, h: AH } : appR($('#stage')) || { x: 0, y: 0, w: AW, h: AH };
@@ -19173,9 +19203,10 @@ const UI = (() => {
       // with a side panel open, the card lives in the free part of the stage and narrows to fit it (667 wide: the spec buttons stay clear)
       const fr = pn ? (pn.x > st.x + st.w / 2 ? { x: st.x, w: pn.x - st.x } : { x: pn.x + pn.w, w: st.x + st.w - pn.x - pn.w }) : null;
       const mf = 11; // beside a panel: clear of the ring (5 px) the coach draws around it when the panel is the target
-      card.style.width = fr ? Math.max(180, Math.min(290, fr.w - 2 * mf)) + 'px' : '';
+      const mini = isMini(S);
+      card.style.width = fr ? Math.max(180, Math.min(mini ? 600 : 290, fr.w - 2 * mf)) + 'px' : '';
       const cw = card.offsetWidth, ch = card.offsetHeight;
-      const xs = [st.x + m, st.x + (st.w - cw) / 2, st.x + st.w - cw - m]; if (fr) xs.push(fr.x + mf, fr.x + fr.w - cw - mf);
+      const xs = [st.x + m, mini && fr ? fr.x + (fr.w - cw) / 2 : st.x + (st.w - cw) / 2, st.x + st.w - cw - m]; if (fr) xs.push(fr.x + mf, fr.x + fr.w - cw - mf); // (a strip beside a panel centres in the free part)
       const ys = [st.y + m, st.y + (st.h - ch) / 2, st.y + st.h - ch - m];
       const mv = wMove && !full && !!r, hard = []; let pathN = 0; if (r) hard.push(grow(r, 26)); if (pn) hard.push(pn);
       if (mv && wDest) { // where the probe is flying to, and the line of its flight (three points on it)
@@ -19187,9 +19218,9 @@ const UI = (() => {
       for (let yi = 0; yi < 3; yi++) for (let xi = 0; xi < xs.length; xi++) {
         const x = xs[xi], y = ys[yi], c = { x, y, w: cw, h: ch }, k = slots.length; let s = 0;
         hard.forEach((a, j) => { s += ov(c, a) * (j >= hard.length - pathN ? 30 : 100); }); for (const a of soft) s += ov(c, a) * 4; // (the flight line counts less than its two ends)
-        if (mv) s += xi < 3 ? MV_PREF[yi][xi] : MV_PREF[yi][1] + 2;
+        if (mini) s += yi === 2 && xi === 1 ? 0 : yi === 0 && xi === 1 ? 30 : 600; // a strip: the bottom centre, or the top centre when the bottom would cover its subject
+        else if (mv) s += xi < 3 ? MV_PREF[yi][xi] : MV_PREF[yi][1] + 2;
         else if (r) s += Math.hypot(x + cw / 2 - (r.x + r.w / 2), y + ch / 2 - (r.y + r.h / 2)) * 0.05 + (yi === 1 && xi === 1 ? 25 : 0);
-        else if (S.mini) s += yi === 2 && xi === 1 ? 0 : 60; // Dec 8: a strip along the bottom edge, clear of the middle of the field
         else s += held ? (yi === 1 && xi === 1 ? 0 : 10) : (yi === 0 && xi === 1 ? 0 : 10);
         if (k === pl.ix && pl.n === xs.length) s -= 3; // the slot the card is in wins a near tie
         const o = { x, y, s, k }; slots.push(o); if (!best || s < best.s) best = o;
@@ -19210,7 +19241,7 @@ const UI = (() => {
         const T = G && G.tutS, n = T ? T.waves.length : 0, Lt = LESSON_BY[plan];
         el.querySelector('em').textContent = plan === 'basic' ? `Training · Wave ${clamp(G.wave + (G.wave && G.wave < n && cleared() ? 1 : 0), 1, n)}/${n}` : (course ? `${TRACK_BY[course.tr].name}${course.n > 1 ? ` · Part ${course.i + 1}/${course.n}` : ''}` : `Lesson · ${Math.min(i + 1, STEPS().length)}/${STEPS().length}`);
         el.querySelector('.ct').textContent = t; el.querySelector('.cb').textContent = b;
-        el.querySelector('.ccard').classList.toggle('mini', !!S.mini); el.querySelector('.cpips').innerHTML = pips ? pips.map(p => `<i class="${p[1] ? 'on' : ''}">${esc(p[0])}</i>`).join('') : ''; // Dec 8: a strip, and what is still to try as boxes that fill
+        el.querySelector('.ccard').classList.toggle('mini', isMini(S)); el.querySelector('.cpips').innerHTML = pips ? pips.map(p => `<i class="${p[1] ? 'on' : ''}">${esc(p[0])}</i>`).join('') : ''; // Dec 8: a strip, and what is still to try as boxes that fill
         const o = el.querySelector('.cok'); o.hidden = !ok; o.textContent = ok || '';
       }
       const canMin = !!(G && G.tut) && screen === 'game' && !S.modal && !S.tree; if (!canMin) min = false; el.querySelector('.chide').hidden = !canMin; // (the strip lives on the battlefield: no Hide over a modal, Talents or the hangar tour)
