@@ -22788,10 +22788,16 @@ const UI = (() => {
     // this one, or this track from its start when there is none. The track's name goes to the phone's Now Playing display.
     // iOS gives these buttons to ONE app, the one that owns the sound: in the App Store app that is this game only with Settings > Sound >
     // Play on silent ON ('playback', see silentApply above). With it off the game mixes with other apps, and the buttons go to them.
-    (() => { const MS = navigator.mediaSession; if (!MS || !MS.setActionHandler) return; let last = 0, shown = '';
-      const meta = () => { try { const p = SFX.music && SFX.music.piece; if (!p || p.name === shown || !window.MediaMetadata) return; shown = p.name; MS.metadata = new MediaMetadata({ title: p.name, artist: [p.genreName, p.sound].filter(Boolean).join(' · '), album: 'Last Gradient' }); } catch (e) {} };
-      const act = fn => () => { const now = performance.now(); if (now - last < 350) return; last = now; try { SFX.init(); const M = SFX.music; M.setPaused(false); fn(M); setTimeout(() => { deckFill(); meta(); const p = M.piece; if (p && G && !G.over) toast('NOW PLAYING', p.name, (M.GENRES[p.genre] || {}).col || '#59f0b4'); }, 120); } catch (e) {} };
-      try { MS.setActionHandler('nexttrack', act(M => M.jump(null))); MS.setActionHandler('previoustrack', act(M => { if (M.back()) M.jump(M.queued); else M.restart(); })); } catch (e) {}
+    // The App Store app has a second way in (Dec 8, Nic: "Yeah go ahead and add it"): its native code hears the same two buttons and calls
+    // window.LG_mediaKey('next' | 'prev') (app/ios/App/App/GameViewController.swift, LGMediaKeys). One press may arrive both ways: the
+    // 0.35 s guard counts it once. The run log notes each press and the way it came ('web' or 'app'), to see on a real phone which works.
+    (() => { const MS = navigator.mediaSession; let last = 0, shown = '';
+      const meta = () => { try { const p = SFX.music && SFX.music.piece; if (!MS || !p || p.name === shown || !window.MediaMetadata) return; shown = p.name; MS.metadata = new MediaMetadata({ title: p.name, artist: [p.genreName, p.sound].filter(Boolean).join(' · '), album: 'Last Gradient' }); } catch (e) {} };
+      const act = (k, via) => { const now = performance.now(); if (now - last < 350) return false; last = now; try { SFX.init(); const M = SFX.music; M.setPaused(false); if (k === 'next') M.jump(null); else if (M.back()) M.jump(M.queued); else M.restart();
+        try { if (G && !G.over) rlog('mkey', { k, via }); } catch (e) {} UI._mediaKeyVia = via;
+        setTimeout(() => { deckFill(); meta(); const p = M.piece; if (p && G && !G.over) toast('NOW PLAYING', p.name, (M.GENRES[p.genre] || {}).col || '#59f0b4'); }, 120); } catch (e) {} return true; };
+      window.LG_mediaKey = k => act(k === 'prev' ? 'prev' : 'next', 'app');
+      try { if (MS && MS.setActionHandler) { MS.setActionHandler('nexttrack', () => act('next', 'web')); MS.setActionHandler('previoustrack', () => act('prev', 'web')); } } catch (e) {}
       setInterval(meta, 2000); UI._mediaKeys = 1; })();
     $('#bSpeed').onclick = () => { SFX.play('ui'); G.speed = G.speed >= 3 ? 1 : G.speed + 1; G.speedWas = 0; updateHud(); };
     $('#bStats').onclick = () => { SFX.play('ui'); hudFull = !hudFull; Render.full = hudFull; document.body.classList.toggle('hudfull', hudFull); updateHud(); };
