@@ -511,6 +511,15 @@ canvas.eico { width: 32px; height: 32px; image-rendering: pixelated; background:
 #coach .cft .btn { min-height: 34px; min-width: 84px; justify-content: center; }
 #coach .cft .btn[hidden] { display: none; }
 #coach .ccard button { pointer-events: auto; }
+#coach .cpips { display: flex; gap: 4px; flex-wrap: wrap; } #coach .cpips:empty { display: none; }
+#coach .cpips i { font-style: normal; font-family: var(--f-pix); font-size: 8px; letter-spacing: 1px; text-transform: uppercase; padding: 4px 6px 3px; color: var(--dim); box-shadow: inset 0 0 0 1px var(--dim); }
+#coach .cpips i.on { color: #07080f; background: var(--good); box-shadow: none; }
+/* Dec 8: a strip, for a step the player does on the field itself (the camera step): one row of title, boxes and buttons, one or two lines of text */
+#coach .ccard.mini { width: min(600px, calc(100% - 150px)); padding: 3px 10px 6px; display: grid; grid-template-columns: auto 1fr auto auto; grid-template-areas: "ct pips hd ft" "cb cb cb cb"; align-items: center; column-gap: 10px; row-gap: 2px; background: rgba(10, 12, 24, 0.9); }
+#coach .ccard.mini .chd { grid-area: hd; gap: 4px; } #coach .ccard.mini .chd em { display: none; }
+#coach .ccard.mini .ct { grid-area: ct; margin: 0; } #coach .ccard.mini .cpips { grid-area: pips; }
+#coach .ccard.mini .cb { grid-area: cb; font-size: 14px; line-height: 1.1; }
+#coach .ccard.mini .cft { grid-area: ft; margin: 0; } #coach .ccard.mini .cft .btn { min-height: 30px; min-width: 66px; }
 /* 5.8 Field Manual */
 .card.manual .lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
 .lrow { display: grid; grid-template-columns: 18px 1fr; grid-template-rows: auto auto; gap: 1px 8px; text-align: left; background: var(--panel2); border: 0; color: var(--ink); padding: 8px 10px; cursor: pointer;
@@ -1814,7 +1823,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS + CAMERA STRIP';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -18704,8 +18713,13 @@ const UI = (() => {
         build('build1', 'pulse', 'a', 'Build a tower', 'Tap the marked tile beside the road.', { hold: 1 }),
         { id: 'call1', hold: 1, at: sel('#bCall'), t: 'Start the wave', b: 'At 0 the next wave starts on its own. Tap Next to send Wave 1 now. Calling the next wave early pays bonus credits.', done: () => G.wave >= 1 || G.next <= 0 },
         // the camera (6.2), once the first wave is under way
-        { id: 'camera', ls: 'camera', hold: 1, nodim: 1, ok: 'Got it', when: () => W() >= 1, skip: () => W() >= 3, enter: () => { for (const k in camDid) camDid[k] = 0; }, done: () => !camLeft().length, t: 'Look around',
-          b: () => { const L = camLeft(), pans = L.filter(s => s !== 'zoom'); return 'Drag to pan. Pinch to zoom. Edge arrows point at points of interest off screen: tap the arrow to be taken to that POI. ' + (L.length === 5 ? 'Try it now: drag left, right, up and down, then zoom.' : 'Still to try: ' + (pans.length ? 'drag ' + pans.join(', ') : '') + (pans.length && L.includes('zoom') ? ', then ' : '') + (L.includes('zoom') ? 'zoom' : '') + '.'); } },
+        // Dec 8 (Nic: "Can we make the training card that pops up about zooming and panning the camera be less intrusive to the view and
+        // battlefield so I can more easily and intuitively move and complete that step?"): the card sat in the middle of the field, 290 by
+        // 155 px on a phone, over the place a player drags and pinches. It is now a strip along the bottom edge (`mini`), and what is
+        // still to try is five boxes that fill as the player does each one (`pips`), not a sentence that rewrites itself.
+        { id: 'camera', ls: 'camera', hold: 1, nodim: 1, mini: 1, ok: 'Got it', when: () => W() >= 1, skip: () => W() >= 3, enter: () => { for (const k in camDid) camDid[k] = 0; }, done: () => !camLeft().length, t: 'Look around',
+          pips: () => { const L = camLeft(); return [['Left', 'left'], ['Right', 'right'], ['Up', 'up'], ['Down', 'down'], ['Zoom', 'zoom']].map(o => [o[0], !L.includes(o[1])]); },
+          b: () => 'Drag to pan. Pinch to zoom. Fill the five boxes. An arrow at a screen edge points at something off screen: tap it to go there.' },
         info('credits', sel('#hud .hs.cr'), 'Credits', 'Kills and certain events earn credits. Spend them on towers and upgrades. Your final score converts into XP after the run.', { ls: 'money', hold: 0, when: () => G.kills >= 1, skip: () => W() >= 3 }),
         build('build2', 'pulse', 'b', 'A second tower', 'Build another one on the marked tile.', { ls: 'power', when: () => after(1) || W() >= 2, skip: () => W() >= 3, done: () => G.towers.length >= 2,
           at: () => flowAt(pick && TUT.towers.includes(pick) ? pick : 'pulse', 'b'), b: () => afford('pulse') ? flowText(pick && TUT.towers.includes(pick) ? pick : 'pulse', 'Build another tower on the marked tile.') : `Towers start at ${towerCost('pulse')} credits. Earn credits by killing enemies.` }),
@@ -19082,7 +19096,7 @@ const UI = (() => {
     function ensureEl() {
       if (el) return el;
       el = document.createElement('div'); el.id = 'coach'; el.hidden = true;
-      el.innerHTML = '<div class="cspot"></div><div class="cring"></div><div class="carrow"></div><div class="ccard"><div class="chd"><em></em><button class="chide" type="button">Hide</button><button class="cskip" type="button">Skip</button></div><b class="ct"></b><p class="cb"></p><div class="cft"><button class="btn primary small cok" type="button"></button></div></div>';
+      el.innerHTML = '<div class="cspot"></div><div class="cring"></div><div class="carrow"></div><div class="ccard"><div class="chd"><em></em><button class="chide" type="button">Hide</button><button class="cskip" type="button">Skip</button></div><b class="ct"></b><div class="cpips"></div><p class="cb"></p><div class="cft"><button class="btn primary small cok" type="button"></button></div></div>';
       el.addEventListener('click', e => {
         if (e.target.closest('.cskip')) { SFX.play('ui'); if (performance.now() - skipT < 3000) skip(); else { skipT = performance.now(); e.target.textContent = 'Tap again to skip'; setTimeout(() => { if (el) el.querySelector('.cskip').textContent = skipLbl(); }, 3000); } return; }
         if (e.target.closest('.chide')) { SFX.play('ui'); min = true; listSig = ''; return; }
@@ -19173,6 +19187,7 @@ const UI = (() => {
         hard.forEach((a, j) => { s += ov(c, a) * (j >= hard.length - pathN ? 30 : 100); }); for (const a of soft) s += ov(c, a) * 4; // (the flight line counts less than its two ends)
         if (mv) s += xi < 3 ? MV_PREF[yi][xi] : MV_PREF[yi][1] + 2;
         else if (r) s += Math.hypot(x + cw / 2 - (r.x + r.w / 2), y + ch / 2 - (r.y + r.h / 2)) * 0.05 + (yi === 1 && xi === 1 ? 25 : 0);
+        else if (S.mini) s += yi === 2 && xi === 1 ? 0 : 60; // Dec 8: a strip along the bottom edge, clear of the middle of the field
         else s += held ? (yi === 1 && xi === 1 ? 0 : 10) : (yi === 0 && xi === 1 ? 0 : 10);
         if (k === pl.ix && pl.n === xs.length) s -= 3; // the slot the card is in wins a near tie
         const o = { x, y, s, k }; slots.push(o); if (!best || s < best.s) best = o;
@@ -19186,13 +19201,14 @@ const UI = (() => {
       return { x: pick.x, y: pick.y, w: cw, h: ch, clear: !r || !ov({ x: best.x, y: best.y, w: cw, h: ch }, grow(r, 8)) };
     }
     function show2(S, t, b, r, ok, idle, rp) {
-      const key = plan + i + '|' + t + '|' + b + '|' + (ok || '') + (idle ? 'i' : ''); // (the button too: a chip that folds into +N brings up "Open it")
+      const pips = S.pips ? S.pips() : null, key = plan + i + '|' + t + '|' + b + '|' + (ok || '') + (idle ? 'i' : '') + (pips ? '|' + pips.map(p => p[1] ? 1 : 0).join('') : ''); // (the button too: a chip that folds into +N brings up "Open it")
       el.hidden = false; el.classList.toggle('idle', !!idle); if (!idle && S.id) { mem.shownId = S.id; if (!S.free) mem.lastLs = lessonOf(i); }
       if (key !== sig) {
         sig = key;
         const T = G && G.tutS, n = T ? T.waves.length : 0, Lt = LESSON_BY[plan];
         el.querySelector('em').textContent = plan === 'basic' ? `Training · Wave ${clamp(G.wave + (G.wave && G.wave < n && cleared() ? 1 : 0), 1, n)}/${n}` : (course ? `${TRACK_BY[course.tr].name}${course.n > 1 ? ` · Part ${course.i + 1}/${course.n}` : ''}` : `Lesson · ${Math.min(i + 1, STEPS().length)}/${STEPS().length}`);
         el.querySelector('.ct').textContent = t; el.querySelector('.cb').textContent = b;
+        el.querySelector('.ccard').classList.toggle('mini', !!S.mini); el.querySelector('.cpips').innerHTML = pips ? pips.map(p => `<i class="${p[1] ? 'on' : ''}">${esc(p[0])}</i>`).join('') : ''; // Dec 8: a strip, and what is still to try as boxes that fill
         const o = el.querySelector('.cok'); o.hidden = !ok; o.textContent = ok || '';
       }
       const canMin = !!(G && G.tut) && screen === 'game' && !S.modal && !S.tree; if (!canMin) min = false; el.querySelector('.chide').hidden = !canMin; // (the strip lives on the battlefield: no Hide over a modal, Talents or the hangar tour)
