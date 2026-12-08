@@ -839,6 +839,8 @@ body.prb.fr .rdybtn { top: 102px; }
 body.panel-r .probebtn, body.panel-l .probebtn { display: none; }
 /* 6.11.6: a HUD button Basic Training has not taught yet: grey, no glow. A tap gives a short "locked" note */
 .liftbtn.tlock, .probebtn.tlock, #abils .tlock { opacity: 0.38; filter: grayscale(1); animation: none; box-shadow: inset 0 0 0 1px var(--line); }
+/* Dec 8 (Nic: "the lift off button blinks drawing attention to it before that step in the tutorial opens up"): the blink rules name more classes than the rule above, so they won. A locked button never blinks, whatever its state */
+.liftbtn.go.tlock:not(.cool):not(.fly), .liftbtn.fly.tlock, .liftbtn.cool.tlock, .probebtn.tlock.hit, .probebtn.tlock.sel, .probebtn.tlock.away { animation: none; color: var(--dim); background: rgba(12, 14, 24, 0.88); box-shadow: inset 0 0 0 1px var(--line); }
 /* 6.5.2 probe command mode: the Probe button reads as pressed, and a bar under it (in Ready's slot; Ready waits, as it does for a
    side panel) says what the next map tap does, shows the probe's state, and holds Recall, Upgrades (the full panel) and ✕ */
 .probebtn.sel { background: #ff8a3a; color: #1e1008; box-shadow: inset 0 0 0 2px #ffe0c0; animation: pulse 1.1s infinite; } /* 6.16.7: it pulses while it waits for an order */
@@ -1823,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS + CAMERA STRIP';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS + CAMERA STRIP + LIFT LOCK';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
