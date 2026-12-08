@@ -1814,7 +1814,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -22783,6 +22783,16 @@ const UI = (() => {
       trkBackT = now; trkBackTimer = setTimeout(() => { trkBackT = 0; M.setPaused(false); M.restart(); setTimeout(deckFill, 60); }, TRK_DBL);
     };
     $('#stage').addEventListener('pointerdown', e => { if (!$('#mdeck').hidden && !e.target.closest('#mdeck')) deckShow(false); }, true); // a tap on the field puts it away
+    // Dec 8 (Nic: "Can you make it so that my connected Bluetooth device seek buttons work to change tracks"): the next and previous buttons
+    // of headphones, a car or a keyboard reach a page through the Media Session API. Next = the deck's Next. Previous = the track before
+    // this one, or this track from its start when there is none. The track's name goes to the phone's Now Playing display.
+    // iOS gives these buttons to ONE app, the one that owns the sound: in the App Store app that is this game only with Settings > Sound >
+    // Play on silent ON ('playback', see silentApply above). With it off the game mixes with other apps, and the buttons go to them.
+    (() => { const MS = navigator.mediaSession; if (!MS || !MS.setActionHandler) return; let last = 0, shown = '';
+      const meta = () => { try { const p = SFX.music && SFX.music.piece; if (!p || p.name === shown || !window.MediaMetadata) return; shown = p.name; MS.metadata = new MediaMetadata({ title: p.name, artist: [p.genreName, p.sound].filter(Boolean).join(' · '), album: 'Last Gradient' }); } catch (e) {} };
+      const act = fn => () => { const now = performance.now(); if (now - last < 350) return; last = now; try { SFX.init(); const M = SFX.music; M.setPaused(false); fn(M); setTimeout(() => { deckFill(); meta(); const p = M.piece; if (p && G && !G.over) toast('NOW PLAYING', p.name, (M.GENRES[p.genre] || {}).col || '#59f0b4'); }, 120); } catch (e) {} };
+      try { MS.setActionHandler('nexttrack', act(M => M.jump(null))); MS.setActionHandler('previoustrack', act(M => { if (M.back()) M.jump(M.queued); else M.restart(); })); } catch (e) {}
+      setInterval(meta, 2000); UI._mediaKeys = 1; })();
     $('#bSpeed').onclick = () => { SFX.play('ui'); G.speed = G.speed >= 3 ? 1 : G.speed + 1; G.speedWas = 0; updateHud(); };
     $('#bStats').onclick = () => { SFX.play('ui'); hudFull = !hudFull; Render.full = hudFull; document.body.classList.toggle('hudfull', hudFull); updateHud(); };
     $('#bWeb').onclick = () => { SFX.play('ui'); Tree.open(); };
