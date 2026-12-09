@@ -12136,7 +12136,10 @@ const SFX = (() => {
       sp.fallT = sp.fall === 'slow' ? pick([6, 8]) : pick([3, 4, 4, 5]); sp.beat = 1.5 + R() * 4; sp.dust = W.dust * (0.6 + R() * 0.8); sp.wind = chance(W.wind) ? 1 : 0; sp.pp = pick([3, 5, 7]); sp.pp2 = pick([4, 9, 11]); sp.pf = pick([900, 1400, 2100, 3000]);
       sp.n = { choir: 0, fall: 0, sig: 0, pass: 0, dust: 0, pulse: 0 }; return sp; }
     function spaceStep(t, sp16, ph, phIdx, barInPh, E) {
-      const sp = P.sp, barT = sp16 * 16, left = ((pieceBars() - bar) * 16 - s16) * sp16, endT = t + left, rnd = (a, b) => a + R() * (b - a), cut = d => Math.min(t + d, endT + 0.3);
+      const sp = P.sp, barT = sp16 * 16, left = ((pieceBars() - bar) * 16 - s16) * sp16, endT = t + left, rnd = (a, b) => a + R() * (b - a);
+      // Dec 8 (Nic: "could it be listened to for hours on end? I want it to be limitless like space"): when the playlist is Space alone, a track does not fade to
+      // silence. Its voices play on for 4 bars into the next track and fade under it (6 bars in all; with 2 bars the level still dipped 10 dB), while the next one fades in: no seam.
+      const C0 = live(), endless = !!C0.custom && !C0.journey && !(C0.favOnly && C0.favs.length) && C0.genres.length > 0 && C0.genres.every(x => GENRES[x] && GENRES[x].space), tail = endless ? barT * 4 : 0, cut = d => Math.min(t + d, endT + tail + 0.3);
       if (!sp.path) sp.path = P.form.map((x, i) => i === 0 || i === P.form.length - 1 ? 1 : pick([1, 1, 1, 15 / 16, 7 / 8, 3 / 4, 7 / 6, 6 / 5, 2 / 3])); // the floor moves to a tone that is a simple ratio away, and comes home at the end
       const f0 = 440 * Math.pow(2, (P.root - 69) / 12), fund = f0 * (sp.path[phIdx] || 1), wonder = (ph.d || 0) >= 0.15, lv = k => ph[k] === undefined ? 1 : +ph[k];
       const panN = (v, dest, v2, dur) => { if (!ctx.createStereoPanner) return dest; const p = ctx.createStereoPanner(); p.pan.setValueAtTime(v, t); if (v2 !== undefined) p.pan.linearRampToValueAtTime(v2, t + dur); p.connect(dest); return p; };
@@ -12147,7 +12150,7 @@ const SFX = (() => {
       if (!sp.bus) { const mk = (k, ch, rev, echo) => { const g = ctx.createGain(); g.gain.setValueAtTime(bar === 0 ? 0.0001 : 1, t); if (bar === 0) g.gain.linearRampToValueAtTime(1, t + barT * 1.5); g.connect(L[k]); g._ch = ch; sendFx(g, rev, echo, ch); return g; };
         sp.bus = { pad: mk('pad', 'pads', 0.9, 0.2), bass: mk('bass', 'bass', 0.12, 0), keys: mk('keys', 'keys', 0.8, 0.45), arp: mk('arp', 'arp', 0.7, 0.15), lead: mk('lead', 'lead', 1, 0.55), drums: mk('drums', 'drums', 0.5, 0.35) }; sp.nextSig = bar + 1; sp.nextPass = bar + 1; sp.sigI = 0; }
       const B = sp.bus;
-      if (s16 === 0 && !sp.fading && left <= barT * 2 + 0.01) { sp.fading = 1; for (const k in B) { B[k].gain.cancelScheduledValues(t); B[k].gain.setValueAtTime(1, t); B[k].gain.linearRampToValueAtTime(0.0001, Math.max(t + 0.5, endT - 0.15)); } }
+      if (s16 === 0 && !sp.fading && left <= barT * 2 + 0.01) { sp.fading = 1; for (const k in B) { B[k].gain.cancelScheduledValues(t); B[k].gain.setValueAtTime(1, t); B[k].gain.linearRampToValueAtTime(0.0001, Math.max(t + 0.5, endT + tail - 0.15)); } }
       // ---- the floor: one voice for the whole track; it glides to each phase's tone
       if (!sp.floor) { const g = gainN(0.0001, B.bass), mk = (type, f, dest) => tone(type, f, t, endT + 120, dest); /* (it stops 2 minutes after the planned end: the Tempo slider can make the track longer; the bus fade ends it in time) */
         sp.floor = { g, a: mk('sine', fund, panN(-0.85, g)), b: mk('sine', fund + sp.beat, panN(0.85, g)), s: mk('sine', fund / 2, gainN(0.5, g)), u: mk('triangle', fund * 2, lp(260, 0.7, gainN(0.3, g))) }; }
