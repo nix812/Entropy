@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.24.0 + VET BUTTON + BOSS MUSIC + PIRATES 2 + BOSS MOTION 2 + ROADS + LEAD + MUSIC 13 + PICKER + ABORT + MEDIA KEYS + CAMERA STRIP + LIFT LOCK + STRIPS + CLEAN CUT + MUSIC 14 + MUSIC 15 + PICKER 5 + MUSIC 16 + SPACE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 · SAME AS LIVE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -1957,7 +1957,7 @@ if(a==='fill'&&pick.length){done(function(){fill(pick.slice());});}});
 // Last Gradient. Copyright (c) 2026 Nic Carter (Nigel Industries). All rights reserved. Not open source: see LICENSE.
 // ===================== ENTROPY — DATA =====================
 'use strict';
-const VERSION = '6.24.0';
+const VERSION = '6.25.0';
 // Nov 29 (Nic, after the first TestFlight upload: "I want to do whatever is cleanest and what most professional developers do").
 // Two numbers, as most games have. STORE_VERSION is the public version: the one on the App Store page (MARKETING_VERSION in
 // Xcode). It changes only with a store release (1.0, 1.0.1, 1.1) and must be set to the same value in both places. VERSION above
@@ -2462,30 +2462,16 @@ const STORY = [
 ];
 const STORY_MC = 'Mission Control to pilot. The core is yours. Good luck.';
 const storyEnd = w => `The gradient held for ${w} wave${w === 1 ? '' : 's'}. Then the dark came in.`; // the end screen, when the core falls
-const WHATS_NEW = { ver: '6.24.0', title: 'Last Gradient 6.24 · Final checks', items: [ // draft text (Nic edits it on the Game Text page)
-  ['Fixed: a frozen run', 'If a Black Hole or the Wormhole Worm held towers and you closed the game, the run froze at the next wave after you opened it again. The towers now come back as they should.'],
-  ['More below', 'A card or panel that holds more than fits now fades its last line and shows a small arrow on its bottom edge.'],
-  ['New Run and the core', 'New Run fits a phone screen with no scroll. So does the Actions tab of the core panel.'],
-  ['Phase Wraith', 'The Phase Wraith jumps 1.5 tiles, and 3 in a phase burst. The jumps were 2 and 4.5 tiles, and it ended more runs than every other boss together.'],
-  ['Daily Hunt', 'Your first Hunt of the day is the one that counts. Share its score with friends. An online leaderboard is planned for a later update.'],
-  ['Mixer', 'The Music Studio has a mixer with 8 faders, one for every part of a track: Lead, Keys, Pads, Arp, Bass, Kick, Snare and Hi-hats. Tap a name to mute that part. Hold it to hear that part alone.'],
-  ['Favorites keep the mix', 'A favorite stores the mix you gave it. Save mix to this track stores a new one. Reset mixer puts every fader back to 100.'],
-  ['One screen', 'No tab in the Studio scrolls now. Boss themes have their own tab, Bosses. Compose starts with a genre, then one of its 4 styles.'],
-  ['Fewer controls', 'Pump, Follow battle and Song length are gone. The EQ sliders sit behind Custom. Reset everything is in the Studio help.'],
-  ['Melody', 'Melodies were too loud in many tracks. Every lead now sits at one level against its own track, bright leads stay lower at high Energy, and a melody rests at the end of every 4 bars.'],
-  ['Full tracks', 'A new track keeps its drums, bass, chords and melody at any Energy setting.'],
-  ['Training', 'The Field Manual is now 3 courses: Field Basics, Advanced Threats and Endgame. Each course is one round, and each wave starts when you tap Next.'],
-  ['Share card', 'The run-end card has a Share button. It makes one image of your run and opens the share sheet.'],
-  ['Probe', 'The probe is orange and larger, so you can find it beside the core. It shows the upgrades you bought and has four looks, Mk I to Mk IV.'],
-  ['Fewer notices', 'A fight shows fewer notices. 8 are gone, 9 moved from the banner to the ticker, and 3 show once per run.'],
-  ['Core', 'The core is easier to tap: a tap within 1 tile of its centre selects it.'],
-  ['Battery', 'The Hangar sky now uses about half the power. It slows down more under a full card and after 60 seconds with no touch. A tap wakes it.'],
-  ['Headphones', 'When your headphones switch to another device and back, the sound returns in about 1 second. Before, it took 2 to 5 seconds and stayed thin for up to a minute.'],
-  ['Interface sounds', 'Settings › Sound has a new Interface slider for taps, tabs, cards and switches. You can also pick their sound: Classic, Soft or Tick.'],
-  ['New songs', 'Songs in one genre now differ more. Each song picks its own melody instrument, pace and shape, a second set of chords for its middle part, and its own bass and drums. The radio also picks a next song that is not like the last three.'],
-  ['Softer highs', 'High notes are softer in every genre. Glass and bell sounds changed the most.'],
-  ['Favorites', 'Your favorites and the boss themes keep their notes. The level of a favorite’s melody changes with this release.'],
-  ['Big crowds', 'The field draws faster when 150 or more enemies are on screen.'],
+const WHATS_NEW = { ver: '6.25.0', title: 'Last Gradient 6.25 · Pirates and Space', items: [ // draft text (Nic edits it on the Game Text page)
+  ['Pirates', 'Delivery ships now slow down and hover over the field. Each run has one rival captain, and the crew says what it thinks of your field. A ship with a yellow DEAL? tag takes a deal: tap it, then Tip, Hire or Shoot.'],
+  ['Bosses move', 'A boss arrives on the field, warns before its move with a pose and a dashed ring, and flinches when hit. The field holds for a moment on a phase break. A boss draws on top of every other enemy.'],
+  ['Roads', 'Roads are sunk into the deck, with plates, rails, cut corners and running lights that point to the core.'],
+  ['Space', 'A new genre in the Music Studio. It has no song: a track is one slow change that runs 8 minutes, and one track runs into the next with no gap. Best on headphones. Boss themes stay off while it plays.'],
+  ['More variety', 'Tracks in one genre differ more from each other. Every genre has 5 lead sounds or more, with new patterns for the keys and the bass, and the radio does not play two tracks that sound alike close together.'],
+  ['Leads are lower', 'Every lead is lower (Chiptune is unchanged). If you turned Lead down on a favorite, set it back to 100. Boss themes follow the same level rules now and are less sharp.'],
+  ['Clean track change', 'Next and Back cut the old track clean, with a short silence and no carry-over of notes or echo.'],
+  ['Mission Aborted', 'End Run from the pause menu says Mission Aborted, and the core does not blow up.'],
+  ['Basic Training', 'Cards that only explain are strips along the edge of the screen. The Ready button stays away, and Lift Off and Probe stay grey, until their lesson. Look around shows five boxes that fill as you pan and zoom.'],
 ]};
 // 6.5 the probe (FR_VER 5, G.frV >= 5; docs/notes/probe65.md). A small ship the player sends anywhere on the map (tap it, tap a
 // spot). Loot sites spawn in the outer map: wreckage (a quick grab), gas clouds (harvest while inside, static hurts), asteroids
