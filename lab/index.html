@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + DESTINATIONS 2 (MUSIC 18)';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + DESTINATIONS 3 (MUSIC 18)';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -11220,7 +11220,7 @@ const SFX = (() => {
       if (vv) { P.v = ver; P.v2 = 1; P.bpmJ = vv.tempo; P.arpShape = vv.arpShape; P.arpRate = vv.arpRate; P.fv = vv.fv; P.liftBy = vv.liftBy; P.form = makeForm(S.form, null, vv.fv); P.motifs = makeHook(S.lead);
         if (ver >= 7 && !(force && force.comp)) { const m8 = ver >= 8 ? rollMel8(S, g, f, ver) : null; P.motifs = makeTheme(S.lead, m8, ver); P.mel4 = 1; P.melAbs = chance(m8 && m8.smooth ? 0.7 : 0.5) ? 1 : 0; if (m8) P.mel8 = m8; } }
       P.bassPat = makeBass(S.bass, P.v >= 12 && !(force && force.comp), P.v >= 13 && !(force && force.comp), f, P.v >= 16 && !(force && force.comp)); if (P.v >= 5 && !(force && force.comp) && !P.bassPat.fig) P.bassPat = varyBass(S.bass, P.bassPat); // (a version 13 figure is already one of several)
-      P.keysPat = makeKeys(S.keys); P.dense = {}; if (P.v >= 15 && !(force && force.comp)) keys15(S, g, f, P.v >= 16); if (S.space) P.sp = spaceRoll(f); // version 15: this track's keys figure (Dub, Trip Hop, DnB)
+      P.keysPat = makeKeys(S.keys); P.dense = {}; if (P.v >= 15 && !(force && force.comp)) keys15(S, g, f, P.v >= 16); if (S.space) { P.sp = spaceRoll(f); if (!(force && force.dry)) sitePick(P.sp); } // (the place is chosen for the track that will play, not for the picker's 16 drafts) version 15: this track's keys figure (Dub, Trip Hop, DnB)
       if (P.v === 13 && !(force && force.comp) && S.keys && S.keys.rhythm === 'arp') { P.chipK = wpk(CHIPK[f] || CHIPK._); P.chipD = pick([0.125, 0.125, 0.25, 0.5]); P.chipU = chance(0.5) ? 1 : 0; } // version 13: this track's Chiptune keys
       if (P.v >= 14 && !(force && force.comp) && S.keys && S.keys.rhythm === 'arp') { const W = CHIPK14[f] || CHIPK14._, W2 = {}; P.chipK = wpk(W); P.chipD = pick([0.125, 0.125, 0.25, 0.5]); P.chipU = chance(0.5) ? 1 : 0; P.chipI = pick([0, 0, 1, 2]);
         for (const k in W) if (CHIPFAM[k] !== CHIPFAM[P.chipK]) W2[k] = W[k]; const k2 = wpk(W2); P.chipK2 = chance(0.7) ? k2 : ''; } // version 14: 12 patterns; 7 tracks in 10 change to a pattern of another family in the Hook, Bridge and Return
@@ -12159,7 +12159,7 @@ const SFX = (() => {
     // (2) IT SETTLES. From minute 5 to minute 30 the signals, passes, dust, ticks and the heart thin out (to 15 to 40% of their start), so a long session ends near
     //     stillness: the sky, the floor and the breath. Like a float: more at the start, almost nothing later.
     // A session = Space playing without a gap of 10 minutes on the wall clock; after such a gap it starts over. Test hook: M._spMin = minutes (null = the real clock).
-    const SPS = { calm: 1, t0: null, last: 0, wall: 0, next: 0, force: null };
+    const SPS = { calm: 1, t0: null, last: 0, wall: 0, next: 0, force: null, n: 0, away: 0 };
     // Dec 10 (Nic: "in the space genre have a tag that has a location like different planets etc so there's always a chance regardless of time of year it will
     // occasionally come in? These destination changes should be rare but sometimes you'd be on another planet and get to hear the sky from that perspective? Then
     // it comes back home?"). DESTINATIONS: about 1 sky track in 10 listens from another real place; never two in a row, never in a session's first two tracks.
@@ -12216,6 +12216,12 @@ const SFX = (() => {
       const say = (a, w) => { if (a.length) out.push(list(a.map(nm)) + (a.length > 1 ? ' are ' : ' is ') + w); }; say(pl.filter(v => v.alt >= 25), 'high'); const wk = wakeAt(S.ms, site), fresh = wk.kind === 'rise' && wk.d <= 12 ? wk.id : ''; say(pl.filter(v => v.alt >= 0 && v.alt < 25 && v.pan < 0 && v.id !== fresh), 'rising'); say(pl.filter(v => v.alt >= 0 && v.alt < 25 && v.pan >= 0), 'setting'); if (!out.length) out.push('No planet is up'); if (fresh) out.push(fresh === 'sgra' ? "Our galaxy's black hole has just risen" : /^[BJ]\d|^Crab/.test(wk.id) ? 'A pulsar has just risen' : wk.id[0].toUpperCase() + wk.id.slice(1) + ' has just risen'); /* (Dec 10: the line names a fresh rising, the thing that stirs a settled Space) */
       const bh = S.v.find(v => v.bh); if (bh && bh.alt > 5 && fresh !== 'sgra') out.push("Our galaxy's black hole is up"); const np = S.v.concat(S.k).filter(v => v.psr && v.alt > 5).length, a = S.moon.age, dark = a < 1.5 || a > 28; out.push(np + (np === 1 ? ' pulsar is' : ' pulsars are') + ' up');
       if (!S.site) out.push('The Moon is ' + (dark ? 'new' : a > 13.3 && a < 16.3 ? 'full' : Math.round(a) + ' days old') + (!dark && S.moon.alt > 0 ? ' and up' : '')); return (S.site ? 'From ' + S.place + ': ' : 'The sky now: ') + out.join('. ') + '.'; }
+    // Where a track listens from. Dec 10: this ran at a track's first step, 0.34 s after the Studio had already drawn the new track's tags, and the Studio draws them
+    // once a track: so the tag said "Earth" for every away track (Nic: "Nope it still only shows earth"). Now it runs when the track is made, before anything is drawn.
+    // A session for this count = Space played without a 10-minute gap on the wall clock (SPS.wall is the time of the last Space step).
+    function sitePick(sp) { if (!sp || !sp.sky || sp.siteSet) return; sp.siteSet = 1; const wall = Date.now(); if (SPS.t0 === null || wall - SPS.wall > 600000) { SPS.n = 0; SPS.away = 0; }
+      const r = Math.random() * 10, site = SKY_SITE !== undefined ? SKY_SITE : SPS.n >= 2 && !SPS.away && Math.random() < SKY_AWAY ? (r < 3 ? 'moon' : r < 6 ? 'mars' : r < 8 ? 'jupiter' : 'saturn') : null; SPS.n++; SPS.away = site ? 1 : 0;
+      if (site && SKY_SITES[site]) sp.sky = skyAt(sp.sky.ms, site); }
     function spaceRoll(f) { const still = VNOW >= 17, T = still ? SPACE17 : SPACE, W = T[f] || T.horizon, sp = { still: still ? 1 : 0, fall: wpk(W.fall), pool: wpk(W.pool), pulse: wpk(W.pulse), pass: wpk(W.pass), sig: [] }, W2 = Object.assign({}, W.sig);
       for (let i = 0; i < 3; i++) { const k = wpk(W2); sp.sig.push(k); delete W2[k]; }
       sp.fallT = sp.fall === 'slow' ? pick([6, 8]) : pick([3, 4, 4, 5]); sp.beat = 1.5 + R() * 4; sp.dust = W.dust * (0.6 + R() * 0.8); sp.wind = chance(W.wind) ? 1 : 0; sp.pp = pick([3, 5, 7]); sp.pp2 = pick([4, 9, 11]); sp.pf = pick([900, 1400, 2100, 3000]);
@@ -12226,9 +12232,7 @@ const SFX = (() => {
       // silence. Its voices play on for 4 bars into the next track and fade under it (6 bars in all; with 2 bars the level still dipped 10 dB), while the next one fades in: no seam.
       const C0 = live(), endless = !!C0.custom && !C0.journey && !(C0.favOnly && C0.favs.length) && C0.genres.length > 0 && C0.genres.every(x => GENRES[x] && GENRES[x].space), tail = endless ? barT * 4 : 0, cut = d => Math.min(t + d, endT + tail + 0.3);
       const wall = Date.now(); if (SPS.t0 === null || wall - SPS.wall > 600000 || t < SPS.last - 1) { SPS.t0 = t; SPS.next = 0; } SPS.wall = wall; SPS.last = t;
-      if (sp.sky && !sp.siteSet) { sp.siteSet = 1; if (SPS.s0 !== SPS.t0) { SPS.s0 = SPS.t0; SPS.n = 0; SPS.away = 0; } /* (a new session) the place is chosen when a track starts to play, not when it is drafted: the picker drafts 16 a pick */
-        const r = Math.random() * 10, site = SKY_SITE !== undefined ? SKY_SITE : SPS.n >= 2 && !SPS.away && Math.random() < SKY_AWAY ? (r < 3 ? 'moon' : r < 6 ? 'mars' : r < 8 ? 'jupiter' : 'saturn') : null; SPS.n++; SPS.away = site ? 1 : 0;
-        if (site && SKY_SITES[site]) sp.sky = skyAt(sp.sky.ms, site); }
+      if (sp.sky && !sp.siteSet) sitePick(sp); // (a fallback: newPiece chooses the place)
       const sm = (SPS.force !== null ? SPS.force : 0) + (t - SPS.t0) / 60, calm = !!(sp.sky && SPS.calm), settle = calm ? Math.max(0, Math.min(1, 1 - (sm - 5) / 25)) : 1; sp.sm = sm; // minutes into this Space session; settle: 1 until minute 5, 0 from minute 30
       if (calm && (!sp.wake || (s16 === 0 && barInPh === 0 && t - sp.wakeT > 20))) { sp.wake = wakeAt(SKY_T ? SKY_T + (t - SPS.t0) * 1000 : wall, sp.sky.site); sp.wakeT = t; } // (looked up at each phase start, about every 40 s)
       const stir = calm ? Math.max(settle, 0.5 * sp.wake.w) : 1; // what the small events use: the session's settling, lifted to about half while a rising is fresh
@@ -22508,7 +22512,7 @@ const UI = (() => {
       }
       x.globalAlpha = 1;
       const dr = stInCompose ? studioCfg().draft : null;
-      const sig = p.name + '|' + p.genre + '|' + p.seed + '|' + p.saved + '|' + M.paused + '|' + M.repeat + '|' + M.canBack + '|' + M.held + '|' + stInCompose + '|' + (dr ? dr.name + dr.genre + dr.flav + dr.mode + dr.key + dr.bpm : '');
+      const sig = p.name + '|' + p.genre + '|' + p.seed + '|' + p.saved + '|' + (p.place || '') + '|' + M.paused + '|' + M.repeat + '|' + M.canBack + '|' + M.held + '|' + stInCompose + '|' + (dr ? dr.name + dr.genre + dr.flav + dr.mode + dr.key + dr.bpm : '');
       if (sig !== stSig) {
         { const tk = M.track; if (tk) warmCode(tk); }
         const changed = stSig && stSig.split('|').slice(0, 3).join('|') !== sig.split('|').slice(0, 3).join('|'); stSig = sig;
