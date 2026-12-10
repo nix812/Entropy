@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE: NINE PLACES + WARMTH (MUSIC 18)';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE: NINE PLACES + WARMTH + COURSE STRIPS (MUSIC 18)';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -19295,7 +19295,7 @@ const UI = (() => {
         { id: 'xOpen', when: () => !!G.checkpoint, skip: () => W() >= 6, hold: 1, enter: shut, at: sel('#bCash'), t: 'Exchange', b: 'A checkpoint is a good time to shop. The Score button opens the Exchange. Tap Score.', done: () => panel && panel.kind === 'cash' },
         info('items', sel('#panel'), 'Black Market', 'Three items, restocked after each boss wave. Prices climb as the run goes on.', { skip: () => !(panel && panel.kind === 'cash') }),
         info('cash', () => appRv(q('#panel .cashopts')) || appRv(q('#panel')), 'Cash In', 'Turns credits into score. Spend on towers first; cash in what is left.', { skip: () => !(panel && panel.kind === 'cash'), okFn: () => closePanel() }),
-        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The XP number in the top bar is your Bounty Purse: XP you have not banked yet.`, { when: () => !!G.checkpoint, skip: () => W() >= 6 }),
+        info('chip', () => appRv(q('#chips [data-wanted]')) || appRv(q('#chips [data-more]')), 'The bounty chip', () => `The Most Wanted lands on Wave ${G.wanted.w}. The XP number in the top bar is your Bounty Purse: XP you have not banked yet.`, { when: () => !!G.checkpoint, skip: () => W() >= 6, mini: 0 /* (Dec 10: it stays a card: its subject is at the top edge and the checkpoint banner is at the bottom edge, so a strip had no free edge) */ }),
         { id: 'resume', when: () => !!G.checkpoint, skip: () => W() >= 6, hold: 0, at: sel('#bCall'), t: 'Start', b: 'Tap Start to send the boss wave. In a real run, the sooner you start, the bigger the bonus.', done: () => !G.checkpoint },
         // Wave 6: both roads, the Most Wanted, the bounty and Extract
         info('two', null, 'Two roads', 'Now enemies come down both. Towers between roads cover two at once.', { hold: 0, when: () => W() === 6, skip: () => W() >= 7 || after(6) || G.over }),
@@ -19563,7 +19563,7 @@ const UI = (() => {
     // along the top edge when the bottom would cover what it talks about. The ring and the arrow stay on the subject. A step can say
     // mini: 1 or mini: 0 itself. Basic Training first; not over a full-screen page (Talents, the Hangar, a dialog): a strip could cover
     // that page's own buttons.
-    const MINI_PLANS = { basic: 1 };
+    const MINI_PLANS = { basic: 1, cbasics: 1, cadvanced: 1, mastery: 1, talents2: 1, meta: 1 }; // Dec 10 (Nic chose "Training strips" for this batch): the three courses too. Field Basics = cbasics, Advanced Threats = cadvanced, Endgame = mastery, then talents2 and meta (those two run in the Hangar: by the rule their cards stay cards)
     const isMini = S => !!S && (S.mini === 1 || (S.mini !== 0 && !!MINI_PLANS[plan] && !!S.ok && !S.done && !S.modal && !S.tree && !tour() && screen === 'game'));
     function place(S, r) {
       const card = el.querySelector('.ccard'), app = $('#app');
@@ -19574,7 +19574,7 @@ const UI = (() => {
       const mf = 11; // beside a panel: clear of the ring (5 px) the coach draws around it when the panel is the target
       const mini = isMini(S);
       card.style.width = fr ? Math.max(180, Math.min(mini ? 600 : 290, fr.w - 2 * mf)) + 'px' : '';
-      const cw = card.offsetWidth, ch = card.offsetHeight;
+      let cw = card.offsetWidth, ch = card.offsetHeight;
       const xs = [st.x + m, mini && fr ? fr.x + (fr.w - cw) / 2 : st.x + (st.w - cw) / 2, st.x + st.w - cw - m]; if (fr) xs.push(fr.x + mf, fr.x + fr.w - cw - mf); // (a strip beside a panel centres in the free part)
       const ys = [st.y + m, st.y + (st.h - ch) / 2, st.y + st.h - ch - m];
       const mv = wMove && !full && !!r, hard = []; let pathN = 0; if (r) hard.push(grow(r, 26)); if (pn) hard.push(pn);
@@ -19594,6 +19594,11 @@ const UI = (() => {
         if (k === pl.ix && pl.n === xs.length) s -= 3; // the slot the card is in wins a near tie
         const o = { x, y, s, k }; slots.push(o); if (!best || s < best.s) best = o;
       }
+      // Dec 10 (the courses): at a checkpoint the bottom edge holds the checkpoint banner and the top edge holds Lift Off and Probe, so a strip found no free
+      // edge and lay across the middle of the field. Now it takes the top edge, made narrower so that it ends before what stands there.
+      if (mini && !fr && best.s >= 590) { /* (590, not 600: the slot the last card was in gets 3 off, and that can be a middle slot) */ const lim = Math.min(...soft.filter(o => o.y < st.y + st.h * 0.4 && o.x > st.x + st.w / 2).map(o => o.x)), w2 = lim - st.x - 2 * m;
+        if (isFinite(lim) && w2 >= 300 && w2 < cw) { card.style.width = Math.floor(w2) + 'px'; const c = { x: st.x + m, y: st.y + m, w: card.offsetWidth, h: card.offsetHeight }; let s2 = 60; hard.forEach(a => { s2 += ov(c, a) * 100; }); for (const a of soft) s2 += ov(c, a) * 4;
+          if (s2 < best.s) { cw = c.w; ch = c.h; best = slots[0] = { x: c.x, y: c.y, s: s2, k: 0 }; } else card.style.width = ''; } }
       let pick = null;
       if (same && slots[pl.ix] && pl.n === xs.length) { const h = slots[pl.ix], c = { x: h.x, y: h.y, w: cw, h: ch };
         if (!((r && ov(c, grow(r, 8)) > 0) || (pn && ov(c, pn) > 0)) || now - pl.t < 500) pick = h; } // (0.5 s in a slot at least: no flicker)
