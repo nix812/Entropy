@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + LARGE OBJECTS (RULES 35)';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36)';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -2443,7 +2443,23 @@ function fieldCells(seed, cols, rows) { const out = [], sd = (seed || 1) | 0, n 
   for (let cy = 0; cy * n < rows; cy++) for (let cx = 0; cx * n < cols; cx++) { if (fieldHash(cx, cy, sd) > FIELD35.p) continue;
     out.push({ x: cx * n + Math.floor(fieldHash(cx, cy, sd + 1) * 4), y: cy * n + Math.floor(fieldHash(cx, cy, sd + 2) * 4), big: fieldHash(cx, cy, sd + 3) < FIELD35.big, k: fieldHash(cx, cy, sd + 5), q: (fieldHash(cx, cy, sd + 4) * 4294967296) >>> 0 }); }
   return out; }
-const FR_VER = 35; // 35 (Dec 10): large field objects block four build spots each (FIELD35 above, sim.js placeBig). // 34 (Dec 6): pirates: delivery ships slow down and hover, one rival captain a run, crew lines react to the field, a thief gloats over its crate (sim.js updatePirates34, rival). // 33 (Dec 5): the Phase Wraith jumps 1.5 tiles, and 3 in a phase burst (were 2 and 4.5; sim.js bossBehavior). // 32 (Nov 25): support towers no longer grow with their towers; every tower is levelled by hand (sim.js recomputeAuras). // 31 (Nov 25): oddball bosses wait for Wave 40, or Wave 20 from the second Supernova (sim.js bossFrom). // 30 (6.19.0, Nov 24): the Arc Coil gains +1 Chain at LV 3 and at LV 5 (sim.js towerStats). // 29 (Nov 23): Squall Array dmg 12 -> 10 (runs on rules 26-28 keep 12 through SQUALL.old). // 28 (Nov 23): only the last charge spent recharges (useAbility pulls G.abilTop down to charges + 1). // 27 (Nov 22): an ability recharges up to the biggest stack held this run (sim.js abilCap, G.abilTop; Nic: banked charges froze the cooldown). // 26 (6.17.0, Nov 22): the Squall Array, a second Cryo tower (TOWERS.squall, SQUALL). It cannot be built on older rules. // 25 (6.16.2, Nov 20): the Black Hole lesson's goal is 60% of a run's (HOLE22.tutGoal; the test driver fed it 23 of 21). // 24 (6.16.1, Nov 19): a kill within the Black Hole's reach feeds it too (HOLE22.mKill; Nic: a strong build starved it). // 23 (6.16.1, Nov 19): each Supernova widens the core's light (NOVA_LIGHT). // 22 (6.16.1, Nov 19): Black Hole v2, "it eats the board" (HOLE22, docs/notes/hole22.md); the Worm never loses a tower (towerHold). // 21 (6.16.1, Nov 16): a checkpoint starts only on a clear board (CP_CLEAR_CAP; Husks about to rise count). // 20 (6.16.1, Nov 16): a wormhole is found one wave before it opens, not two (prepareWave). // 19 (6.16.1, Nov 16): the next wave waits for a clear field (WAVE19), and calling it early pays per enemy still on the field. // 18 (6.16.1, Nov 15): talent last ranks: the last rank of Heavy Rounds, Fuel, Static, Stillness, Mark, Barrier and Telemetry adds a behaviour (TLAST, TLR). // 17 (6.16.1, Nov 15): Carrier drones capped: a Carrier keeps at most CARRIER.own of its drones alive, and none drop while CARRIER.all mites fly (checklist: "Carrier drones flood long runs"). // 16 (6.16, Nov 14 night): the Remnant, a new enemy family of 7 (ENEMIES with rules: 16, REMNANT, KIT blocks rise, front, repair, siege, magnet, adapt, command; Warden squads in genWave). // 15 (6.15.2, Nov 14 22:50): moving a tower is free during a checkpoint (Nic: "Allow free tower moves at check points"; selling already refunds 100% then). // 14 (6.15, Nov 14 night): the Black Hole hunts the nearest crowd (HOLE14); the core's light reveals cloaked enemies and shrinks with its health (LIGHT14); support, Forge and snare towers recover from EMP (their knock-out timer never counted down). // 13 (6.14): the Black Hole is fed or starved (HOLE13), storms act on enemies and the probe harvests them (STORM13). // 12 (6.14): gravity can slow an enemy but never stop it (GRAV allowance, gPull in sim.js). // 11 (6.14): a probe that finishes the site it was sent to flies home on its own (siteDone). // 10 (6.14): the enemy kit; the Reflector's hull finally deflects (its number never reached the enemy before); a checkpoint holds the next wave 90 s and the field keeps running (CP_HOLD). 9: 9 (6.13, Nov 12 night, shipped Nov 13): balance by mechanics (see SIGV8 and TAL_V7 below; called "rules 8" on bal618). 8 (6.12): shared Daily dice and the bounty token (ddR in sim.js). Was 7; // 7 (6.10): Fusions (FUSIONS below). Was 6; // 6: docked, the core's own gun keeps firing and the docked tower is a second gun (Nic, Nov 6)
+// rules 36 (Dec 10; Nic: "Yes I want you to build that. Cost should be a little steep I think as you're clearing up a big advantage and it's adding to the
+// decisions to make ... Maybe have it scale with the wave too? I don't think it should ever be trivial and if you do it early maybe that helps you later").
+// (1) PLACED OBJECTS: on a new run the starting sector gets FIELD36.n large objects on good spots beside the road (sim.js placePrime): a spot's worth is the
+//     count of road tiles within `reach` tiles; the pool is the best quarter of all spots; the seed picks from the pool; `gap` tiles between two of them.
+// (2) CLEARING: any blocking object in an open sector can be cleared for credits; its tiles become normal build spots (sim.js clearObject, act 'clear').
+//     Price of a large one = base + k x wave x wave, rounded to 5; a small one costs `small` of that. Why these numbers: 6 Frontier bot runs of Dec 10
+//     (FR=1 node test/smartbot.js 6 20 1 1 30; without FR=1 the bot plays the classic board, which earns less) earn in one wave about 200 credits at
+//     Wave 5, 490 at 10, 1,780 at 20, 3,600 to 6,950 at 30 and 9,000 to 9,650 at 40. So a large object costs 1 to 1.5 waves of income at every wave:
+//     never trivial. At Wave 1 it is 155 of the 320 starting credits. The same bot, which never clears, reached median Wave 59 with the objects and 60
+//     without them (6 runs each; the spread is 30 to 102, so that is no measurable difference).
+//     The price only rises, so an early clearing is the cheapest one and its spots serve for the whole run.
+const FIELD36 = { n: 3, reach: 3, gap: 5, pool: 0.25, base: 150, k: 6, small: 0.4 };
+// What the player reads on the Clear panel (the names of the art in render.js: ZBIG and ZOBST, in that order)
+const FIELD_NAMES = { drift: { big: 'Dead satellite', small: ['Lane buoy', 'Drift ice'] }, hive: { big: 'Beetle husk', small: ['Egg clutch', 'Brood nest'] }, iron: { big: 'Bunker', small: ['Armour plates', 'Tank trap'] }, skies: { big: 'Main rotor', small: ['Lift fan', 'Sky dish'] },
+  ghost: { big: 'Fallen tower', small: ['Dead tower', 'Dead Relay Pylon'] }, salvage: { big: 'Cable coil', small: ['Hull piece', 'Cargo crate'] }, tempest: { big: 'Transformer', small: ['Lightning rod', 'Capacitors'] }, demo: { big: 'Crater', small: ['Rubble', 'Fuel drums'] },
+  choir: { big: 'Great stump', small: ['Mushrooms', 'Glow bulb'] }, oddball: { big: "The cat's fort", small: ["The cat's box", 'Ball of yarn'] }, _: { big: 'Wreckage', small: ['Rock', 'Crate'] } };
+const FR_VER = 36; // 36 (Dec 10): three large objects placed beside the road; any object can be cleared for credits (FIELD36 above). // 35 (Dec 10): large field objects block four build spots each (FIELD35 above, sim.js placeBig). // 34 (Dec 6): pirates: delivery ships slow down and hover, one rival captain a run, crew lines react to the field, a thief gloats over its crate (sim.js updatePirates34, rival). // 33 (Dec 5): the Phase Wraith jumps 1.5 tiles, and 3 in a phase burst (were 2 and 4.5; sim.js bossBehavior). // 32 (Nov 25): support towers no longer grow with their towers; every tower is levelled by hand (sim.js recomputeAuras). // 31 (Nov 25): oddball bosses wait for Wave 40, or Wave 20 from the second Supernova (sim.js bossFrom). // 30 (6.19.0, Nov 24): the Arc Coil gains +1 Chain at LV 3 and at LV 5 (sim.js towerStats). // 29 (Nov 23): Squall Array dmg 12 -> 10 (runs on rules 26-28 keep 12 through SQUALL.old). // 28 (Nov 23): only the last charge spent recharges (useAbility pulls G.abilTop down to charges + 1). // 27 (Nov 22): an ability recharges up to the biggest stack held this run (sim.js abilCap, G.abilTop; Nic: banked charges froze the cooldown). // 26 (6.17.0, Nov 22): the Squall Array, a second Cryo tower (TOWERS.squall, SQUALL). It cannot be built on older rules. // 25 (6.16.2, Nov 20): the Black Hole lesson's goal is 60% of a run's (HOLE22.tutGoal; the test driver fed it 23 of 21). // 24 (6.16.1, Nov 19): a kill within the Black Hole's reach feeds it too (HOLE22.mKill; Nic: a strong build starved it). // 23 (6.16.1, Nov 19): each Supernova widens the core's light (NOVA_LIGHT). // 22 (6.16.1, Nov 19): Black Hole v2, "it eats the board" (HOLE22, docs/notes/hole22.md); the Worm never loses a tower (towerHold). // 21 (6.16.1, Nov 16): a checkpoint starts only on a clear board (CP_CLEAR_CAP; Husks about to rise count). // 20 (6.16.1, Nov 16): a wormhole is found one wave before it opens, not two (prepareWave). // 19 (6.16.1, Nov 16): the next wave waits for a clear field (WAVE19), and calling it early pays per enemy still on the field. // 18 (6.16.1, Nov 15): talent last ranks: the last rank of Heavy Rounds, Fuel, Static, Stillness, Mark, Barrier and Telemetry adds a behaviour (TLAST, TLR). // 17 (6.16.1, Nov 15): Carrier drones capped: a Carrier keeps at most CARRIER.own of its drones alive, and none drop while CARRIER.all mites fly (checklist: "Carrier drones flood long runs"). // 16 (6.16, Nov 14 night): the Remnant, a new enemy family of 7 (ENEMIES with rules: 16, REMNANT, KIT blocks rise, front, repair, siege, magnet, adapt, command; Warden squads in genWave). // 15 (6.15.2, Nov 14 22:50): moving a tower is free during a checkpoint (Nic: "Allow free tower moves at check points"; selling already refunds 100% then). // 14 (6.15, Nov 14 night): the Black Hole hunts the nearest crowd (HOLE14); the core's light reveals cloaked enemies and shrinks with its health (LIGHT14); support, Forge and snare towers recover from EMP (their knock-out timer never counted down). // 13 (6.14): the Black Hole is fed or starved (HOLE13), storms act on enemies and the probe harvests them (STORM13). // 12 (6.14): gravity can slow an enemy but never stop it (GRAV allowance, gPull in sim.js). // 11 (6.14): a probe that finishes the site it was sent to flies home on its own (siteDone). // 10 (6.14): the enemy kit; the Reflector's hull finally deflects (its number never reached the enemy before); a checkpoint holds the next wave 90 s and the field keeps running (CP_HOLD). 9: 9 (6.13, Nov 12 night, shipped Nov 13): balance by mechanics (see SIGV8 and TAL_V7 below; called "rules 8" on bal618). 8 (6.12): shared Daily dice and the bounty token (ddR in sim.js). Was 7; // 7 (6.10): Fusions (FUSIONS below). Was 6; // 6: docked, the core's own gun keeps firing and the docked tower is a second gun (Nic, Nov 6)
 const FRONTIER = {
   rowsX: 1.38, rowsMax: 40, aspect: 16 / 9,      // board: Classic rows × 1.38 (Normal 26 → 36), width 16:9 of that (Normal 64 × 36)
   spd: 0.6, count: 0.6, hp: 1.75, bossHp: 1.3,   // enemies 60% speed; 60% as many per wave, each 1.75× HP (wave HP ×1.05); bosses 1.3× HP
@@ -4588,6 +4604,25 @@ function placeBig(map, seed) { map.big = []; const c = map.core;
   for (const f of fieldCells(seed, COLS, ROWS)) { if (!f.big) continue; const ids = []; let ok = true;
     for (let k = 0; k < 4; k++) { const x = f.x + (k & 1), y = f.y + (k >> 1); if (x >= COLS || y >= ROWS || map.tiles[tIdx(x, y)] !== 0 || Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) <= FIELD35.core) { ok = false; break; } ids.push(tIdx(x, y)); }
     if (!ok) continue; for (const i of ids) map.tiles[i] = 2; map.big.push({ x: f.x, y: f.y }); } }
+// rules 36 (FIELD36 in data.js). The large object that covers a tile, or null.
+function bigAt(x, y) { const B = G && G.map && G.map.big; if (!B) return null; for (const b of B) if (x >= b.x && x <= b.x + 1 && y >= b.y && y <= b.y + 1) return b; return null; }
+// Three large objects on good spots beside the road of the starting sector. No random draw: the seed's hash picks among the best quarter of the spots.
+function placePrime(map, seed) { const R = G.region, c = map.core, road = [], cand = [], big = map.big || (map.big = []);
+  for (const L of map.lanes) for (const p of L.tiles) if (inRegion(p.x, p.y, R)) road.push(p);
+  const free = (x, y) => inRegion(x, y, R) && map.tiles[tIdx(x, y)] === 0 && canBuildAt(x, y);
+  for (let y = R.y0; y < R.y1 - 1; y++) for (let x = R.x0; x < R.x1 - 1; x++) { if (!(free(x, y) && free(x + 1, y) && free(x, y + 1) && free(x + 1, y + 1))) continue;
+    if (Math.max(Math.abs(x + 0.5 - c.x), Math.abs(y + 0.5 - c.y)) <= FIELD35.core + 1) continue; let sc = 0; for (const p of road) if (Math.hypot(p.x - (x + 0.5), p.y - (y + 0.5)) <= FIELD36.reach) sc++;
+    if (sc > 0) cand.push({ x, y, s: sc, h: fieldHash(x, y, seed | 0) }); }
+  cand.sort((a, b) => b.s - a.s || a.h - b.h); const pool = cand.slice(0, Math.max(FIELD36.n * 4, Math.ceil(cand.length * FIELD36.pool))).sort((a, b) => a.h - b.h), put = [];
+  for (const q of pool) { if (put.length >= FIELD36.n) break; if (put.some(o => Math.hypot(o.x - q.x, o.y - q.y) < FIELD36.gap) || big.some(b => Math.max(Math.abs(b.x - q.x), Math.abs(b.y - q.y)) < 3)) continue; put.push(q); }
+  for (const q of put) { for (let k = 0; k < 4; k++) map.tiles[tIdx(q.x + (k & 1), q.y + (k >> 1))] = 2; big.push({ x: q.x, y: q.y, prime: 1 }); } }
+// Clearing: the price, and the act. A cleared object's tiles become free ground.
+function canClear(x, y) { return !!G && G.frV >= 36 && !G.tut && x >= 0 && y >= 0 && x < COLS && y < ROWS && inRegion(x, y, G.region) && G.map.tiles[tIdx(x, y)] === 2; }
+function clearCost(x, y) { const w = Math.max(1, G.wave || 1), c = FIELD36.base + FIELD36.k * w * w; return Math.max(5, Math.round((bigAt(x, y) ? c : c * FIELD36.small) / 5) * 5); }
+function clearObject(x, y) { if (!canClear(x, y)) return false; const c = clearCost(x, y), b = bigAt(x, y); if (G.credits < c) return false;
+  G.credits -= c; if (b) { for (let k = 0; k < 4; k++) G.map.tiles[tIdx(b.x + (k & 1), b.y + (k >> 1))] = 0; G.map.big.splice(G.map.big.indexOf(b), 1); } else G.map.tiles[tIdx(x, y)] = 0;
+  G.mapRev = (G.mapRev || 0) + 1; G.stats.cleared = (G.stats.cleared || 0) + 1; rlog('clear', { x, y, big: b ? 1 : 0, prime: b && b.prime ? 1 : 0, cost: c });
+  Hooks.fx('sell', { x: b ? b.x + 1 : x + 0.5, y: b ? b.y + 1 : y + 0.5 }); Hooks.sfx('build'); return true; }
 function newRun(opts) {
   if (opts.cols) setCols(opts.cols);
   const seed = opts.seed || Math.floor(Math.random() * 1e9);
@@ -4680,6 +4715,7 @@ function newRun(opts) {
   }
   G.rlog = [{ k: 'start', v: VERSION, rules: G.frV, w: G.wave, t: 0, chaos: G.chaos, sw: G.startWave, seed: G.seed, daily: G.daily || null, lvl: profLevel().level, pts: pointsSpent(),
     ks: activeCaps(), tal: Object.assign({}, TS().tal || {}), nova: PROF.nova || 0, map: [G.cols, ROWS], pre: G.preAdapted || null, ...(G.fr ? { fr: 1 } : {}), ...(G.capT.length ? { capT: G.capT.slice() } : {}) }]; // Frontier runs say so in the log; 6.4: the tier towers too
+  if (G.frV >= 36 && !T) placePrime(G.map, seed); // rules 36: three large objects on good spots beside the road (last, so nothing above sees them)
   return G;
 }
 
@@ -9564,6 +9600,7 @@ function cancelBeacon() {
 }
 const ACTS = {
   build: (type, x, y) => buildTower(type, x, y) || false,
+  clear: (x, y) => clearObject(x, y), // rules 36: pay to clear a field object
   up: (x, y, spec) => { const t = twAt(x, y); return !!t && upgradeTower(t, spec == null ? undefined : spec); },
   reroll: (x, y, tok) => { const t = twAt(x, y); return !!t && rerollTower(t, !!tok); },
   sell: (x, y) => { const t = twAt(x, y); if (!t) return false; sellTower(t); return true; },
@@ -17619,7 +17656,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     fieldSheet(zid, sc) { // (a check picture: a zone's two objects, each at two turns, and its two ground pieces, on the zone's ground)
       const Z = ZLOOK[zid] || ZL0, k = sc || 6, cv = document.createElement('canvas'); cv.width = 282 * k; cv.height = 56 * k; const m = cv.getContext('2d'); m.setTransform(k, 0, 0, k, 0, 0); m.imageSmoothingEnabled = false; m.fillStyle = rgbH(Z.g, 1); m.fillRect(0, 0, 282, 56);
       const C = { glints: [] }, gs = (q, add) => rgbH(Z.g, q, add), ac = al => hexA(Z.line, al); (ZOBST[zid] || []).forEach((f, i) => { if (f) { f(m, 4 + i * 58, 16, i, C); f(m, 32 + i * 58, 16, i + 5, C); } }); (ZLAND[zid] || []).forEach((f, i) => f(m, 176 + i * 52, 4, mulberry32(7 + i), C, gs, ac)); if (ZBIG[zid]) ZBIG[zid](m, 122, 4, 1, C); return cv.toDataURL('image/png'); },
-    zoneSwatch, set fieldArt(v) { FIELD_ART = !!v; mapDirty = true; }, get fieldArt() { return FIELD_ART; }, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
+    get zone() { return FIELD_ART ? mapZone : '_'; }, zoneSwatch, set fieldArt(v) { FIELD_ART = !!v; mapDirty = true; }, get fieldArt() { return FIELD_ART; }, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
     set lerp(v) { lerpA = v; }, get lerp() { return lerpA; }, BOSS_FALL, get falls() { return falls.length; }, BM, BOSS_TELL, get road2() { return road2; }, set road2(v) { road2 = !!v; mapDirty = true; }, get mapLayer() { return mapLayer; } /* the baked board, for test/roadlook.py */, get RES() { return RES; }, get bossMotion() { return bossMotion; }, set bossMotion(v) { bossMotion = !!v; },
     init, resize, draw, fx, reset, settle, towerIcon, towerCard, preview_map, screenToTile, zoomAt, panBy, resetCam,
     set sel(v) { selTile = v; }, set hover(v) { hoverTile = v; }, set selT(v) { selTower = v; }, set prev(v) { preview = v; }, set aim(v) { aimPos = v; },
@@ -20549,6 +20586,7 @@ const UI = (() => {
     if (panel.kind === 'build') el.innerHTML = buildPanelHTML();
     else if (panel.kind === 'tower') el.innerHTML = towerPanelHTML(panel.t);
     else if (panel.kind === 'core') el.innerHTML = corePanelHTML();
+    else if (panel.kind === 'clear') { const h = clearPanelHTML(); if (!h) { closePanel(); return; } el.innerHTML = h; }
     else if (panel.kind === 'cash') el.innerHTML = cashPanelHTML();
     else if (panel.kind === 'reloc') el.innerHTML = relocPanelHTML();
     else if (panel.kind === 'frland') el.innerHTML = frLandPanelHTML();
@@ -21176,6 +21214,7 @@ const UI = (() => {
     if (act === 'close') return closePanel();
     if (!panel || !G || G.over) return; // a stale tap on a panel that just closed
     if (act === 'tab') { panel.tab = b.dataset.v; panel.resetScroll = true; renderPanel(); return; }
+    if (panel.kind === 'clear') { if (act === 'fclear') { const px = panel.x, py = panel.y; if (window.act('clear', px, py)) { closePanel(); if (canBuildAt(px, py)) openBuild(px, py); } else SFX.play('deny'); } updateHud(); return; }
     if (panel.kind === 'pirate') { const P = panel.P;
       if (act === 'pirTip') { if (window.act('pirTip', P.id)) { SFX.play('pick'); renderPanel(); } else SFX.play('deny'); }
       else if (act === 'pirHire') { if (window.act('pirHire', P.id)) closePanel(); else SFX.play('deny'); }
@@ -21292,6 +21331,13 @@ const UI = (() => {
     openPanel({ kind: 'tower', t, x: t.x, y: t.y });
   }
   const TSHORT = { pulse: 'Pulse', rail: 'Rail', cryo: 'Cryo', snare: 'Snare', missile: 'Missile', pylon: 'Pylon', coil: 'Coil', forge: 'Forge', flame: 'Flame', squall: 'Squall', lens: 'Lens', emp: 'EMP', saw: 'Buzzsaw', flashover: 'Flashover', surge: 'Surge', rime: 'Rimewall', tangle: 'Tangler', aegis: 'Gatekeeper', joker: 'Wildcard', grav: 'Gravity' };
+  // rules 36: the Clear panel. A tap on a field object opens it; the button pays the price and frees the object's build spots.
+  function openClear(x, y) { const b = bigAt(x, y); Render.sel = { x: b ? b.x : x, y: b ? b.y : y }; Render.selT = null; G.selCore = false; pick = null; capPeek = null; Render.prev = null; openPanel({ kind: 'clear', x, y }); }
+  function clearPanelHTML() { const P = panel; if (!canClear(P.x, P.y)) return '';
+    const b = bigAt(P.x, P.y), N = FIELD_NAMES[Render.zone] || FIELD_NAMES._, name = b ? N.big : N.small[G.map.deco[tIdx(P.x, P.y)] % 2], c = clearCost(P.x, P.y), n = b ? 4 : 1, w = Math.max(1, G.wave || 1), nx = Math.max(5, Math.round((FIELD36.base + FIELD36.k * (w + 1) * (w + 1)) * (b ? 1 : FIELD36.small) / 5) * 5);
+    return `<div class="ph"><div class="pt"><b>${esc(name)}</b><small>Blocks ${n} build spot${n > 1 ? 's' : ''}</small></div><button class="x" data-act="close" aria-label="Close">✕</button></div>` +
+      `<div class="pbody"><p class="note">Clear it and you can build ${n > 1 ? 'on its ' + n + ' spots' : 'here'}. The price rises each wave: ${fmt(nx)} after this one.</p></div>` +
+      `<div class="pfoot"><button class="btn primary wide" data-act="fclear" ${costBtn(c)}>Clear · ${fmt(c)}<small>Opens ${n} build spot${n > 1 ? 's' : ''}</small></button></div>`; }
   function openBuild(x, y) {
     Render.sel = { x, y }; Render.selT = null; G.selCore = false;
     pick = null; capPeek = null; Render.prev = null;
@@ -21478,6 +21524,7 @@ const UI = (() => {
     if (isCore) return openCore();
     if (t) return openTower(t);
     if (canBuildAt(tx, ty)) return openBuild(tx, ty);
+    if (canClear(tx, ty)) return openClear(tx, ty); // rules 36: a field object: offer to clear it
     if (G.fr && frNearWorm(tx, ty) && G.map.tiles[tIdx(tx, ty)] === 0 && !G.towerAt[tIdx(tx, ty)]) { SFX.play('deny'); Render.flashWorm(); toast('TOO CLOSE', `No building within ${frWormR()} tiles of a wormhole`, '#ff4d6a', true, 'tip'); }
     closePanel();
   }
