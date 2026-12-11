@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 1 + EYES';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 1 + LIVING WORLD';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -15198,18 +15198,45 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
   // to the fight. Nothing new is added. Nothing goes on the towers. It must be cheap: a board has about 20 objects.
   // LIVE on the test copy (his go of Dec 11, 11:05): The Odd Belt: the eyes in the cat's box and the cat's fort follow the nearest enemy (wide pupils when it is
   //   close, half shut when the field is quiet, a blink now and then). Green Choir: the glow bulbs and mushrooms light up as enemies pass.
-  // A SAMPLE, SWITCHED OFF (Render.worldFx = true shows it; it waits for his word on the clips): Quiet Drift: the dead satellite's dish turns toward the nearest
-  //   enemy. The Hive: the egg clutch stirs when enemies pass. Open Skies: the main rotor turns, and faster while a boss is on the field.
-  const FX_LIVE = { oddball: 1, choir: 1 }, FX_NEW = { drift: 1, hive: 1, skies: 1 }, FXL = { objs: [] }; let FX_SAMPLE = false;
+  // Nic on Dec 11, 17:43, on the sample of three more: "I like all of them. Do something for all the zones thanks." So every zone has ONE object that answers:
+  //   Quiet Drift: the dead satellite's dish turns toward the nearest enemy. The Hive: the egg clutch stirs when enemies pass. Open Skies: the main rotor turns,
+  //   and faster while a boss is on the field. Iron Reach: the bunker's two lamps are dark between waves and blink in turn during one. Ghost Lanes: the fallen
+  //   tower's turret ring and its crack flicker when an enemy is near. Salvage Belt: the cable coil's plug throws a spark, more often in a fight. Tempest Front:
+  //   when lightning strikes, the lightning rods arc and the transformers' caps glow, then fade. Demolition Row: the embers in a crater glow as enemies pass
+  //   and flare when one dies there.
+  const FX_LIVE = { oddball: 1, choir: 1, drift: 1, hive: 1, skies: 1, iron: 1, ghost: 1, salvage: 1, tempest: 1, demo: 1 }, FX_NEW = {}, FXL = { objs: [], lit: [] }; let FX_SAMPLE = false; // (FX_NEW and Render.worldFx: where the next sample goes before Nic has seen it)
   const fxOn = z => !!(FIELD_ART && (FX_LIVE[z] || (FX_SAMPLE && FX_NEW[z]))), ZBIG_FX = { skies: fbig('rotor0', rotorBase) }; // (the rotor is baked without its blades when they turn)
-  function fxScan(B, zid, m) { FXL.objs = []; if (!fxOn(zid)) return; const { cols, tiles, deco } = B, bigFree = zid === 'drift', smFree = zid === 'hive', inBig = new Set();
+  function fxScan(B, zid, m) { FXL.objs = []; if (!fxOn(zid)) return; const { cols, tiles, deco } = B, bigFree = zid === 'drift' || zid === 'salvage', smFree = zid === 'hive', inBig = new Set();
     const seen = {}, dark = (o, lx, ly) => { const key = o.big; if (seen[key]) { o.dark = seen[key]; return; } try { const c = Math.cos(o.ang), sn = Math.sin(o.ang), d = m.getImageData(Math.round((o.x + (lx * c - ly * sn) * 0.5) * RES), Math.round((o.y + (lx * sn + ly * c) * 0.5) * RES), 1, 1).data; o.dark = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { o.dark = '#17100a'; } seen[key] = o.dark; }; // (one read of the board for each kind of object and bake: a read is slow on a phone)
     for (const b of B.big || []) { const ids = [0, 1, 2, 3].map(k => (b.y + (k >> 1)) * cols + b.x + (k & 1)); if (!ids.every(q => tiles[q] === 2)) continue; ids.forEach(q => inBig.add(q)); if (zid === 'choir' || zid === 'hive') continue;
       const d = deco[ids[0]], o = { big: 1, k: 0, x: b.x * TILE + 24, y: b.y * TILE + 24, ang: bigFree ? (d % 8) * 0.7854 : (d % 4) * 1.5708, ph: (ids[0] * 0.618) % 1, a: (ids[0] * 2.4) % 6.28, w: 0.45, rot: 0 }; if (zid === 'oddball') dark(o, -10, 18); FXL.objs.push(o); }
-    if (zid === 'oddball' || zid === 'choir' || zid === 'hive') for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2 && !inBig.has(i)) { const d = deco[i], k = d % 2; if (zid !== 'choir' && k !== 0) continue;
+    if (zid === 'oddball' || zid === 'choir' || zid === 'hive' || zid === 'tempest') for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2 && !inBig.has(i)) { const d = deco[i], k = d % 2; if (zid !== 'choir' && k !== 0) continue;
       const o = { big: 0, k, x: (i % cols) * TILE + 12, y: Math.floor(i / cols) * TILE + 12, ang: smFree ? (d % 8) * 0.7854 : (d % 4) * 1.5708, ph: (i * 0.618) % 1 }; if (zid === 'oddball') dark(o, 0, 9); FXL.objs.push(o); } }
   const fxNear = (o, max) => { let best = null, bd = max; for (const e of G.enemies) { if (e.dead) continue; const dx = e.x - o.x / TILE, dy = e.y - o.y / TILE, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = e; } } return [best, bd]; };
-  function fxObjects() { const z = mapZone; if (z === 'choir') return;
+  function fxObjects() { const z = mapZone; FXL.lit.length = 0; if (z === 'choir') return;
+    if (z === 'iron') { if (LITE) return; const on = G.enemies.length > 0; // the bunker: its two lamps are dark between waves and blink in turn during one
+      for (const o of FXL.objs) { const c = Math.cos(o.ang), sn = Math.sin(o.ang), ph = Math.floor(rt * 2.4 + o.ph * 4) % 2;
+        for (let i = 0; i < 2; i++) { const sd = i ? 1 : -1, x = o.x + sd * 17.75 * c, y = o.y + sd * 17.75 * sn, lit = on && ph === i; b.save(); b.translate(x, y); b.rotate(o.ang); b.fillStyle = lit ? '#fff0b8' : on ? '#8a5c14' : '#4a3410'; b.fillRect(-1.75, -1, 3.5, 2); b.restore(); if (lit) FXL.lit.push([x, y, TILE * 1.2, '#ffb03a', 0.5]); } } return; }
+    if (z === 'ghost') { if (LITE) return; // the fallen tower: the ring of its turret and its crack flicker when an enemy is near
+      for (const o of FXL.objs) { const [, bd] = fxNear(o, 25), near = clamp(1 - Math.sqrt(bd) / 5, 0, 1); if (near <= 0) continue;
+        const a = near * (Math.sin(rt * 31 + o.ph * 9) * Math.sin(rt * 13 + o.ph * 5) > -0.1 ? 1 : 0.2), c = Math.cos(o.ang), sn = Math.sin(o.ang), P = (lx, ly) => [o.x + (lx * c - ly * sn) * 0.5, o.y + (lx * sn + ly * c) * 0.5], [tx, ty] = P(-8, -3), [ax, ay] = P(-26, -9), [bx, by] = P(0, 4);
+        b.globalAlpha = 0.8 * a; b.strokeStyle = '#c8b0ff'; b.lineWidth = 0.75; b.beginPath(); b.arc(tx, ty, 8.5, 0, 6.2832); b.stroke(); b.beginPath(); b.moveTo(ax, ay); b.lineTo(bx, by); b.stroke(); b.fillStyle = '#efe6ff'; b.beginPath(); b.arc(tx, ty, 1.6, 0, 6.2832); b.fill(); b.globalAlpha = 1; FXL.lit.push([tx, ty, TILE * 1.3, '#a88cff', 0.4 * a]); } return; }
+    if (z === 'salvage') { if (LITE) return; const P0 = G.enemies.length > 0 ? 1.7 : 5.5; // the cable coil: its plug throws a spark, more often in a fight
+      for (const o of FXL.objs) { const tt = rt + o.ph * 17, t = tt % P0; if (t > 0.18) continue; const sd = Math.floor(tt / P0) * 7.31 + o.ph * 50, c = Math.cos(o.ang), sn = Math.sin(o.ang), x = o.x + (42 * c + 16 * sn) * 0.5, y = o.y + (42 * sn - 16 * c) * 0.5;
+        b.strokeStyle = t < 0.08 ? '#fffbe0' : '#ffd24a'; b.lineWidth = 0.6; b.beginPath(); for (let i = 0; i < 5; i++) { const a = sd * (i + 1) * 1.7, L = 2 + ((sd * (i + 3)) % 1) * 3.5; b.moveTo(x, y); b.lineTo(x + Math.cos(a) * L * 0.5 + Math.sin(a * 3) * 0.7, y + Math.sin(a) * L * 0.5 + Math.cos(a * 3) * 0.7); b.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); } b.stroke();
+        b.fillStyle = '#ffffff'; b.fillRect(x - 0.75, y - 0.75, 1.5, 1.5); FXL.lit.push([x, y, TILE * 1.2, '#ffe08a', 0.6 * (1 - t / 0.18)]); } return; }
+    if (z === 'tempest') { if (LITE) return; const hit = zFlash >= 0; // when lightning strikes: the lightning rods arc, the transformers' caps glow, then both fade
+      for (const o of FXL.objs) { const h = o.heat = hit ? 1 : Math.max(0, (o.heat || 0) - fdt / 1.6);
+        if (!o.big) { if (h <= 0) continue; b.globalAlpha = h; b.fillStyle = '#fff6c8'; b.beginPath(); b.arc(o.x, o.y, 0.9 + h * 1.3, 0, 6.2832); b.fill();
+          if (h > 0.55) { b.strokeStyle = '#ffe14d'; b.lineWidth = 0.6; b.beginPath(); for (let i = 0; i < 4; i++) { const a = i * 1.7 + Math.floor(rt * 20) * 2.1 + o.ph * 9, L = 3 + (i % 2) * 2.5; b.moveTo(o.x, o.y); b.lineTo(o.x + Math.cos(a) * L * 0.5 + Math.sin(a * 5) * 0.8, o.y + Math.sin(a) * L * 0.5 + Math.cos(a * 5) * 0.8); b.lineTo(o.x + Math.cos(a) * L, o.y + Math.sin(a) * L); } b.stroke(); }
+          b.globalAlpha = 1; FXL.lit.push([o.x, o.y, TILE * 1.3, '#fff0a0', 0.6 * h]); continue; }
+        const c = Math.cos(o.ang), sn = Math.sin(o.ang), hum = 0.5 + 0.5 * Math.sin(rt * 3 + o.ph * 6); for (const lx of [-25, 0, 25]) { b.globalAlpha = 0.1 + 0.12 * hum + 0.78 * h; b.fillStyle = '#fff2a0'; b.beginPath(); b.arc(o.x + (lx * c + 13 * sn) * 0.5, o.y + (lx * sn - 13 * c) * 0.5, 1.2 + h * 0.9, 0, 6.2832); b.fill(); }
+        b.globalAlpha = 1; if (h > 0) FXL.lit.push([o.x, o.y, TILE * 1.7, '#ffe14d', 0.4 * h]); } return; }
+    if (z === 'demo') { if (LITE) return; // the crater: its embers glow as enemies pass, and flare when one dies there
+      for (const o of FXL.objs) { const [, bd] = fxNear(o, 16), near = clamp(1 - Math.sqrt(bd) / 4, 0, 1); let boom = 0; for (const e of G.enemies) if (e.dead && Math.hypot(e.x - o.x / TILE, e.y - o.y / TILE) < 3.5) boom = 1;
+        const h = o.heat = Math.max(boom, near * 0.55, (o.heat || 0) - fdt * 0.5);
+        for (let i = 0; i < 7; i++) { const a = i * 2.4 + o.ph * 6.28, r = 2 + ((i * 37 + Math.floor(o.ph * 100)) % 10) * 0.75, br = 0.5 + 0.5 * Math.sin(rt * (1.3 + i * 0.37) + i * 2); b.globalAlpha = Math.min(1, 0.16 + 0.2 * br + 0.75 * h); b.fillStyle = h > 0.5 && i % 2 ? '#ffd27a' : '#ff7a2a'; b.fillRect(Math.round((o.x + Math.cos(a) * r) * 2) / 2, Math.round((o.y + Math.sin(a) * r * 0.85) * 2) / 2, i % 3 ? 1 : 1.5, 1); }
+        b.globalAlpha = 1; if (h > 0.05) FXL.lit.push([o.x, o.y, TILE * 1.5, '#ff7a2a', 0.42 * h]); } return; }
     if (z === 'skies') { const boss = G.enemies.some(e => e.boss && !e.dead), cv = fspr('rotorSpin', 104, 0, rotorSpin), w = cv.width * cv.u, h = cv.height * cv.u; // the rotor: it turns, and faster while a boss is on the field
       for (const o of FXL.objs) { o.w += ((boss ? 2.6 : 0.45) - o.w) * Math.min(1, fdt * 1.1); if (!LITE) o.rot = (o.rot + o.w * fdt) % 6.2832; b.save(); b.translate(o.x, o.y); b.rotate(o.ang + o.rot); b.drawImage(cv, -w / 2, -h / 2, w, h); b.restore(); } return; }
     if (z === 'drift') { for (const o of FXL.objs) { const c = Math.cos(o.ang), sn = Math.sin(o.ang), px = o.x - 10 * sn * 0.5, py = o.y + 10 * c * 0.5, [best] = LITE ? [null] : fxNear(o, 100); // the dead satellite: its dish still turns toward the nearest enemy
@@ -15233,7 +15260,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         b.fillStyle = hunt ? '#dcff86' : '#b8ff5a'; b.beginPath(); b.ellipse(x, y, rx, ry * (best ? 1 : 0.5), o.ang, 0, 6.2832); b.fill();
         let px = 0, py = 0; if (best) { const dx = best.x * TILE - x, dy = best.y * TILE - y, L = Math.hypot(dx, dy) || 1; px = dx / L * rx * 0.45; py = dy / L * ry * 0.45; }
         b.fillStyle = '#0a0a0a'; b.beginPath(); b.ellipse(x + px, y + py, hunt ? rx * 0.5 : rx * 0.24, ry * (best ? 0.82 : 0.4), o.ang, 0, 6.2832); b.fill(); } } }
-  function fxLights() { const z = mapZone; if (z !== 'choir' && z !== 'hive') return; // Green Choir: glow bulbs and mushrooms light up as enemies pass. The Hive: the clutch glows.
+  function fxLights() { const z = mapZone; for (const L of FXL.lit) light(L[0], L[1], L[2], L[3], L[4]); FXL.lit.length = 0; if (z !== 'choir' && z !== 'hive') return; // Green Choir: glow bulbs and mushrooms light up as enemies pass. The Hive: the clutch glows.
     for (const o of FXL.objs) { const [, bd] = fxNear(o, 42), near = Math.max(0, 1 - Math.sqrt(bd) / (z === 'hive' ? 4.5 : 6.5)), pz = 0.5 + 0.5 * Math.sin(rt * 2.2 + o.ph * 6.28);
       if (z === 'hive') { if (near > 0) light(o.x, o.y, TILE * 1.1, '#ff8ac8', 0.3 * near); } else if (o.k === 1) light(o.x, o.y, TILE * (0.9 + near * 1.1), '#8ee35a', 0.07 + 0.05 * pz + 0.34 * near); else if (near > 0) light(o.x, o.y, TILE * 0.9, '#e8ffd8', 0.26 * near); } }
   function bakeBoard(m, B, zid, glow) {
