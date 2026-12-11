@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + BUILD SITE + BOX';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 1';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -3923,7 +3923,7 @@ function lootCharge(k, n) { k = k || pick(G.r, abilPool()); n = (n || 1) * (FX('
 function abilOnlineCheck(w) {
   for (const k of ABIL_ORDER) if (!abilOnline(k) && w >= ABILITIES[k].from && !(G.tut && !(G.tutS.abil || ['strike']).includes(k))) { // Training teaches Strike only
     G.abilOn[k] = 1; G.charges[k] = Math.max(G.charges[k] || 0, 1); G.abilCd[k] = abilCdMax(k);
-    if (w > Math.max(1, G.startWave)) Hooks.toast(`${ABILITIES[k].name.toUpperCase()} ONLINE`, `${ABILITIES[k].desc} Recharges every ${Math.round(abilCdMax(k))}s`, '#ffe14d', true);
+    if (w > Math.max(1, G.startWave)) Hooks.toast(`${ABILITIES[k].name.toUpperCase()} ONLINE`, `${ABILITIES[k].desc} It recharges every ${Math.round(abilCdMax(k))} s.`, '#ffe14d', true);
     rlog('abilOn', { id: k });
   }
 }
@@ -4420,7 +4420,7 @@ const pirShootPay = () => Math.round((25 + 6 * G.wave) * PIRATE.shootK * G.mods.
 function tipSpot(P) { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const x = P.tx + dx, y = P.ty + dy, i = tIdx(x, y);
     if (inRegion(x, y, G.region) && G.map.tiles[i] === 0 && !G.towerAt[i] && !G.nodeSet.has(i) && !cacheAt(x, y)) return { x, y }; } return null; }
 function tipCrate(P) { const q = tipSpot(P); if (P.crate) P.crate.thiefRolled = true; // no thief for a customer
-  if (!q) { G.credits += P.tipPaid || 0; Hooks.toast('PIRATES', 'No room for a second crate. The crew hands the tip back', '#ffd84a'); return; }
+  if (!q) { G.credits += P.tipPaid || 0; Hooks.toast('PIRATES', 'There is no room for a second crate. The crew returns your tip.', '#ffd84a'); return; }
   const c = { x: q.x, y: q.y, t: CACHE_LIFE, id: G.eid++, kind: 'normal', thiefRolled: true }; G.caches.push(c); Hooks.fx('cache', { x: c.x + 0.5, y: c.y + 0.5, kind: 'normal' }); }
 function pirHail(id) { const P = pirShip(id); if (!P || P.hailed) return false; P.hailed = 1; rival().hails = (rival().hails || 0) + 1; if (P.ph === 1) P.ht = Math.max(P.ht, PIRATE.dealT); pirateSay34('hail', P.x, P.y); return true; }
 function pirTip(id) { const P = pirShip(id), c = pirTipCost(); if (!P || P.tipped || G.credits < c) return false;
@@ -4429,10 +4429,10 @@ function pirShoot(id) { const P = pirShip(id); if (!P) return false; const V = r
   P.shot = 1; if (!P.dropped) dropCrate(P); if (P.crate) P.crate.thiefRolled = true; // its own crate is yours; the grudge is for the NEXT one
   G.credits += pay; V.downs++; V.grudge = 1; rlog('pirShoot', { pay, downs: V.downs }); G.stats.pirates = (G.stats.pirates || 0) + 1;
   Hooks.fx('boom', { x: P.x, y: P.y - 0.5, r: 1.2, col: '#ff7b39' }); Hooks.sfx('pirate', { x: P.x, y: P.y }); pirateSay34('shot', P.x, P.y);
-  Hooks.toast('PIRATE DOWN', `${V.cap} shot down while delivering · +${pay} bounty · a thief will come for your next crate`, '#ffe14d'); P.gone = true; return true; }
+  Hooks.toast('PIRATE DOWN', `${V.cap} was shot down while delivering: +${pay} bounty. A thief will come for your next crate.`, '#ffe14d'); P.gone = true; return true; }
 function pirHire(id) { const P = pirShip(id), c = pirHireCost(); if (!P || G.merc || G.credits < c) return false;
   G.credits -= c; rival().hires = (rival().hires || 0) + 1; rlog('pirHire', { c }); G.merc = { id: G.eid++, t: PIRATE.mercT, cd: 0.6, kills: 0, cut: 0, x: P.x, y: P.y, dir: 1 };
-  pirateSay34('hire', P.x, P.y); Hooks.toast('CREW HIRED', `${rival().cap}'s crew fights for ${PIRATE.mercT} s where the swarm is closest to your core. They keep half of what their kills pay`, '#ffd84a'); return true; }
+  pirateSay34('hire', P.x, P.y); Hooks.toast('CREW HIRED', `${rival().cap}'s crew fights for ${PIRATE.mercT} s where the swarm is closest to your core. They keep half of what their kills pay.`, '#ffd84a'); return true; }
 // The hired skiff flies free: it goes to the enemy that is closest to the core, holds `mercHold` tiles off it and shoots what is in reach.
 // With nothing on the field it waits beside the core.
 function updateMerc(dt) { const M = G.merc; if (!M) return; const cx = G.map.core.x + 0.5, cy = G.map.core.y + 0.5;
@@ -4450,7 +4450,7 @@ function updateMerc(dt) { const M = G.merc; if (!M) return; const cx = G.map.cor
 // the probe takes a crate back from a thief that carries one
 function probeRob(e) { const P = e.pirate, pr = G.probe; if (!P.got || !P.cache || !pr || !pr.alive || pr.home || dist2(pr.x, pr.y, e.x, e.y) > PIRATE.probeR * PIRATE.probeR) return;
   const c = P.cache; P.cache = null; P.robbed = 1; c.thief = null; if (!G.caches.includes(c)) G.caches.push(c); const m = claimCache(c);
-  rlog('pirRobbed', {}); pirateSay34('robbed', e.x, e.y); Hooks.fx('cacheClaim', { x: e.x, y: e.y, kind: c.kind }); Hooks.toast('PROBE', `Took the crate back from ${rival().cap}${m ? ' · ' + m : ''}`, '#6ae2ff'); }
+  rlog('pirRobbed', {}); pirateSay34('robbed', e.x, e.y); Hooks.fx('cacheClaim', { x: e.x, y: e.y, kind: c.kind }); Hooks.toast('PROBE', `The probe took the crate back from ${rival().cap}${m ? ' · ' + m : ''}`, '#6ae2ff'); }
 function updatePirates34(dt) { const R = G.region; if (G.pirates.length) rival(); // (the name is on the hull from the first approach)
   for (const P of G.pirates) { const dir = P.vx > 0 ? 1 : -1, gold = P.kind === 'gold', goal = P.tx + 0.5;
     if (!P.ph) { // flying in: brake over the last tiles
@@ -4527,7 +4527,7 @@ function updateCaches(dt) {
     else if (G.wave >= 10 && G.r() < 0.22) kind = 'cursed';
     const fromLeft = G.r() < 0.5, spd = kind === 'gold' ? 14 : 18; // (rules 34: vx gives the side only; updatePirates34 sets the speed)
     G.pirates.push({ id: G.eid++, x: fromLeft ? R.x0 - 3 : R.x1 + 3, y: y + 0.5, vx: fromLeft ? spd : -spd, tx: x, ty: y, kind, dropped: false });
-    if (kind === 'gold') Hooks.toast("CAPTAIN'S CHEST", 'The pirate flagship is dropping treasure. Grab it', '#ffd84a');
+    if (kind === 'gold') Hooks.toast("CAPTAIN'S CHEST", 'The pirate flagship is dropping treasure. Grab it.', '#ffd84a');
     return;
   }
 }
@@ -5252,7 +5252,7 @@ function updateLinkBeams(dt) {
 // ---------- Core Overdrive (the Nuke since 6.2; internal ids stay od*): once per run, from Wave OD_WAVE, the core wipes every non-boss enemy on the map ----------
 const OD_WAVE = 35, OD_BOSS = 0.2;
 const odReady = () => !!(G && !G.over && !G.odUsed && G.wave >= OD_WAVE);
-function odAnnounce() { if (G.wave >= OD_WAVE && !G.odUsed && !G.odToldAt) { G.odToldAt = G.wave; Hooks.toast('NUKE ONLINE', 'Tap Nuke on the left to clear the board. You can use it once per run', '#59f0b4'); Hooks.sfx('milestone'); } }
+function odAnnounce() { if (G.wave >= OD_WAVE && !G.odUsed && !G.odToldAt) { G.odToldAt = G.wave; Hooks.toast('NUKE ONLINE', 'Tap Nuke on the left to clear the board. You can use it once per run.', '#59f0b4'); Hooks.sfx('milestone'); } }
 function releaseOverdrive() {
   if (G.over) return 'over';
   if (G.odUsed) return 'used';
@@ -5454,7 +5454,7 @@ function updateStorms(dt) {
         n.mael = true; n.r = 5.2; n.life = 30; n.types = STORM_KEYS.slice();
         Hooks.log('Maelstrom formed', '#ff4d6a');
         addEntropy(8); PROF.codex.maelstroms = (PROF.codex.maelstroms || 0) + 1;
-        Hooks.toast('MAELSTROM', '+75% Damage inside · Collapses in 30s', '#ff4d6a');
+        Hooks.toast('MAELSTROM', '+75% damage inside · collapses in 30 s', '#ff4d6a');
         Hooks.sfx('maelstrom');
       } else {
         Hooks.log(`Storms merged: ${stormName(n)}`, '#ffe14d');
@@ -5507,8 +5507,8 @@ function holeSpawn(near) {
   if (v13) { const h = G.hole; h.v = 13; h.k = 0; h.spd = back / HOLE13.warn; h.m = 0; h.goal = Math.round(HOLE13.feed + Math.max(1, G.wave) * HOLE13.feedW); }
   if (G.frV >= 14) { const h = G.hole; h.hunt = 1; h.vx = 0; h.vy = 0; h.hT = 0; } // rules 14: it hunts crowds
   const ang = Math.atan2(y - G.core.y, x - G.core.x), dir = COMPASS[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8];
-  if (v13) Hooks.toast('BLACK HOLE', `Lands in ${HOLE13.warn}s where the marker is. Feed it ${G.hole.goal} kills inside its reach and it collapses in your favour. Starve it and it spits the dark back out`, '#b86cff'); // draft text, Nic's to edit
-  else Hooks.toast('BLACK HOLE', `Inbound from the ${dir}. Arrives in ${Math.max(1, Math.round(back / HOLE.inSpd))}s. Towers at its edge +${Math.round(HOLE.ring * 100)}% Attack Speed`, '#b86cff');
+  if (v13) Hooks.toast('BLACK HOLE', `It lands in ${HOLE13.warn} s where the marker is. Feed it ${G.hole.goal} kills inside its reach and it collapses in your favour. Starve it and it spits voidlings back out.`, '#b86cff'); // draft text, Nic's to edit
+  else Hooks.toast('BLACK HOLE', `It comes from the ${dir} and arrives in ${Math.max(1, Math.round(back / HOLE.inSpd))} s. Towers at its edge get +${Math.round(HOLE.ring * 100)}% Attack Speed.`, '#b86cff');
   Hooks.sfx('hole', { x, y }); Hooks.fx('hole', { x, y });
   G.stats.holes = (G.stats.holes || 0) + 1; rlog('hole', { x: Math.round(tx), y: Math.round(ty) });
 }
@@ -5555,7 +5555,7 @@ function holeFeed(e) {
   const h = G.hole; if (!h || h.v !== 13 || h.ph !== 1 || dist2(e.x, e.y, h.x, h.y) > HOLE.r * HOLE.r) return;
   const before = h.m; h.m += e.boss ? HOLE13.bossM : e.elite && e.elite.length ? HOLE13.eliteM : 1;
   Hooks.fx('holeFeed', { x: e.x, y: e.y, hx: h.x, hy: h.y });
-  if (before < h.goal && h.m >= h.goal) { Hooks.toast('BLACK HOLE FED', 'It collapses in your favour when its time runs out', '#b86cff', true); Hooks.sfx('converge'); } // draft text
+  if (before < h.goal && h.m >= h.goal) { Hooks.toast('BLACK HOLE FED', 'It collapses in your favour when its time runs out.', '#b86cff', true); Hooks.sfx('converge'); } // draft text
 }
 // rules 13: the end of the hold. Fed: a blast and a rich wreck. Starved: voidlings spill out of its centre
 function holeVerdict(h) {
@@ -5566,13 +5566,13 @@ function holeVerdict(h) {
     for (const e of G.enemies.slice()) if (!e.dead && dist2(e.x, e.y, h.x, h.y) <= HOLE13.blastR * HOLE13.blastR) hit(e, e.maxHp * (e.boss || e.assault ? HOLE13.blastBoss : HOLE13.blast), 'V', null, { noStatus: 1, abil: 1 });
     if (G.probe && G.sites) { const s = { id: G.eid++, k: 'wreck', x: h.x, y: h.y, t: PROBE.life.wreck * 1.5, life: PROBE.life.wreck * 1.5, val: prVal() * PROBE.loot.wreck * PROBE.loot.rich, rich: 1, prog: 0, g: [], z: 0, jp: PROBE.jack.base + PROBE.jack.rich, hole: 1 };
       G.sites.push(s); Hooks.fx('site', { x: s.x, y: s.y, k: 'wreck' }); }
-    Hooks.toast('BLACK HOLE COLLAPSED', `It took the nearby swarm with it and left a rich wreck for your probe`, '#59f0b4', true); // draft text
+    Hooks.toast('BLACK HOLE COLLAPSED', `It took the nearby swarm with it and left a rich wreck for your probe.`, '#59f0b4', true); // draft text
     G.stats.holesFed = (G.stats.holesFed || 0) + 1;
   } else {
     const n = Math.max(1, Math.ceil((HOLE13.spit + w / HOLE13.spitW) * (1 - h.m / Math.max(1, h.goal))));
     for (let i = 0; i < n; i++) spawnEnemy('voidling', { fromPt: { x: h.x + (G.r() - 0.5) * 1.5, y: h.y + (G.r() - 0.5) * 1.5 } });
     Hooks.fx('implode', { x: h.x, y: h.y, r: 2 }); Hooks.sfx('maelstrom');
-    Hooks.toast('BLACK HOLE STARVED', `It spat ${n} voidling${n === 1 ? '' : 's'} back out`, '#ff4d6a', true, 'alert'); // draft text
+    Hooks.toast('BLACK HOLE STARVED', `It spat ${n} voidling${n === 1 ? '' : 's'} back out.`, '#ff4d6a', true, 'alert'); // draft text
   }
 }
 // rules 13: a Strike aimed inside a landed hole's reach. Drags everything in the reach toward the centre along its road, stuns, crushes
@@ -5658,7 +5658,7 @@ function holeSpawn22(near) {
   const ex = Math.abs(dx) < 1e-6 ? 1e9 : (dx > 0 ? tx - R.x0 : R.x1 - tx) / Math.abs(dx), ey = Math.abs(dy) < 1e-6 ? 1e9 : (dy > 0 ? ty - R.y0 : R.y1 - ty) / Math.abs(dy);
   const back = Math.min(ex, ey) + HOLE.off, x = tx - dx * back, y = ty - dy * back, w = Math.max(1, G.wave);
   G.hole = { v: 22, x, y, tx, ty, dx, dy, ph: 0, t: 0, k: 0, spd: back / HOLE22.warn, m: 0, goal: G.frV >= 24 ? (G.tutHole && G.tutS.hole && G.tutS.hole.goal) || Math.round((HOLE22.goal24 + w * HOLE22.goalW24) * (G.frV >= 25 && G.tutHole ? HOLE22.tutGoal : 1)) : Math.round(HOLE22.goal + w * HOLE22.goalW), cap: holeCap22(w), sw: 0, gut: [] };
-  Hooks.toast('BLACK HOLE', `Lands in ${HOLE22.warn}s on your towers. Feed it ${G.hole.goal} Mass in ${HOLE22.hold}s or it keeps what it eats`, '#b86cff', true); // draft text, Nic's to edit
+  Hooks.toast('BLACK HOLE', `It lands on your towers in ${HOLE22.warn} s. Feed it ${G.hole.goal} Mass in ${HOLE22.hold} s or it keeps what it eats.`, '#b86cff', true); // draft text, Nic's to edit
   Hooks.sfx('hole', { x, y }); Hooks.fx('hole', { x, y });
   G.stats.holes = (G.stats.holes || 0) + 1; rlog('hole', { x: Math.round(tx), y: Math.round(ty), v: 22, goal: G.hole.goal, cap: G.hole.cap });
 }
@@ -5792,7 +5792,7 @@ function holeWhite22(h) {
   recomputeAuras();
   G.stats.holesFed = (G.stats.holesFed || 0) + 1;
   rlog('holeEnd', { m: h.m, goal: h.goal, fed: 1, ate: h.sw, back, open, star: sp ? 1 : 0, kl: h.kl || 0 }); // (Nov 29: this field was named t and overwrote the line's time; Nic's Wave 56 log showed time 1)
-  Hooks.toast('WHITE HOLE', `It collapsed into light. A Newborn Star burns where it stood${back ? `. ${back} tower${back > 1 ? 's' : ''} came back stronger` : ''}`, '#fff1b8', true); // draft text, Nic's to edit
+  Hooks.toast('WHITE HOLE', `It collapsed into light. A Newborn Star burns where it stood.${back ? ` ${back} tower${back > 1 ? 's' : ''} came back stronger.` : ''}`, '#fff1b8', true); // draft text, Nic's to edit
 }
 // time is up unfed: it closes and keeps what it ate for 2 to 4 waves, leaves a Void Scar, and spits Voidlings
 function holeStarve22(h) {
@@ -5807,7 +5807,7 @@ function holeStarve22(h) {
   Hooks.fx('implode', { x: h.x, y: h.y, r: 2 }); Hooks.fx('voidScar', { x: h.x, y: h.y, r: HOLE22.scarR }); Hooks.sfx('maelstrom');
   (G.stats.holeM = G.stats.holeM || []).push([w, h.m, h.goal]); // sweeps read this (stats are not in the run hash)
   rlog('holeEnd', { m: h.m, goal: h.goal, fed: 0, ate: held, hold: hw, spit: n, kl: h.kl || 0 });
-  Hooks.toast('BLACK HOLE CLOSED', `Starved. ${held ? `It keeps ${held} tower${held > 1 ? 's' : ''} for ${hw} waves. ` : ''}Nothing can be built where it stood for ${hw} waves. It spat ${n} voidling${n === 1 ? '' : 's'}`, '#ff4d6a', true, 'alert'); // draft text
+  Hooks.toast('BLACK HOLE CLOSED', `The black hole starved. ${held ? `It keeps ${held} tower${held > 1 ? 's' : ''} for ${hw} waves. ` : ''}Nothing can be built where it stood for ${hw} waves. It spat out ${n} voidling${n === 1 ? '' : 's'}.`, '#ff4d6a', true, 'alert'); // draft text
 }
 
 // ---------- 6.5 fog of war (G.frV >= 5, Frontier, not Training; FOG in data.js) ----------
@@ -5879,7 +5879,7 @@ function prepareWave(w) {
     if (grew && placeNodes(1, G.region, P0)) Hooks.log('New Power Node in the expanded sector', '#6ae2ff');
     if (L) {
       G.mapRev = (G.mapRev || 0) + 1;
-      if (lead) { Hooks.toast('WORMHOLE DETECTED', `${grew ? 'Sector expanding · ' : ''}Lane opens at Wave ${w + 1}`, '#b86cff');
+      if (lead) { Hooks.toast('WORMHOLE DETECTED', `${grew ? 'The sector expands. ' : ''}A new road opens at Wave ${w + 1}.`, '#b86cff');
         Hooks.log(`Wormhole detected · opens at Wave ${w + 1}`, '#b86cff');
         Hooks.fx('wormhole', { lane: L });
         Hooks.sfx('lane'); }
@@ -6204,12 +6204,12 @@ function tutLeak(e) {
   if (!e.boss || e.gen) return false;
   const c = G.core; c.hp = Math.max(1, c.hp - c.max * 0.25); c.sinceHit = 0; if (G.fr && !G.map.lanes.includes(e.L)) e.L = G.map.lanes[0]; e.d = 0; e.seg = 0; lanePos(e.L, 0, e); // (Frontier: off a re-routed lane, back to the main road)
   Hooks.fx('leak', { x: c.x, y: c.y, boss: true }); Hooks.sfx('bigleak');
-  Hooks.toast('BOSS BREACH', `${e.bossName} hit the core and circled back. In a real run, a boss at the core ends it`, '#ff4d6a', true);
+  Hooks.toast('BOSS BREACH', `${e.bossName} hit the core and circled back. In a real run, a boss at the core ends the run.`, '#ff4d6a', true);
   return true;
 }
 function tutHold() {
   G.core.hp = 1;
-  if (!G.tutHeld) { G.tutHeld = 1; Hooks.toast('CORE HELD', 'Training keeps your core alive. In a real run, this would end it', '#ff4d6a', true); }
+  if (!G.tutHeld) { G.tutHeld = 1; Hooks.toast('CORE HELD', 'Training keeps your core alive. In a real run, this ends the run.', '#ff4d6a', true); }
 }
 // 6.6 Basic Training v2: as script wave k's previous wave ends, its loot sites appear and the Entropy gauge fills (no G.r here;
 // the draw itself uses G.r like any draw, with the rarities fixed so every player sees a Common, a Rare and an Exotic)
@@ -6323,7 +6323,7 @@ function assaultTick(w) { // called from prepareWave(w): announce the assault on
   if (w + 1 !== G.assaultNext || (G.assault && G.assault.w === w + 1)) return;
   const A = G.assault = planAssault(w + 1);
   G.refit = true;
-  Hooks.toast('STRAIN ASSAULT', `${A.name} attacks in Wave ${A.w}. Selling is free until then`, '#ff4d6a', true);
+  Hooks.toast('STRAIN ASSAULT', `${A.name} attacks in Wave ${A.w}. Selling is free until then.`, '#ff4d6a', true);
   Hooks.sfx('lane');
   Hooks.assaultWarn && Hooks.assaultWarn(A);
   rlog('assaultWarn', { w: A.w, genes: A.genes, el: A.el, why: A.why });
@@ -6345,14 +6345,14 @@ function resolveAssault() {
     const cr = Math.round(ASSAULT.crPerWave * A.w * (G.CH.cr || 1)); G.credits += cr; A.cr = cr;
     for (const k in F) if (parseGenes(k).genes.some(g => A.genes.includes(g))) F[k].s = Math.min(F[k].s, -0.4 * F[k].n);
     G.assaultNext = A.w + assaultEvery();
-    if (A.nemesis && G.nemesis) { G.nemesis.beaten = A.w; const b2 = cr; G.credits += b2; A.cr += b2; Hooks.toast('NEMESIS DOWN', `${A.name} is finished. Double bounty: +${fmt(b2)} more credits`, '#ffd84a', true); }
-    Hooks.toast('STRAIN BROKEN', `${A.name} held off (${A.leaked} leaked). +1 power for the rest of the run, +${cr} credits`, '#59f0b4', true);
+    if (A.nemesis && G.nemesis) { G.nemesis.beaten = A.w; const b2 = cr; G.credits += b2; A.cr += b2; Hooks.toast('NEMESIS DOWN', `${A.name} is finished. Double bounty: +${fmt(b2)} more credits.`, '#ffd84a', true); }
+    Hooks.toast('STRAIN BROKEN', `${A.name} was held off (${A.leaked} leaked). You get +1 power for the rest of the run and +${cr} credits.`, '#59f0b4', true);
     Hooks.sfx('levelup'); Hooks.fx('cash', {});
   } else {
     S.lost++;
     F[A.key] = { s: 3, n: 4 };
     G.assaultNext = A.w + Math.max(4, assaultEvery() - 2);
-    Hooks.toast('STRAIN ENTRENCHED', `${A.name} broke through (${A.leaked} leaked). It spreads, and the next assault comes sooner`, '#ff4d6a', true);
+    Hooks.toast('STRAIN ENTRENCHED', `${A.name} broke through (${A.leaked} leaked). It spreads, and the next assault comes sooner.`, '#ff4d6a', true);
   }
   S.list.push({ w: A.w, name: A.name, won: A.won, leaked: A.leaked, n: A.n, genes: A.genes, hpx: +(A.hpx || 1).toFixed(2) });
   rlog('assault', { w: A.w, genes: A.genes, el: A.el, n: A.n, leaked: A.leaked, won: A.won });
@@ -6477,7 +6477,7 @@ function resumeCheckpoint() {
   const cw = G.checkpoint;
   G.checkpoint = 0; G.cpT = 0; G.next = Math.max(G.next, 3);
   if (G.tut && G.tutS.manual) G.called = 1; // a course round: Start at the checkpoint is the player's call for the next wave
-  for (const L of G.map.lanes) if (L.cpW === cw) { L.cpW = 0; Hooks.toast('WORMHOLE OPEN', `Enemies arrive through it in Wave ${cw}`, '#ff4d6a'); Hooks.log('Wormhole open · new lane active', '#ff4d6a'); Hooks.fx('lane', { lane: L }); Hooks.sfx('lane'); }
+  for (const L of G.map.lanes) if (L.cpW === cw) { L.cpW = 0; Hooks.toast('WORMHOLE OPEN', `Enemies arrive through it in Wave ${cw}.`, '#ff4d6a'); Hooks.log('Wormhole open · new lane active', '#ff4d6a'); Hooks.fx('lane', { lane: L }); Hooks.sfx('lane'); }
   Hooks.sfx('call');
   return B;
 }
@@ -6639,7 +6639,7 @@ function addEntropy(v) {
       while (offers.length < 3 && pool.length) offers.push(pool.splice(Math.floor(G.r() * pool.length), 1)[0].id);
       G.anomOffers = offers;
     }
-    Hooks.toast('ENTROPY FULL', 'Tap the gauge to draw an Anomaly', '#b86cff');
+    Hooks.toast('ENTROPY FULL', 'Tap the gauge to draw an Anomaly.', '#b86cff');
     Hooks.sfx('converge');
     Hooks.onEntropy && Hooks.onEntropy();
   }
@@ -7297,7 +7297,7 @@ function updateEnemies(dt) {
       const P = e.pirate;
       if (!P.got && e.d >= P.grabD - 0.05) {
         P.got = true;
-        if (P.cache && G.caches.includes(P.cache)) { G.caches = G.caches.filter(o => o !== P.cache); Hooks.toast('LOOT STOLEN', 'Shoot the skiff down to get it back', '#ff4d6a'); Hooks.fx('cacheClaim', { x: e.x, y: e.y, kind: 'cursed' }); if (G.frV >= 34) { e.gloatT = PIRATE.gloat; pirateSay34('thief', e.x, e.y); } else pirateSay('thief', e.x, e.y, 0.6); }
+        if (P.cache && G.caches.includes(P.cache)) { G.caches = G.caches.filter(o => o !== P.cache); Hooks.toast('LOOT STOLEN', 'Shoot the skiff down to get it back.', '#ff4d6a'); Hooks.fx('cacheClaim', { x: e.x, y: e.y, kind: 'cursed' }); if (G.frV >= 34) { e.gloatT = PIRATE.gloat; pirateSay34('thief', e.x, e.y); } else pirateSay('thief', e.x, e.y, 0.6); }
         else P.cache = null;
       }
       if (G.frV >= 34) probeRob(e);
@@ -7308,8 +7308,8 @@ function updateEnemies(dt) {
     if (e.boss && !e.gen && !e.redAlert && !e.dead) {
       const rem = e.L.len - e.d;
       // v5.3: a first, earlier alarm at the halfway mark while there's still time to answer
-      if (!e.halfTold && e.d >= e.L.len * 0.5 && e.hp > e.maxHp * 0.3) { e.halfTold = 1; Hooks.toast('BOSS HALFWAY', `${e.bossName} is halfway to your core with ${Math.round(e.hp / e.maxHp * 100)}% HP. ${G.tut ? 'In a real run a boss at the core ends it' : 'If it reaches the core the run ends'}: slow it, Scan it, Strike it`, '#ff4d6a', true); Hooks.sfx('bosswarn'); }
-      if (rem <= RED_ALERT.tiles) { e.redAlert = 1; rlog('redAlert', { id: e.boss, hp: +(e.hp / e.maxHp).toFixed(2) }); Hooks.toast('RED ALERT', `${e.bossName} is ${Math.max(1, Math.ceil(rem))} tiles from the core. Last Stand: core shells hit it ×${RED_ALERT.coreDmg}. Use Stasis, Strike and Overcharge now`, '#ff4d6a', true); Hooks.sfx('bosswarn'); Hooks.fx('shake', { v: 6 }); Hooks.log(`Red Alert: ${e.bossName} at the gate`, '#ff4d6a'); }
+      if (!e.halfTold && e.d >= e.L.len * 0.5 && e.hp > e.maxHp * 0.3) { e.halfTold = 1; Hooks.toast('BOSS HALFWAY', `${e.bossName} is halfway to your core with ${Math.round(e.hp / e.maxHp * 100)}% HP. ${G.tut ? 'In a real run a boss at the core ends the run' : 'If it reaches the core the run ends'}. Slow it, Scan it and Strike it.`, '#ff4d6a', true); Hooks.sfx('bosswarn'); }
+      if (rem <= RED_ALERT.tiles) { e.redAlert = 1; rlog('redAlert', { id: e.boss, hp: +(e.hp / e.maxHp).toFixed(2) }); Hooks.toast('RED ALERT', `${e.bossName} is ${Math.max(1, Math.ceil(rem))} tiles from the core. Last Stand: core shells hit it ×${RED_ALERT.coreDmg}. Use Stasis, Strike and Overcharge now.`, '#ff4d6a', true); Hooks.sfx('bosswarn'); Hooks.fx('shake', { v: 6 }); Hooks.log(`Red Alert: ${e.bossName} at the gate`, '#ff4d6a'); }
     }
     if (e.d >= e.L.len - 0.05) leak(e);
   }
@@ -7370,7 +7370,7 @@ function wormSurface(e) {
   const got = near.slice(0, n);
   if ((e.frenzy || G.r() < 0.15) && G.towers.length > 3) { // the hunt: your best tower, wherever it is
     const best = G.towers.filter(t => !got.includes(t)).sort((a, b) => b.dmgDone - a.dmgDone)[0];
-    if (best) { got.push(best); Hooks.toast('THE WORM HUNTS', `It swallowed ${best.name || TOWERS[best.type].name}. Kill it to get it back`, '#c46cff', true); }
+    if (best) { got.push(best); Hooks.toast('THE WORM HUNTS', `It swallowed ${best.name || TOWERS[best.type].name}. Kill it to get it back.`, '#c46cff', true); }
   }
   for (const t of got) swallowTower(e, t);
   if (got.length) { Hooks.fx('say', { x: e.x, y: e.y - 0.6, t: ['*CHOMP*', 'nom.', '*gulp*', 'crunchy'][Math.floor(G.r() * 4)] }); Hooks.log(`Wormhole Worm swallowed ${got.length > 1 ? got.length + ' towers' : 'a tower'}`, '#c46cff'); }
@@ -7398,7 +7398,7 @@ function towerHoldDrain() {
   let back = 0; const keep = [];
   for (const h of G.towerHold) { if (G.wave >= h.w && towerPlaceBack(h.t, h.t.cx, h.t.cy, Math.max(COLS, ROWS))) back++; else keep.push(h); }
   G.towerHold = keep;
-  if (back) { recomputeAuras(); Hooks.toast('TOWERS RETURNED', `${back} tower${back > 1 ? 's are' : ' is'} back on the field`, '#59f0b4', true); } // draft text
+  if (back) { recomputeAuras(); Hooks.toast('TOWERS RETURNED', `${back} tower${back > 1 ? 's are' : ' is'} back on the field.`, '#59f0b4', true); } // draft text
   return back;
 }
 function wormRelease(e) { // put swallowed towers back where they stood (or the nearest free tile)
@@ -7408,7 +7408,7 @@ function wormRelease(e) { // put swallowed towers back where they stood (or the 
     else if (v22) (G.towerHold = G.towerHold || []).push({ t, w: G.wave + 1 });
   }
   e.gut = [];
-  if (back) { recomputeAuras(); Hooks.toast('SPAT OUT', `${back} swallowed tower${back > 1 ? 's' : ''} returned`, '#59f0b4', true); }
+  if (back) { recomputeAuras(); Hooks.toast('SPAT OUT', `${back} swallowed tower${back > 1 ? 's are' : ' is'} back on the field.`, '#59f0b4', true); }
 }
 function bossBehavior(e, dt) {
   if (e.phaseT > 0) e.phaseT -= dt;
@@ -7508,7 +7508,7 @@ function leak(e) {
   { const lk = e.boss ? 'boss:' + e.boss : e.genes && e.genes.length ? e.type + '+' + e.genes.join('+') : e.type; (G.leakBy || (G.leakBy = {}))[lk] = (G.leakBy[lk] || 0) + 1; (G.leakWave || (G.leakWave = {}))[lk] = (G.leakWave[lk] || 0) + 1; if (e.mite) G.leakMiteW = (G.leakMiteW || 0) + 1; } // 6.6.1: Carrier drops leak as 'drone'; this tally lets the warnings name them (messages only, no rules)
   const c = G.core, w = G.wave;
   let dmg = e.leak * (1 + 0.03 * w);
-  { const st2 = kitRun(e, 'leak', w); if (st2 !== undefined) { if (!G.leechTold || G.time - G.leechTold > 8) { G.leechTold = G.time; Hooks.toast('CREDITS STOLEN', `A Leech stole ${st2} credits. Leeches steal more when you hold more credits`, '#ffb03a'); } } } // 6.14 kit: steal
+  { const st2 = kitRun(e, 'leak', w); if (st2 !== undefined) { if (!G.leechTold || G.time - G.leechTold > 8) { G.leechTold = G.time; Hooks.toast('CREDITS STOLEN', `A Leech stole ${st2} credits. Leeches steal more when you hold more credits.`, '#ffb03a'); } } } // 6.14 kit: steal
   // v4.1: a boss that reaches the core ends the run outright (shields and Unbreakable don't save you). Gloop's splits still breach for a share
   if (e.boss && !e.gen && G.bench) { Hooks.log(`${e.bossName} reached the core (benchmark: the run goes on)`, '#ff4d6a'); return; } // Nov 27: the late-game test keeps running
   if (e.boss && !e.gen) {
@@ -7521,7 +7521,7 @@ function leak(e) {
     for (const o of G.enemies) if (!o.dead && o !== e && !o.boss && !o.elite.includes('jugg') && dist2(o.x, o.y, c.x, c.y) <= FUSV.ceR * FUSV.ceR) { o.st.frozen = Math.max(o.st.frozen, FUSV.ceT); n++; }
     if (n) Hooks.fx('freeze', { x: c.x, y: c.y }); }
   if (e.boss) dmg = c.max * (e.gen === 1 ? 0.12 : 0.06);
-  if (e.boss === 'worm' && e.gut && e.gut.length) { Hooks.toast('DIGESTED', `${e.gut.length} swallowed tower${e.gut.length > 1 ? 's are' : ' is'} gone for good`, '#ff4d6a', true); e.gut = []; }
+  if (e.boss === 'worm' && e.gut && e.gut.length) { Hooks.toast('DIGESTED', `${e.gut.length} swallowed tower${e.gut.length > 1 ? 's are' : ' is'} gone for good.`, '#ff4d6a', true); e.gut = []; }
   if (e.boss === 'auditor' && e.audited > 0) { Hooks.log(`The Auditor left with ${Math.round(e.audited)} of your credits`, '#ff4d6a'); e.audited = 0; }
   if (e.shield > 0 && e.boss) dmg *= 1.2;
   if (c.A && c.A.cguard) dmg *= 1 - Math.min(0.6, c.A.cguard / 100);
@@ -9188,7 +9188,7 @@ function prLose() {
   P.cargo = { cr: 0, ent: 0, ch: 0, tok: 0, jp: 0 };
   rlog('prLost', { x: Math.round(P.x), y: Math.round(P.y), lv: prLvN() });
   Hooks.fx('prBoom', { x: P.x, y: P.y, big: 1 }); Hooks.sfx('prDown', { x: P.x, y: P.y });
-  Hooks.toast('PROBE LOST', `${had ? `Its cargo lies in the wreck for ${PROBE.life.lost} s. ` : ''}Rebuild: ${prRebuildCost()} credits, ${PROBE.rbT} s`, '#ff4d6a', true, 'alert');
+  Hooks.toast('PROBE LOST', `${had ? `Its cargo lies in the wreck for ${PROBE.life.lost} s. ` : ''}A rebuild costs ${prRebuildCost()} credits and takes ${PROBE.rbT} s.`, '#ff4d6a', true, 'alert');
 }
 // the guards of every site: drones orbit and shoot, brutes chase within their leash; out of a fight for 5 s, they heal
 function guardsUpdate(dt) {
@@ -18721,7 +18721,7 @@ const UI = (() => {
     Render.resetCam(); updateZoomBtn();
     frModeUI();
     G.unlocks = []; G.bestAtStart = PROF.bestWave; G.fresh = freshProfile() || !!G.tut;
-    if (!snap && G.preAdapted) { const pa = G.preAdapted; setTimeout(() => { if (G && screen === 'game') toast('SWARM PRE-ADAPTED', `${pa.join(' and ')} already in its DNA. Plan your counters`, '#ff4d6a', 1); }, 1600); }
+    if (!snap && G.preAdapted) { const pa = G.preAdapted; setTimeout(() => { if (G && screen === 'game') toast('SWARM PRE-ADAPTED', `The swarm starts with ${pa.join(' and ')}. Plan your counters.`, '#ff4d6a', 1); }, 1600); }
     hudFull = PROF.settings.hud === 'full';
     Render.full = hudFull; Render.nums = PROF.settings.dmgNums; Render.shakeOn = PROF.settings.shake; Render.glow = PROF.settings.glow !== false; Render.bloom = PROF.settings.bloom !== false; Render.sharp = PROF.settings.sharp !== false; Render.zfx = zfxOn();
     zoneSeen = null; { const zb = $('#zoneBan'); if (zb) zb.hidden = true; } // 6.3: the zone banner shows once the field is clear
@@ -18782,7 +18782,7 @@ const UI = (() => {
   function onboardingTick() {
     if (!G || G.over || screen !== 'game' || modalOpen || G.tut) return; // 5.8: Training has its coach instead
     if (G.hints &&(G.towers.length || G.wave >= 3)) { G.hints = null; Render.hints = null; }
-    if (!PROF.seenHelp && G.time > 1) { if (!teachOK()) return; PROF.seenHelp = true; Save.save(); teachMark(); toast('WELCOME', 'Enemies walk the road to your core. Tap a glowing tile beside it to build a tower. How to Play is in the pause menu', '#59f0b4', true, 'alert'); return; }
+    if (!PROF.seenHelp && G.time > 1) { if (!teachOK()) return; PROF.seenHelp = true; Save.save(); teachMark(); toast('WELCOME', 'Enemies walk the road to your core. Tap a glowing build site to build a tower. How to Play is in the pause menu.', '#59f0b4', true, 'alert'); return; }
     if (G.fr && G.time > 1 && introCard('frontier', 'Lift Off', `Your core can fly. Tap Lift Off, then a tile to land on: every road swings to follow. Land on a tower to dock it as a second gun at twice the damage. The core's own gun keeps firing. Towers near the landed core link up (+10% Damage and Rate). Towers can Move too (tower panel). The swarm is slow but tough. No building within ${frWormR()} tiles of a wormhole.`)) return;
     // 6.2: the camera, once, in a first real run (Training teaches it too). The core's edge arrow takes you home (qolA)
     if (!PROF.zoomHint && G.time > 4) { if (!teachOK()) return; PROF.zoomHint = 1; Save.save(); teachMark(); toast('LOOK AROUND', 'Drag to pan, pinch to zoom. Arrows at the screen edge point at what is off screen: tap one to look there. Tap the core arrow to come home.', '#6ae2ff', true, 'alert'); return; }
@@ -18812,7 +18812,7 @@ const UI = (() => {
     // credits piling up: say so once in a while, with what to do about it
     if (G.spawningDone && G.wave >= 6 && G.wave - nudgeW >= 8 && G.towers.length) {
       const cheap = Math.min(...G.towers.map(t => upgradeCost(t))), lim = Math.max(900, cheap * 4, 250 * G.wave);
-      if (G.credits > lim && teachOK()) { nudgeW = G.wave; teachMark(); toast('CREDITS PILING UP', `${fmt(G.credits)} credits banked. Spend them: the arrow marks your best upgrade, or build, expand the reactor, or reinforce the core's Hull${G.wave >= 28 ? '. Leeches steal from big banks' : ''}`, '#ffb03a', false, 'alert'); }
+      if (G.credits > lim && teachOK()) { nudgeW = G.wave; teachMark(); toast('CREDITS PILING UP', `You hold ${fmt(G.credits)} credits. The arrow marks your best upgrade. You can also build, expand the reactor or reinforce the Hull.${G.wave >= 28 ? ' Leeches steal more when you hold more credits.' : ''}`, '#ffb03a', false, 'alert'); }
     }
   }
 
@@ -19692,7 +19692,7 @@ const UI = (() => {
     function stop() { on = false; gl = null; cur = null; held = false; min = false; Render.spots = null; if (el) el.hidden = true; document.body.classList.remove('tut', 'tutent'); if (G && G.tut) Render.hints = null; }
     function skip() {
       const p = plan, tl = taught(); stop(); closeModal(); closePanel();
-      if (p === 'basic') { tutState().seen = 1; markTaught(tl); Save.save(); G = null; show('hangar'); renderHangar(); if (PROF.runSnap) toast('YOUR RUN IS SAVED', 'Tap Resume to carry on where you left off', '#59f0b4', true, 'tip'); else openSetup(); return; } // 6.0: never offer a new run over a saved one
+      if (p === 'basic') { tutState().seen = 1; markTaught(tl); Save.save(); G = null; show('hangar'); renderHangar(); if (PROF.runSnap) toast('RUN SAVED', 'Tap Resume to continue.', '#59f0b4', true, 'tip'); else openSetup(); return; } // 6.0: never offer a new run over a saved one
       if (G && G.tut) G = null; if (Tree.isOpen) Tree.close();
       if (course) return courseNext(true); // in a course: on to the next chapter, nothing recorded for this one
       show('hangar'); renderHangar(); openManual();
@@ -19919,12 +19919,12 @@ const UI = (() => {
   function overdriveTap() {
     if (!G || G.over) return;
     SFX.play('ui');
-    if (G.odUsed) { toast('NUKE', `Already used on Wave ${G.odUsed}. One per run`, '#8a8fa8'); return; }
-    if (!odReady()) { toast('NUKE', `Arms at Wave ${OD_WAVE}: one board clear per run (bosses survive)`, '#8a8fa8'); return; }
-    if (!odArm) { odArm = true; clearTimeout(odArmT); odArmT = setTimeout(() => { odArm = false; updateHud(); }, 3000); updateHud(); toast('NUKE ARMED', 'Tap again to erase every non-boss enemy. One use per run', '#59f0b4', true); return; }
+    if (G.odUsed) { toast('NUKE', `The Nuke was used on Wave ${G.odUsed}. You get one per run.`, '#8a8fa8'); return; }
+    if (!odReady()) { toast('NUKE', `The Nuke arms at Wave ${OD_WAVE}. It erases every non-boss enemy, once per run.`, '#8a8fa8'); return; }
+    if (!odArm) { odArm = true; clearTimeout(odArmT); odArmT = setTimeout(() => { odArm = false; updateHud(); }, 3000); updateHud(); toast('NUKE ARMED', 'Tap again: kills all non-boss enemies. 1 per run.', '#59f0b4', true); return; }
     odArm = false; clearTimeout(odArmT);
     const r = window.act('od');
-    if (r === 'empty') { SFX.play('deny'); toast('NUKE', 'Nothing to clear yet. Save it for a crowd', '#ff4d6a'); }
+    if (r === 'empty') { SFX.play('deny'); toast('NUKE', 'No enemies on the field. The Nuke was not used.', '#ff4d6a'); }
     else if (r !== 'ok') SFX.play('deny');
     else { closePanel(); toast('NUKE', `${G.stats.odKills} enemies erased`, '#59f0b4'); }
     updateHud();
@@ -20005,7 +20005,7 @@ const UI = (() => {
       btn.classList.toggle('aim', G.aimAbility === k);
       // v5.1.3: Scan lights up while cloaked enemies are on the field and it has a charge
       if (k === 'scan') { const hid = on && n > 0 && !(G.scanT > 0) && G.enemies.some(e => !e.dead && e.cloaked && !(e.revealed > 0)); btn.classList.toggle('want', hid);
-        if (hid && !(G.tut && G.tutS.manual) && (G.scanHintW || 0) + 6 <= G.wave) { /* not in a course round: its Scan card says this */ G.scanHintW = G.wave; toast('CLOAKED ENEMIES', 'Your towers can\'t see them. Scan reveals them and marks them for +15% damage', '#7dffb0', false, 'alert'); } }
+        if (hid && !(G.tut && G.tutS.manual) && (G.scanHintW || 0) + 6 <= G.wave) { /* not in a course round: its Scan card says this */ G.scanHintW = G.wave; toast('CLOAKED ENEMIES', 'Your towers cannot see them. Scan reveals them and marks them for +15% damage.', '#7dffb0', false, 'alert'); } }
     }
     const free = huntRun() ? 0 : pointsFree(); // a Hunt run's build is locked: no badge
     $('#bStats').classList.toggle('on', hudFull);
@@ -20179,7 +20179,7 @@ const UI = (() => {
   //  TIP:   instant feedback to something you just tapped (not enough power, reactor expanded). Replaces itself, never queues.
   //  FEED:  everything else (combos, salvage, boons, veterans, boss phases) goes to a small fading list in the corner.
   const ALERT_RE = /^(BOSS HALFWAY|BLACK HOLE|CREDITS PILING UP|NEW ENEMY|CAPSTONE REFUNDED|[A-Z ]+ ONLINE$|BREACH WARNING|STRAIN|SWARM PRE-ADAPTED|WORMHOLE|PIRATES|CAPTAIN|LOOT STOLEN|THE WORM HUNTS|DIGESTED|MAELSTROM|CHECKPOINT|NUKE ONLINE|TALENTS ARRIVE|UPDATING|GALAXY REBORN|CONSTELLATION|LEVEL UP|NODE BEACON|RED ALERT|MOST WANTED|BOUNTY)/;
-  const TIP_RE = /^(NOT ENOUGH|NO ROUTE|RELOCATE|NUKE|OVERDRIVE|OVERCHARGED|SPARE POWER|POWER$|GRID FULL|REACTOR|CORE RELOCATED|CASHED IN|LOG |INVALID|FULL SCREEN|CAN'T|ORBITAL|BIGGER MAPS|ENTROPY$|SPEED BONUS|BOON|ANOMALY|STABILIZED|SAVE |PROFILE|NOTHING|REFIT)/;
+  const TIP_RE = /^(NOT ENOUGH|NO POWER|NO ROUTE|RELOCATE|NUKE|OVERDRIVE|OVERCHARGED|SPARE POWER|POWER$|GRID FULL|REACTOR|CORE RELOCATED|CASHED IN|LOG |INVALID|FULL SCREEN|CAN'T|ORBITAL|BIGGER MAPS|ENTROPY$|SPEED BONUS|BOON|ANOMALY|STABILIZED|SAVE |PROFILE|NOTHING|REFIT)/;
   const KEY_RE = /^(BOSS HALFWAY|NEW ENEMY|BREACH WARNING|RED ALERT|WORMHOLE|STRAIN|MAELSTROM|CHECKPOINT|PIRATES|LOOT STOLEN|THE WORM HUNTS|DIGESTED)/;
   // v5.1.2 notices in a game go to one slim ticker under the top bar, never over the field. URGENT ones (the run is at stake)
   // flash the screen edge and buzz; everything is kept in noteLog, read back from the ticker or the +N chip (Field Report)
@@ -20938,7 +20938,7 @@ const UI = (() => {
   }
   function startMove(t) {
     if (!G || !G.fr || !t) return;
-    if (t === frDockT()) { SFX.play('deny'); toast('MOVE', 'The core sits on this tower. Lift off first', '#ffb03a', true, 'tip'); return; }
+    if (t === frDockT()) { SFX.play('deny'); toast('MOVE', 'This tower cannot move. The core is docked on it. Lift off first.', '#ffb03a', true, 'tip'); return; }
     if (t.mvT > 0) { SFX.play('deny'); return; }
     const R = G.region, c = new Set(); for (let y = R.y0; y < R.y1; y++) for (let x = R.x0; x < R.x1; x++) if (canBuildAt(x, y)) c.add(tIdx(x, y));
     frEnd(); closePanel();
@@ -21117,7 +21117,7 @@ const UI = (() => {
   function frLandPanelHTML() {
     const P = frSel && frSel.plan;
     const head = `<div class="ph"><div class="pt"><b>Lift Off</b><small>Paused while you choose</small></div><button class="x" data-act="frcancel" aria-label="Cancel">✕</button></div>`;
-    if (!P) return head + `<p class="note">Tap a highlighted tile to land there. A framed tower docks as a second gun: ×${num1(frDockX())} Damage, +${FRONTIER.dockRange} Range. The core's own gun keeps firing.</p>
+    if (!P) return head + `<p class="note">Tap a highlighted tile to land there. A framed tower docks as a second gun: +${Math.round((frDockX() - 1) * 100)}% damage and +${FRONTIER.dockRange} Range. The core's own gun keeps firing.</p>
       <p class="note">Every road swings to the landing spot, and enemies already walking turn toward it. In the air the gun is offline and the shield is down. Flight: about 1 s per ${FRONTIER.flySpd} tiles.</p>
       <div class="pfoot"><button class="btn" data-act="frcancel">Cancel</button></div>`;
     const tot = a => a.reduce((x, y) => x + y, 0), dd = tot(P.after) - tot(P.before);
@@ -21138,7 +21138,7 @@ const UI = (() => {
     const t = frSel && frSel.t; if (!t) return '';
     const fee = frMoveFee(t), d = frSel.dest;
     return `<div class="ph"><div class="pt"><b>Move ${esc(TOWERS[t.type].name)}</b><small>Paused while you choose</small></div><button class="x" data-act="frcancel" aria-label="Cancel">✕</button></div>
-      <p class="note">${d ? 'Tap another tile to compare, or confirm.' : 'Tap an open tile inside the sector.'} It flies over and is offline for ${FRONTIER.moveT} s. ${fee ? `Fee ${fmt(fee)} (${pct(FRONTIER.moveFee)} of what it cost).` : 'Free during the checkpoint.'}</p>
+      <p class="note">${d ? 'Tap another tile to compare, or confirm.' : 'Tap an empty build site inside the sector.'} The tower flies over and is offline for ${FRONTIER.moveT} s. ${fee ? `The fee is ${fmt(fee)} credits (${pct(FRONTIER.moveFee)} of what it cost).` : 'The move is free during the checkpoint.'}</p>
       <div class="pfoot"><button class="btn primary wide" data-act="frmovego" ${d ? costBtn(fee) : 'disabled'}>Move here · ${fmt(fee)}</button><button class="btn" data-act="frcancel">Cancel</button></div>`;
   }
   const relocPrice = () => relocCost() ? `${fmt(RELOCATE_COST)}` : 'Free';
@@ -21150,7 +21150,7 @@ const UI = (() => {
   function relocPanelHTML() {
     const P = G.reloc && G.reloc.plan, cost = relocCost();
     const head = `<div class="ph"><div class="pt"><b>Relocate Core</b><small>${cost ? `${fmt(RELOCATE_COST)} credits` : 'Free · first move this run'}</small></div><button class="x" data-act="rcancel" aria-label="Cancel">✕</button></div>`;
-    if (!P) return head + `<p class="note">Tap a highlighted tile within ${RELOCATE_RADIUS} tiles of the core. Every road re-routes to reach it. Road no lane uses any more becomes buildable ground.</p>
+    if (!P) return head + `<p class="note">Tap a highlighted tile within ${RELOCATE_RADIUS} tiles of the core. Every road re-routes to reach it. A road that no enemy uses any more becomes build sites.</p>
       <p class="note">After the free move, each move costs ${fmt(RELOCATE_COST)} credits.</p>
       <div class="pfoot"><button class="btn" data-act="rcancel">Cancel</button></div>`;
     const tot = a => a.reduce((x, y) => x + y, 0), d = tot(P.after) - tot(P.before);
@@ -21255,7 +21255,7 @@ const UI = (() => {
         if (sellArm !== t) { sellArm = t; SFX.play('ui'); clearTimeout(sellArmT); sellArmT = setTimeout(() => { if (sellArm === t) { sellArm = null; if (panel && panel.t === t) renderPanel(); } }, 3000); renderPanel(); }
         else { sellArm = null; clearTimeout(sellArmT); window.act('sell', t.x, t.y); closePanel(); } }
       else if (act === 'frmove') startMove(t);
-      else if (act === 'oc') { if (!window.act('oc', t.x, t.y, +b.dataset.v)) { SFX.play('deny'); toast('NOT ENOUGH POWER', 'Free some power: lower another Overcharge or sell a tower', '#ff4d6a'); } renderPanel(); updateHud(); }
+      else if (act === 'oc') { if (!window.act('oc', t.x, t.y, +b.dataset.v)) { SFX.play('deny'); toast('NO POWER', 'Lower another Overcharge or sell a tower.', '#ff4d6a'); } renderPanel(); updateHud(); }
       else if (act === 'vet') { if (!window.act('vet', t.x, t.y, +b.dataset.v)) SFX.play('deny'); renderPanel(); }
       return;
     }
@@ -21265,7 +21265,7 @@ const UI = (() => {
         const m = window.act('buy', b.dataset.v);
         if (!m) { SFX.play('deny'); return; }
         const I = MARKET_ITEMS.find(x => x.id === b.dataset.v);
-        if (G.placing === 'beacon') { closePanel(); toast('NODE BEACON', m + '. Tap the core to cancel', '#6ae2ff', true); }
+        if (G.placing === 'beacon') { closePanel(); toast('NODE BEACON', m + '. Tap the core to cancel.', '#6ae2ff', true); }
         else { toast('BLACK MARKET', `${I.name}: ${m}`, I.col); panel.sig = null; liveRefreshPanel(); }
         updateHud(); Save.save();
       }
@@ -21276,7 +21276,7 @@ const UI = (() => {
       else if (act === 'cw') { if (!window.act('core', 'weapon')) SFX.play('deny'); renderPanel(); }
       else if (act === 'cs') { if (!window.act('core', 'shield')) SFX.play('deny'); renderPanel(); }
       else if (act === 'cu') { if (!window.act('core', 'uplink')) SFX.play('deny'); renderPanel(); updateHud(); }
-      else if (act === 'ch') { if (!window.act('core', 'hull')) SFX.play('deny'); else toast('HULL REINFORCED', `LV ${G.core.hLvl}: ${Math.round(G.core.max)} max hull, leaks deal ${HULL.guard * G.core.hLvl}% less`, '#59f0b4', true, 'tip'); renderPanel(); updateHud(); }
+      else if (act === 'ch') { if (!window.act('core', 'hull')) SFX.play('deny'); else toast('HULL REINFORCED', `LV ${G.core.hLvl} · ${Math.round(G.core.max)} max hull · leaks deal −${HULL.guard * G.core.hLvl}% damage`, '#59f0b4', true, 'tip'); renderPanel(); updateHud(); }
       else if (act === 'cr') { if (!window.act('core', 'repair')) SFX.play('deny'); renderPanel(); }
       else if (act === 'crr') { if (!window.act('coreRoll')) SFX.play('deny'); renderPanel(); }
       else if (act === 'od') {
@@ -21284,14 +21284,14 @@ const UI = (() => {
         if (!panel.odArm) { panel.odArm = true; renderPanel(); setTimeout(() => { if (panel && panel.kind === 'core' && panel.odArm) { panel.odArm = false; renderPanel(); } }, 3000); return; }
         panel.odArm = false;
         const r = window.act('od');
-        if (r === 'empty') { SFX.play('deny'); toast('NUKE', 'Nothing to clear yet. Save it for a crowd', '#ff4d6a'); renderPanel(); }
+        if (r === 'empty') { SFX.play('deny'); toast('NUKE', 'No enemies on the field. The Nuke was not used.', '#ff4d6a'); renderPanel(); }
         else if (r !== 'ok') { SFX.play('deny'); renderPanel(); }
         else { closePanel(); toast('NUKE', `${G.stats.odKills} enemies erased`, '#59f0b4'); updateHud(); }
       }
       else if (act === 'reloc') startReloc();
       else if (act === 'frlift') startLift();
       else if (act === 'frtower') { const d = frDockT(); if (d) openTower(d); }
-      else if (act === 'reactor') { if (!window.act('reactor')) SFX.play('deny'); else toast('REACTOR EXPANDED', `Power ${gridUsed()}/${gridCap()} · next ${fmt(reactorCost())}`, '#59f0b4'); renderPanel(); updateHud(); }
+      else if (act === 'reactor') { if (!window.act('reactor')) SFX.play('deny'); else toast('REACTOR EXPANDED', `Power ${gridUsed()}/${gridCap()} · next expansion ${fmt(reactorCost())}`, '#59f0b4'); renderPanel(); updateHud(); }
       return;
     }
     if (panel.kind === 'probe') return probeAction(act, b); // 6.5
@@ -21299,7 +21299,7 @@ const UI = (() => {
       if (act === 'frcancel') { closePanel(); return; }
       if (act === 'frgo' && frSel && frSel.plan) {
         const P = frSel.plan, wasPaused = frSel.paused;
-        if (!window.act('frFly', P.x, P.y)) { SFX.play('deny'); toast('NO ROUTE', 'That spot is no longer open. Pick another', '#ff4d6a', true, 'tip'); frSel.cands = new Set(frCands()); frSel.plan = null; renderPanel(); return; }
+        if (!window.act('frFly', P.x, P.y)) { SFX.play('deny'); toast('NO ROUTE', 'That landing spot is no longer open. Pick another one.', '#ff4d6a', true, 'tip'); frSel.cands = new Set(frCands()); frSel.plan = null; renderPanel(); return; }
         closePanel(); if (!wasPaused && !modalOpen) G.paused = false;
         toast('LIFT OFF', P.secs > 0 ? `Landing in ${num1(P.secs)} s${P.dock ? ` on ${TOWERS[P.dock.type].name}` : ''}. The roads already lead there` : 'Landed', '#59f0b4', true, 'tip');
         updateHud(true); Save.save();
@@ -21322,7 +21322,7 @@ const UI = (() => {
   }
   function startReloc() {
     if (!canRelocate()) { SFX.play('deny'); return; }
-    if (relocCost() && G.credits < relocCost()) { SFX.play('deny'); toast('RELOCATE CORE', `Needs ${fmt(RELOCATE_COST)} credits`, '#ff4d6a'); return; }
+    if (relocCost() && G.credits < relocCost()) { SFX.play('deny'); toast('RELOCATE CORE', `Relocation costs ${fmt(RELOCATE_COST)} credits.`, '#ff4d6a'); return; }
     G.reloc = { cands: new Set(relocCandidates()), plan: null };
     Render.sel = null; G.selCore = false;
     openPanel({ kind: 'reloc', x: G.map.core.x, y: G.map.core.y });
@@ -21337,9 +21337,9 @@ const UI = (() => {
   function openClear(x, y) { const b = bigAt(x, y); Render.sel = { x: b ? b.x : x, y: b ? b.y : y, n: b ? 2 : 1 }; Render.selT = null; G.selCore = false; pick = null; capPeek = null; Render.prev = null; openPanel({ kind: 'clear', x, y }); }
   function clearPanelHTML() { const P = panel; if (!canClear(P.x, P.y)) return '';
     const b = bigAt(P.x, P.y), N = FIELD_NAMES[Render.zone] || FIELD_NAMES._, name = b ? N.big : N.small[G.map.deco[tIdx(P.x, P.y)] % 2], c = clearCost(P.x, P.y), n = b ? 4 : 1, w = Math.max(1, G.wave || 1), nx = Math.max(5, Math.round((FIELD36.base + FIELD36.k * (w + 1) * (w + 1)) * (b ? 1 : FIELD36.small) / 5) * 5);
-    return `<div class="ph"><div class="pt"><b>${esc(name)}</b><small>Blocks ${n} build site${n > 1 ? 's' : ''}</small></div><button class="x" data-act="close" aria-label="Close">✕</button></div>` +
-      `<div class="pbody"><p class="note">Clear it and you can build ${n > 1 ? 'on its ' + n + ' build sites' : 'here'}. The price rises each wave: ${fmt(nx)} after this one.</p></div>` +
-      `<div class="pfoot"><button class="btn primary wide" data-act="fclear" ${costBtn(c)}>Clear · ${fmt(c)}<small>Opens ${n} build site${n > 1 ? 's' : ''}</small></button></div>`; }
+    return `<div class="ph"><div class="pt"><b>${esc(name)}</b></div><button class="x" data-act="close" aria-label="Close">✕</button></div>` +
+      `<div class="pbody"><p class="note">Blocks ${n} build site${n > 1 ? 's' : ''}<br>Clear ${fmt(c)} · +${fmt(nx - c)} next wave</p></div>` +
+      `<div class="pfoot"><button class="btn primary wide" data-act="fclear" ${costBtn(c)}>Clear · ${fmt(c)}</button></div>`; }
   function openBuild(x, y) {
     Render.sel = { x, y }; Render.selT = null; G.selCore = false;
     pick = null; capPeek = null; Render.prev = null;
@@ -21488,22 +21488,22 @@ const UI = (() => {
     }
     let tx = Math.floor(p.x), ty = Math.floor(p.y);
     if (G.placing === 'beacon') {
-      if (tx === G.map.core.x && ty === G.map.core.y) { window.act('beaconCancel'); SFX.play('sell', {}); toast('NODE BEACON', 'Canceled and refunded', '#6ae2ff', true); updateHud(); return; }
-      if (window.act('beacon', tx, ty)) { SFX.play('ui'); toast('POWER NODE PLANTED', 'Towers built here draw no power and hit harder', '#6ae2ff'); updateHud(); }
-      else { SFX.play('deny'); toast('NODE BEACON', 'Needs an empty build site inside the sector. Tap the core to cancel', '#ff4d6a', true); }
+      if (tx === G.map.core.x && ty === G.map.core.y) { window.act('beaconCancel'); SFX.play('sell', {}); toast('NODE BEACON', 'The Node Beacon was canceled. Your credits are back.', '#6ae2ff', true); updateHud(); return; }
+      if (window.act('beacon', tx, ty)) { SFX.play('ui'); toast('POWER NODE PLANTED', `A tower built here uses no power. It gets +${Math.round((NODE_TOWER.dmg - 1) * 100)}% damage and +${Math.round((NODE_TOWER.range - 1) * 100)}% Range.`, '#6ae2ff'); updateHud(); }
+      else { SFX.play('deny'); toast('NODE BEACON', 'The Node Beacon needs an empty build site inside the sector. Tap the core to cancel.', '#ff4d6a', true); }
       return;
     }
     if (frSel) { // Frontier picker: a landing spot (preview) or a tower's new tile
       const i = tIdx(tx, ty);
-      if (!frSel.cands.has(i)) { SFX.play('deny'); if (frSel.kind === 'move' && frNearWorm(tx, ty)) { Render.flashWorm(); toast('TOO CLOSE', `No towers within ${frWormR()} tiles of a wormhole`, '#ff4d6a', true, 'tip'); } return; }
-      if (frSel.kind === 'land') { const P = frPlan(tx, ty); if (!P) { const Q = planRelocation(tx, ty, true); SFX.play('deny'); toast('NO ROUTE', Q ? `Too close: a road from a wormhole would be under ${FRONTIER.minRoad} tiles` : 'A road cannot reach that tile', '#ff4d6a', true, 'tip'); return; } frSel.plan = P; }
+      if (!frSel.cands.has(i)) { SFX.play('deny'); if (frSel.kind === 'move' && frNearWorm(tx, ty)) { Render.flashWorm(); toast('TOO CLOSE', `Nothing can be built within ${frWormR()} tiles of a wormhole.`, '#ff4d6a', true, 'tip'); } return; }
+      if (frSel.kind === 'land') { const P = frPlan(tx, ty); if (!P) { const Q = planRelocation(tx, ty, true); SFX.play('deny'); toast('NO ROUTE', Q ? `That tile is too close. A road from a wormhole must be at least ${FRONTIER.minRoad} tiles long.` : 'A road cannot reach that tile.', '#ff4d6a', true, 'tip'); return; } frSel.plan = P; }
       else frSel.dest = { x: tx, y: ty };
       SFX.play('ui'); Render.sel = { x: tx, y: ty }; renderPanel(); return;
     }
     if (G.reloc) {
       if (!G.reloc.cands.has(tIdx(tx, ty))) { SFX.play('deny'); return; }
       const P = planRelocation(tx, ty);
-      if (!P) { SFX.play('deny'); toast('NO ROUTE', 'A road cannot reach that tile', '#ff4d6a'); return; }
+      if (!P) { SFX.play('deny'); toast('NO ROUTE', 'A road cannot reach that tile.', '#ff4d6a'); return; }
       SFX.play('ui'); G.reloc.plan = P; Render.sel = { x: tx, y: ty }; renderPanel(); return;
     }
     const ps = pirateAt(p); if (ps) { SFX.play('ui'); if (panel && panel.kind === 'pirate' && panel.P === ps) { closePanel(); return; } openPirate(ps); return; } // rules 34: a delivery ship (the crate under it still takes its own tap)
@@ -21527,7 +21527,7 @@ const UI = (() => {
     if (t) return openTower(t);
     if (canBuildAt(tx, ty)) return openBuild(tx, ty);
     if (canClear(tx, ty)) return openClear(tx, ty); // rules 36: a field object: offer to clear it
-    if (G.fr && frNearWorm(tx, ty) && G.map.tiles[tIdx(tx, ty)] === 0 && !G.towerAt[tIdx(tx, ty)]) { SFX.play('deny'); Render.flashWorm(); toast('TOO CLOSE', `No building within ${frWormR()} tiles of a wormhole`, '#ff4d6a', true, 'tip'); }
+    if (G.fr && frNearWorm(tx, ty) && G.map.tiles[tIdx(tx, ty)] === 0 && !G.towerAt[tIdx(tx, ty)]) { SFX.play('deny'); Render.flashWorm(); toast('TOO CLOSE', `Nothing can be built within ${frWormR()} tiles of a wormhole.`, '#ff4d6a', true, 'tip'); }
     closePanel();
   }
   function canvasWheel(e) {
@@ -21801,7 +21801,7 @@ const UI = (() => {
     const r = await fbPost(p);
     if (!fb) return;
     fb.busy = false;
-    if (r === false) { if (modalOpen === 'feedback') openFeedback(); toast('NOT SENT', 'The feedback inbox could not take it. Please try again later.', '#ff4d6a', true); return; }
+    if (r === false) { if (modalOpen === 'feedback') openFeedback(); toast('NOT SENT', 'The feedback was not sent. Try again later.', '#ff4d6a', true); return; }
     fbCount(true);
     if (r === null) fbKeep(p);
     const was = modalOpen === 'feedback'; fb.text = ''; if (was) fbBack(); fb = null;
@@ -21824,7 +21824,7 @@ const UI = (() => {
   function copyText(txt, onDone) {
     const done = onDone || (() => toast('LOG COPIED', `${Math.round(txt.length / 1024)} KB · ready to paste`, '#59f0b4', true));
     const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
-      if (ok) done(); else if (onDone) askText({ title: 'Copy This Code', value: txt, multiline: true, readOnly: true, ok: 'Done', onDone: () => {} }); else toast('COPY FAILED', 'Use Save log instead', '#ff4d6a', true); };
+      if (ok) done(); else if (onDone) askText({ title: 'Copy This Code', value: txt, multiline: true, readOnly: true, ok: 'Done', onDone: () => {} }); else toast('COPY FAILED', 'The log was not copied. Use Save log instead.', '#ff4d6a', true); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
   }
   // v5.5.10 typing on a phone: a panel pinned to the part of the screen the keyboard leaves visible. The game is a fixed,
@@ -22015,10 +22015,10 @@ const UI = (() => {
   function shareRun() {
     if (!G) return;
     let f = shareCache && shareCache.g === G ? shareCache.file : null;
-    try { if (!f) f = shareFile(shareData()); } catch (e) { toast('SHARE', 'The image could not be made on this device', '#ff4d6a', true, 'tip'); return; }
+    try { if (!f) f = shareFile(shareData()); } catch (e) { toast('SHARE', 'The image could not be made on this device.', '#ff4d6a', true, 'tip'); return; }
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(() => {}); return; } } catch (e) {}
     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    toast('SHARE CARD SAVED', 'The image is in your downloads', '#59f0b4', true, 'tip');
+    toast('SHARE CARD SAVED', 'The image is in your downloads.', '#59f0b4', true, 'tip');
   }
   function openNews() {
     const N = WHATS_NEW;
@@ -22047,7 +22047,7 @@ const UI = (() => {
   function showOnMap(t) { openTower(t); const p = Render.tileToScreen(t.cx, t.cy), L = Render.layout; Render.panBy(L.W / 2 - p.x, L.H / 2 - p.y); updateZoomBtn(); }
   function openVets() {
     const rd = vetsReady();
-    if (!rd.length) { closeModal(); Render.sel = null; if (G && !G.over) G.paused = false; if (vetFlow.n) toast('VETERANS', `${vetFlow.n} pick${vetFlow.n === 1 ? '' : 's'} made. Every tower is up to date`, '#ffe14d', true, 'tip'); vetFlow.n = 0; return; }
+    if (!rd.length) { closeModal(); Render.sel = null; if (G && !G.over) G.paused = false; if (vetFlow.n) toast('VETERANS', `${vetFlow.n} pick${vetFlow.n === 1 ? '' : 's'} made. Every tower is up to date.`, '#ffe14d', true, 'tip'); vetFlow.n = 0; return; }
     vetFlow.ix = ((vetFlow.ix % rd.length) + rd.length) % rd.length;
     const t = rd[vetFlow.ix], asc = !(t.pending > 0) && t.ascPend > 0, grow = !(t.pending > 0) && !asc && t.grow > 0, o = grow ? [] : asc ? ascOffer(t) || [] : vetOffer(t), left = rd.reduce((a, x) => a + (x.pending || 0) + (x.ascPend > 0 ? 1 : 0) + (x.grow > 0 ? 1 : 0), 0);
     closePanel(); G.paused = true;
@@ -22233,8 +22233,8 @@ const UI = (() => {
     const d = document, el = d.documentElement;
     try {
       if (fsOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
-      else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.then) r.then(() => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => toast('FULL SCREEN', 'Not supported here', '#ff4d6a', 1)); }
-    } catch (e) { toast('FULL SCREEN', 'Not supported here', '#ff4d6a', 1); }
+      else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.then) r.then(() => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => toast('FULL SCREEN', 'This device does not support full screen.', '#ff4d6a', 1)); }
+    } catch (e) { toast('FULL SCREEN', 'This device does not support full screen.', '#ff4d6a', 1); }
     setTimeout(openSettings, 300);
   }
   function saveCode() {
@@ -22622,7 +22622,7 @@ const UI = (() => {
       ['Composed tracks', 'A composed track always plays every part you wrote. Energy shapes the radio’s tracks, not yours.'],
       ['Boss themes', 'A boss theme never plays below Groove. Energy pushes it higher. Each boss phase adds more.'],
       ['Mute to compare', 'A muted part comes back at its old level, so muting is quicker than dragging a fader down and back.'],
-      ['Favorite after mixing', 'A favorite saves this whole panel. Set the mix first, then press the heart.'],
+      ['Favorite after mixing', 'A favorite saves this whole panel. Set the mix first, then tap the heart.'],
     ], recipes: [
       ['Focus', 'Ambient and Lo-fi only, Energy at Chill, Reverb and Tape & Vinyl right of middle.'],
       ['Tension', 'Techno, Trance and DnB only, Energy at Peak, Echo down. Boss waves hit hardest.'],
@@ -22739,7 +22739,7 @@ const UI = (() => {
         if (stInCompose) { // the bar is about your track, never the radio
           const G1 = dr && M.GENRES[dr.genre], md = dr && (M.MOODS.find(m => m[0] === dr.mode) || [0, ''])[1];
           $('#stName').textContent = dr ? dr.name : 'New track';
-          $('#stGen').textContent = dr ? `Your track · ${M.held ? 'stopped: press play' : 'playing'}` : 'Pick a style to begin';
+          $('#stGen').textContent = dr ? `Your track · ${M.held ? 'stopped: tap play' : 'playing'}` : 'Pick a style to begin';
           $('#stKey').textContent = dr ? `${(G1.short || G1.name)} · ${M.NOTE[dr.key % 12]} ${md} · ${dr.bpm} BPM` : 'The radio is off while you compose';
           const cb = $('#cpPlayB'); if (cb) { cb.textContent = M.held ? 'Play' : 'Stop'; cb.classList.toggle('primary', M.held); }
         } else { $('#stName').textContent = p.name; $('#stGen').textContent = p.genreName + ' · ' + p.flavName + (p.sound ? ' · ' + p.sound : '') + (p.place ? ' · ' + p.place : '') + (p.comp ? ' · composed' : ''); }
@@ -22770,7 +22770,7 @@ const UI = (() => {
   const codeCache = new Map(); const codeKey = f => JSON.stringify([f.seed, f.genre, f.flav, f.name, f.comp || 0, f.snd || 0]);
   const warmCode = f => { const k = codeKey(f); if (!codeCache.has(k)) { codeCache.set(k, null); trackCode(f).then(c => codeCache.set(k, c)); } };
   function shareTrack(f) {
-    const tell = () => toast('TRACK CODE COPIED', `Send it to a friend: Music Studio › Paste a code plays ${f.name} for them`, '#ff5fa8', true, 'tip');
+    const tell = () => toast('TRACK CODE COPIED', `Send it to a friend. In the Music Studio, Paste a code plays ${f.name} for them.`, '#ff5fa8', true, 'tip');
     const c0 = codeCache.get(codeKey(f)); if (c0) { copyText(c0, tell); return; }
     trackCode(f).then(c => { codeCache.set(codeKey(f), c); copyText(c, tell); });
   }
@@ -22791,7 +22791,7 @@ const UI = (() => {
         const g = b.dataset.v; if (c.journey) { c.journey = false; c.genres = [g]; } // Nov 28: with Journey on, tapping a genre picks that genre alone (no genre was lit)
         else if (c.genres.includes(g)) { if (c.genres.length > 1) c.genres = c.genres.filter(x => x !== g); else { stPlayNow({ genre: g }); openStudio(); return true; } } /* Dec 3 prune: the play arrow is gone; a tap on the only genre plays a new track of it */
         else c.genres = M.GENRES[g].space ? [g] : c.genres.concat([g]); // Dec 8: Space plays alone when you pick it (Nic: "disable boss and other music since the long tracks will be playing"); a tap on another genre after that adds it
-        if (M.GENRES[g].space && c.genres.includes(g)) toast('SPACE', 'Best on headphones. A track runs about 8 minutes. Boss themes stay off while it plays', M.GENRES[g].col, true, 'tip');
+        if (M.GENRES[g].space && c.genres.includes(g)) toast('SPACE', 'Space sounds best on headphones. A track runs about 8 minutes. Boss themes stay off while it plays.', M.GENRES[g].col, true, 'tip');
         M.apply(); studioSave();
         // a newly picked genre should be heard right away
         if (c.genres.includes(g) && M.piece && M.piece.genre !== g) stPlayNow({ genre: g });
@@ -22802,7 +22802,7 @@ const UI = (() => {
       case 'stBossT': { c.bossThemes = c.bossThemes === false; studioSave(); openStudio(); return true; }
       case 'stEqC': stEqC = true; SFX.play('ui'); openStudio(); return true;
       case 'stEqP': { const P = ST_EQP.find(x => x[0] === b.dataset.v); if (P) { stEqC = false; SFX.setEQ(P[2]); PROF.settings.eq = SFX.eq; Save.save(); SFX.play('ui'); openStudio(); } return true; }
-      case 'stMixReset': { studioTouch(); for (const [k] of ST_CH) c.mix[k] = 1; c.mix.drums = 1; c.mute = {}; SFX.music.solo = null; SFX.music.apply(); studioSave(); SFX.play('ui'); openStudio(); toast('MIXER RESET', 'Every part at 100, nothing muted', '#ffb238'); return true; } /* Dec 3 (Nic): one tap back to the defaults; the kept track keeps its stored sound until Save sound */
+      case 'stMixReset': { studioTouch(); for (const [k] of ST_CH) c.mix[k] = 1; c.mix.drums = 1; c.mute = {}; SFX.music.solo = null; SFX.music.apply(); studioSave(); SFX.play('ui'); openStudio(); toast('MIXER RESET', 'Every part is at 100. Nothing is muted.', '#ffb238'); return true; } /* Dec 3 (Nic): one tap back to the defaults; the kept track keeps its stored sound until Save sound */
       case 'stResave': { const f = M.resave(); if (f) { studioSave(); toast('MIX SAVED', f.name + ' · mixer, mutes, Energy and effects', '#ff5fa8'); } return true; }
       case 'stMute': if (stSoloed) { stSoloed = false; return true; } studioTouch(); c.mute[b.dataset.v] = !c.mute[b.dataset.v]; b.classList.toggle('m', !!c.mute[b.dataset.v]); M.apply(); studioSave(); return true;
       case 'stSkip': stPlayNow(); SFX.play('ui'); return true;
@@ -22810,7 +22810,7 @@ const UI = (() => {
       case 'stPause': if (stInCompose) { cpPlay(M.held); return true; } M.setPaused(!M.paused); return true;
       case 'stRepeat': M.repeat = !M.repeat; toast(M.repeat ? 'REPEAT ON' : 'REPEAT OFF', M.repeat ? 'This piece plays again when it ends' : 'A new piece follows this one', '#ff5fa8'); return true;
       case 'stKeep': {
-        if (M.isSaved()) { M.unsave(); toast('REMOVED', 'Taken out of My Tracks', '#ff5fa8'); }
+        if (M.isSaved()) { M.unsave(); toast('REMOVED', 'The track was removed from My Tracks.', '#ff5fa8'); }
         else { const f = M.save(); if (f) toast('FAVORITE', f.name + ' · with your mix', '#ff5fa8'); }
         studioSave(); if (stTab === 'listen') openStudio(); return true;
       }
@@ -22820,16 +22820,16 @@ const UI = (() => {
       case 'stShare': { const f = c.favs[+b.dataset.v]; if (f) shareTrack(f); return true; }
       case 'stShareNow': { const t = M.track; if (t) shareTrack(t); return true; }
       case 'stPaste': pasteCode('Paste a track code', v => readTrackCode(v).then(f => {
-        if (!f) { toast('TRACK CODE', /^HUNT/.test(v) ? 'That is a hunt code: Daily Hunt › Watch a code' : 'That code could not be read', '#ff4d6a', true, 'tip'); return; }
+        if (!f) { toast('TRACK CODE', /^HUNT/.test(v) ? 'That is a hunt code. Open it in Daily Hunt › Watch a code.' : 'That code could not be read.', '#ff4d6a', true, 'tip'); return; }
         const t = M.addTrack(f); if (t) { studioSave(); stPlayNow(t); toast('TRACK ADDED', t.name + ' · playing now', '#ff5fa8'); openStudio(); } })); return true;
-      case 'stCodeGo': { const v = ($('#stCode') || {}).value || ''; readTrackCode(v).then(f => { if (!f) { toast('TRACK CODE', 'That code could not be read', '#ff4d6a', true, 'tip'); return; } const t = M.addTrack(f); if (t) { stPaste = false; studioSave(); stPlayNow(t); toast('TRACK ADDED', t.name + ' · playing now', '#ff5fa8'); openStudio(); } }); return true; }
+      case 'stCodeGo': { const v = ($('#stCode') || {}).value || ''; readTrackCode(v).then(f => { if (!f) { toast('TRACK CODE', 'That code could not be read.', '#ff4d6a', true, 'tip'); return; } const t = M.addTrack(f); if (t) { stPaste = false; studioSave(); stPlayNow(t); toast('TRACK ADDED', t.name + ' · playing now', '#ff5fa8'); openStudio(); } }); return true; }
       case 'stEditT': { const f = c.favs[+b.dataset.v]; if (f && f.comp) { c.draft = Object.assign(JSON.parse(JSON.stringify(f.comp)), { name: f.name }); stTab = 'compose'; studioSave(); M.editing = true; M.compose(c.draft); openStudio(); } return true; }
       case 'stFavOnly': studioTouch(); c.favOnly = !c.favOnly; studioSave(); if (c.favOnly) stPlayNow(); openStudio(); return true;
-      case 'stReset': { const keepK = { favs: c.favs, calmBpm: c.calmBpm, draft: c.draft, composer: c.composer, length: c.length, bossThemes: c.bossThemes }; M.setConfig(keepK); PROF.settings.studio = M.config; studioSave(); stPlayNow(); stHelp = null; openStudio(); toast('STUDIO RESET', 'Journey, every genre, the default sound', '#ffb238'); return true; }
+      case 'stReset': { const keepK = { favs: c.favs, calmBpm: c.calmBpm, draft: c.draft, composer: c.composer, length: c.length, bossThemes: c.bossThemes }; M.setConfig(keepK); PROF.settings.studio = M.config; studioSave(); stPlayNow(); stHelp = null; openStudio(); toast('STUDIO RESET', 'The Studio is back to Journey, every genre and the default sound.', '#ffb238'); return true; }
       case 'stViz': { // the hidden door: five taps on the visualizer
         if (c.composer) return true;
         const now = performance.now(); stTaps = stTaps.filter(t => now - t < 2500); stTaps.push(now);
-        if (stTaps.length >= 5) { stTaps = []; c.composer = true; studioSave(); SFX.play('levelup'); toast('COMPOSER UNLOCKED', 'A new tab in the Music Studio: build your own track', '#ff5fa8', true, 'alert'); stTab = 'compose'; openStudio(); }
+        if (stTaps.length >= 5) { stTaps = []; c.composer = true; studioSave(); SFX.play('levelup'); toast('COMPOSER UNLOCKED', 'The Music Studio has a new tab. Build your own track there.', '#ff5fa8', true, 'alert'); stTab = 'compose'; openStudio(); }
         return true;
       }
       // ---- composer ----
@@ -22871,7 +22871,7 @@ const UI = (() => {
       case 'cpDice': { const d = c.draft; if (d && d.melAbs) { d.mel = cpRollFixed(); if (d.lead === 'none') d.lead = 'bell'; SFX.play('ui'); cpApply(true); return true; } if (d) { d.mel = null; d.melSeed = (Math.random() * 4294967296) >>> 0; if (d.lead === 'none') d.lead = 'bell'; SFX.play('ui'); cpApply(true); } return true; }
       case 'cpMelClr': { const d = c.draft; if (d) { d.mel = []; cpApply(true); } return true; }
       case 'stClose': { stHelp = null; cancelAnimationFrame(studioRaf); if (stInCompose) { stInCompose = false; leaveCompose(); } M.editing = false; const back = studioBack; studioBack = null; stEdit = -1; stPaste = false; closeModal();
-        if (M.paused) toast('MUSIC PAUSED', 'Press play in the Music Studio to bring it back', '#ff5fa8');
+        if (M.paused) toast('MUSIC PAUSED', 'Tap play in the Music Studio to resume it.', '#ff5fa8');
         if (back === 'settings') { if (G && !G.over && screen === 'game') modalFrom = 'pause'; openSettings(); }
         else if (back === 'pause' && G && !G.over && screen === 'game') openPause();
         else if (G && !G.over && screen === 'game') G.paused = false;
@@ -22981,7 +22981,7 @@ const UI = (() => {
         ['Black Market', `In the Exchange (tap Score). A pirate trader stocks ${MARKET.slots} items, restocked every ${MARKET.refresh} waves. Prices rise with the wave, and each item sells once per stock.`],
         ['Node Beacon', 'Black Market item: tap an empty build site and it becomes a Power Node. Two per run.'], ['Boss Bribe', 'Black Market item: the next boss arrives at 70% health.'],
         ['Stolen Blueprint', 'Black Market item: your next locked tower is unlocked for the rest of this run.'],
-        ['Lift Off', `The core flies to any open tile in the sector, or onto an attack tower (docking). Every road re-routes to the landing spot and enemies already walking turn toward it. Gun offline and shield down in the air; ${FRONTIER.cd} waves to recharge after landing (Uplink shortens it).`],
+        ['Lift Off', `The core flies to any empty build site in the sector, or onto an attack tower (docking). Every road re-routes to the landing spot and enemies already walking turn toward it. Gun offline and shield down in the air; ${FRONTIER.cd} waves to recharge after landing (Uplink shortens it).`],
         ['Docking', `The landed core docks the attack tower under it as a second gun: its element, affixes, spec, perks and Technique, at ×${FRONTIER.dockDmg} Damage and +${FRONTIER.dockRange} Range. The core's own gun keeps firing. Support towers can't be docked.`],
         ['Core Link', `A green line from the landed core to one of its ${FRONTIER.links} nearest attack towers within ${FRONTIER.linkR} tiles: +${pct(FRONTIER.linkDmg)} Damage and Rate for the tower, +${pct(FRONTIER.linkCore)} Damage for the core.`],
         ['No-Build Zone', `The ground within ${frWormR()} tiles of a wormhole: no towers, so the swarm is seen before it is shot.`], ['Cash In', 'Trade credits for score. Rate: 3 × (1 + 10% per wave), before multipliers.'],
@@ -23247,8 +23247,8 @@ const UI = (() => {
           break;
         }
         launch(); break; }
-      case 'briefDaily': closeModal(); if (PROF.runSnap) { toast('RUN IN PROGRESS', 'Finish or end your current run first', '#ffb03a', true, 'tip'); break; } openSetup(); setup.mode = 'daily'; renderSetup(); break;
-      case 'dailyLocked': toast('DAILY HUNT', `Opens when you reach Wave ${DAILY_WAVE} in a run. Your best is Wave ${PROF.bestWave || 0}.`, '#b86cff', true, 'tip'); break;
+      case 'briefDaily': closeModal(); if (PROF.runSnap) { toast('RUN IN PROGRESS', 'Finish or end your current run first.', '#ffb03a', true, 'tip'); break; } openSetup(); setup.mode = 'daily'; renderSetup(); break;
+      case 'dailyLocked': toast('DAILY HUNT', `The Daily Hunt opens when you reach Wave ${DAILY_WAVE} in a run. Your best is Wave ${PROF.bestWave || 0}.`, '#b86cff', true, 'tip'); break;
       case 'mode': if (b.dataset.v === 'daily' && !dailyOpen()) break; setup.mode = b.dataset.v; if (setup.mode !== 'daily') rerollMap(); renderSetup(); break;
       case 'resume': closeModal(); G.paused = false; break;
       case 'help': if (modalOpen === 'pause') modalFrom = 'pause'; openHelp(); break;
@@ -23279,15 +23279,15 @@ const UI = (() => {
       case 'huntBuild': closeModal(); Tree.open('hunt'); break;
       case 'dailyBuild': closeModal(); Tree.open('today'); break; // 6.7: today's build, read-only
       case 'huntWatch': { const d = PROF.daily; if (d && d.rec) watchRun(d.rec, `Your Daily Hunt · ${d.date}`); break; }
-      case 'huntCode': { const d = PROF.daily, tell = () => toast('HUNT CODE COPIED', 'Paste it to a friend: they can watch your exact run', '#59f0b4', true, 'tip'); if (huntCodeCache) copyText(huntCodeCache, tell); else if (d && d.rec) huntCode(d.rec).then(c => { huntCodeCache = c; copyText(c, tell); }); break; }
-      case 'huntPaste': pasteCode('Paste a hunt code', v => readHuntCode(v).then(rec => { if (!rec) { toast('HUNT CODE', /^TRACK/.test(v) ? 'That is a track code: Music Studio › Paste a code' : 'That code could not be read', '#ff4d6a', true, 'tip'); return; } watchRun(rec, `Hunt code · ${rec.opts && rec.opts.daily ? rec.opts.daily.date : ''}`); })); break;
-      case 'huntPasteGo': { const v = ($('#huntIn') || {}).value || ''; readHuntCode(v).then(rec => { if (!rec) { toast('HUNT CODE', 'That code could not be read', '#ff4d6a', true, 'tip'); return; } watchRun(rec, `Hunt code · ${rec.opts && rec.opts.daily ? rec.opts.daily.date : ''}`); }); break; }
+      case 'huntCode': { const d = PROF.daily, tell = () => toast('HUNT CODE COPIED', 'Send it to a friend. They can watch your exact run.', '#59f0b4', true, 'tip'); if (huntCodeCache) copyText(huntCodeCache, tell); else if (d && d.rec) huntCode(d.rec).then(c => { huntCodeCache = c; copyText(c, tell); }); break; }
+      case 'huntPaste': pasteCode('Paste a hunt code', v => readHuntCode(v).then(rec => { if (!rec) { toast('HUNT CODE', /^TRACK/.test(v) ? 'That is a track code. Open it in Music Studio › Paste a code.' : 'That code could not be read.', '#ff4d6a', true, 'tip'); return; } watchRun(rec, `Hunt code · ${rec.opts && rec.opts.daily ? rec.opts.daily.date : ''}`); })); break;
+      case 'huntPasteGo': { const v = ($('#huntIn') || {}).value || ''; readHuntCode(v).then(rec => { if (!rec) { toast('HUNT CODE', 'That code could not be read.', '#ff4d6a', true, 'tip'); return; } watchRun(rec, `Hunt code · ${rec.opts && rec.opts.daily ? rec.opts.daily.date : ''}`); }); break; }
       case 'watchEnd': endWatch(); break;
       case 'boon': { const o = G.draft && G.draft[+b.dataset.v]; if (!o) { closeModal(); break; } window.act('boon', +b.dataset.v); closeModal(); SFX.play('pick'); if (!o.twist) toast('BOON', o.name, '#59f0b4'); renderPanel(); break; }
       case 'anom': { const A = anomInfo((G.anomOffers || []).find(o => o === b.dataset.v || (o && o.id === b.dataset.v))); if (!A) { closeModal(); break; } window.act('anom', b.dataset.v); closeModal(); SFX.play('pick'); G.paused = false; toast('ANOMALY', A.name, '#b86cff'); Render.fx('nova', {}); renderPanel(); Save.save(); break; }
       case 'stab': { window.act('stab'); closeModal(); G.paused = false; toast('STABILIZED', `Score multiplier ×${G.scoreMult.toFixed(2)}`, '#59f0b4'); break; }
       case 'hangar': closeModal(); G = null; show('hangar'); renderHangar(); SFX.music.setIntensity(0.15); break;
-      case 'again': closeModal(); G = null; show('hangar'); renderHangar(); if (PROF.runSnap) toast('YOUR RUN IS SAVED', 'Tap Resume to carry on where you left off', '#59f0b4', true, 'tip'); else openSetup(); break; // 6.0: after Training, a saved run comes first
+      case 'again': closeModal(); G = null; show('hangar'); renderHangar(); if (PROF.runSnap) toast('RUN SAVED', 'Tap Resume to continue.', '#59f0b4', true, 'tip'); else openSetup(); break; // 6.0: after Training, a saved run comes first
       case 'web': closeModal(); G = null; show('hangar'); renderHangar(); Tree.open(); break;
       case 'fs': toggleFs(); break;
       case 'newsDone': PROF.seenVer = VERSION; Save.save(); closeModal(); break;
@@ -23314,7 +23314,7 @@ const UI = (() => {
       case 'strack': PROF.settings.soundtrack = b.dataset.v; SFX.setSoundtrack(b.dataset.v); Save.save(); openSettings(); break;
       case 'xcopy': openTransfer('copy'); break;
       case 'xpaste': openTransfer('paste'); break;
-      case 'xclip': { const ta = $('#xcode'); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => toast('COPIED', 'Save code copied', '#59f0b4', 1)).catch(() => { if (!ok) toast('COPY FAILED', 'Select the code and copy it manually', '#ffb03a', 1); }); else if (ok) toast('COPIED', 'Save code copied', '#59f0b4', 1); break; }
+      case 'xclip': { const ta = $('#xcode'); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => toast('COPIED', 'The save code was copied.', '#59f0b4', 1)).catch(() => { if (!ok) toast('COPY FAILED', 'Select the code and copy it manually.', '#ffb03a', 1); }); else if (ok) toast('COPIED', 'The save code was copied.', '#59f0b4', 1); break; }
       case 'xload': {
         const raw = ($('#xcode').value || '').trim();
         try {
@@ -23324,7 +23324,7 @@ const UI = (() => {
           SFX.setVolumes(PROF.settings.sfx, PROF.settings.music); SFX.uiFrom(PROF.settings); SFX.setMono(!!PROF.settings.mono); SFX.setEQ(PROF.settings.eq); silentApply();
   SFX.setSoundtrack(PROF.settings.soundtrack || 'ec'); SFX.music.setConfig(studioMig(PROF.settings.studio)); PROF.settings.studio = SFX.music.config; SFX.music.setBaseBpm(PROF.settings.bpm || 72);
           toast('SAVE IMPORTED', `Level ${profLevel().level} · Best Wave ${PROF.bestWave || 0}`, '#59f0b4');
-        } catch (e) { toast('INVALID CODE', 'Make sure the full code was pasted', '#ff4d6a', 1); }
+        } catch (e) { toast('INVALID CODE', 'The code could not be read. Paste the full code.', '#ff4d6a', 1); }
         break;
       }
       case 'hud': PROF.settings.hud = b.dataset.v; Save.save(); openSettings(); break;
@@ -23344,7 +23344,7 @@ const UI = (() => {
       case 'mono': PROF.settings.mono = !PROF.settings.mono; SFX.setMono(PROF.settings.mono); Save.save(); openSettings(); break;
       case 'bossMus': { const c = SFX.music.config; c.bossThemes = c.bossThemes === false; if (!c.bossThemes) SFX.music.setBoss(null, 0, false); PROF.settings.studio = c; Save.save(); openSettings(); break; } // 6.5.2: also in Settings › Sound (Nic)
       case 'shake': PROF.settings.shake = !PROF.settings.shake; Render.shakeOn = PROF.settings.shake; Save.save(); openSettings(); break;
-      case 'wipe': if (!confirmReset) { confirmReset = true; openSettings(); return; } PROF = defaultProfile(); Save.save(); closeModal(); renderHangar(); toast('PROGRESS RESET', 'All progress erased', '#ff4d6a'); break;
+      case 'wipe': if (!confirmReset) { confirmReset = true; openSettings(); return; } PROF = defaultProfile(); Save.save(); closeModal(); renderHangar(); toast('PROGRESS RESET', 'All progress was erased.', '#ff4d6a'); break;
     }
   }
 
@@ -23371,12 +23371,12 @@ const UI = (() => {
       const free = gridFree(), T = topTower();
       if (free >= 1 && T && canOvercharge(T) && (T.oc || 0) < ocMax()) {
         const n = Math.min(ocMax(), (T.oc || 0) + free);
-        if (window.act('oc', T.x, T.y, n)) { openTower(T); toast('OVERCHARGED', `${TOWERS[T.type].name}${T.name ? ` "${T.name}"` : ''} +${n}: spare power put to work. Change it any time in the tower panel`, '#59f0b4'); updateHud(); return; }
+        if (window.act('oc', T.x, T.y, n)) { openTower(T); toast('OVERCHARGED', `${TOWERS[T.type].name}${T.name ? ` "${T.name}"` : ''} has Overcharge +${n}. You can change it at any time in the tower panel.`, '#59f0b4'); updateHud(); return; }
       }
-      if (free >= 1) toast('SPARE POWER', `${free} unused. Tap a tower and raise its Overcharge: +${Math.round(OVERCHARGE.dmg * 100)}% Damage per point`, '#59f0b4');
-      else toast('POWER', `Every tower draws 1 power; Overcharge draws more. Capacity grows 1 every ${GRID.perWaves} waves, or expand the reactor from the core panel`, '#59f0b4');
+      if (free >= 1) toast('SPARE POWER', `${free} power is unused. Tap a tower and raise its Overcharge: +${Math.round(OVERCHARGE.dmg * 100)}% damage for each 1 power.`, '#59f0b4');
+      else toast('POWER', `Each tower uses 1 power, and Overcharge uses more. You get 1 more power every ${GRID.perWaves} waves. You can also expand the reactor from the core panel.`, '#59f0b4');
     };
-    $('#bCash').onclick = () => { SFX.play('ui'); if (!G || G.over) return; if (marketShut()) { toast('EXCHANGE', 'The Black Market and Cash In open at Wave 10. Score comes from kills', '#8a8fa8', true, 'tip'); return; } if (panel && panel.kind === 'cash') closePanel(); else { closePanel(); openPanel({ kind: 'cash', x: 0, y: 0 }); } updateHud(); };
+    $('#bCash').onclick = () => { SFX.play('ui'); if (!G || G.over) return; if (marketShut()) { toast('EXCHANGE', 'The Black Market and Cash In open at Wave 10. Score comes from kills.', '#8a8fa8', true, 'tip'); return; } if (panel && panel.kind === 'cash') closePanel(); else { closePanel(); openPanel({ kind: 'cash', x: 0, y: 0 }); } updateHud(); };
     // v5.5.14 music: the rail tile opens a deck (back · song · next). Back: one tap replays the song, a double tap goes to the
     // last one (the single tap waits TRK_DBL to see whether a second follows). The deck tucks away after a few idle seconds.
     let trkBackT = 0, trkBackTimer = 0, deckT = 0, deckNoteT = 0; const TRK_DBL = 350;
@@ -23400,7 +23400,7 @@ const UI = (() => {
     $('#bTrkNext').onclick = () => { SFX.init(); const M = SFX.music; M.setPaused(false); M.jump(null); deckShow(true); setTimeout(deckFill, 60); };
     $('#bTrkBack').onclick = () => {
       SFX.init(); const M = SFX.music, now = performance.now(); deckShow(true);
-      if (now - trkBackT < TRK_DBL) { clearTimeout(trkBackTimer); trkBackT = 0; if (M.back()) { M.setPaused(false); M.jump(M.queued); setTimeout(deckFill, 60); } else toast('NO EARLIER TRACK', 'This is the first track this session', '#ff5fa8'); return; }
+      if (now - trkBackT < TRK_DBL) { clearTimeout(trkBackTimer); trkBackT = 0; if (M.back()) { M.setPaused(false); M.jump(M.queued); setTimeout(deckFill, 60); } else toast('NO EARLIER TRACK', 'This is the first track of this session.', '#ff5fa8'); return; }
       trkBackT = now; trkBackTimer = setTimeout(() => { trkBackT = 0; M.setPaused(false); M.restart(); setTimeout(deckFill, 60); }, TRK_DBL);
     };
     $('#stage').addEventListener('pointerdown', e => { if (!$('#mdeck').hidden && !e.target.closest('#mdeck')) deckShow(false); }, true); // a tap on the field puts it away
@@ -23424,7 +23424,7 @@ const UI = (() => {
     $('#bStats').onclick = () => { SFX.play('ui'); hudFull = !hudFull; Render.full = hudFull; document.body.classList.toggle('hudfull', hudFull); updateHud(); };
     $('#bWeb').onclick = () => { SFX.play('ui'); Tree.open(); };
     $('#bPause').onclick = () => { SFX.play('ui'); openPause(); };
-    $('#bEnt').onclick = () => { SFX.play('ui'); if (G && G.anomOffers) openAnomaly(); else toast('ENTROPY', 'Fills from kills, combos and waves. Draw an Anomaly when full.', '#b86cff'); };
+    $('#bEnt').onclick = () => { SFX.play('ui'); if (G && G.anomOffers) openAnomaly(); else toast('ENTROPY', 'The gauge fills from kills, combos and waves. When it is full, draw an Anomaly.', '#b86cff'); };
     $('#abils').addEventListener('click', e => {
       if (e.target.closest('#bOD')) { overdriveTap(); return; }
       const b = e.target.closest('[data-abil]'); if (!b || b.disabled || !G) return;
@@ -23432,13 +23432,13 @@ const UI = (() => {
       if (Coach.locked(k)) { Coach.lockTip(ABILITIES[k].name.toUpperCase()); return; }
       if (!abilOnline(k)) { SFX.play('deny'); toast(ABILITIES[k].name.toUpperCase(), `Comes online at Wave ${ABILITIES[k].from}. ${ABILITIES[k].desc}`, '#8a8fa8', true, 'tip'); return; }
       if (!(G.charges[k] > 0)) { SFX.play('deny'); toast(ABILITIES[k].name.toUpperCase(), `Recharging · ${Math.ceil(G.abilCd[k] || 0)}s. Upgrade the core's Command Uplink or take Command talents for faster cooldowns`, '#8a8fa8', true, 'tip'); return; }
-      if (ABILITIES[k].target) { G.aimAbility = G.aimAbility === k ? null : k; if (G.aimAbility) { if (!Coach.hold) toast('ORBITAL STRIKE', 'Tap a target', '#ffb03a'); closePanel(); } /* Dec 1 audit: under a coach card the notice sat on the card's text, and the card says it */ }
+      if (ABILITIES[k].target) { G.aimAbility = G.aimAbility === k ? null : k; if (G.aimAbility) { if (!Coach.hold) toast('ORBITAL STRIKE', 'Tap the place on the field to strike.', '#ffb03a'); closePanel(); } /* Dec 1 audit: under a coach card the notice sat on the card's text, and the card says it */ }
       else window.act('abil', k);
       updateHud();
     });
     $('#bLaunch').onclick = () => { SFX.init(); SFX.play('ui'); if (LG_DEMO) { if (tutOffer()) openTutOffer(); else openDemo(); } else if (PROF.runSnap && PROF.runSnap.rec) { modal(`<div class="card narrow"><div class="ch"><h2>Daily Hunt</h2></div><p class="note">Restoring your run exactly where you left it…</p></div>`, 'wait'); setTimeout(() => launch(PROF.runSnap), 80); } else if (PROF.runSnap) launch(PROF.runSnap); else if (tutOffer()) openTutOffer(); else openSetup(); };
     $('#watchbar').addEventListener('click', e => { if (e.target.closest('[data-act=watchEnd]')) { SFX.play('ui'); endWatch(); } });
-    $('#hHunt').addEventListener('click', e => { const b = e.target.closest('[data-hact]'); if (!b) return; SFX.init(); SFX.play('ui'); if (b.dataset.hact === 'daily') { if (!dailyOpen()) return; if (PROF.runSnap) { toast('RUN IN PROGRESS', 'Finish or end your current run first', '#ffb03a', true, 'tip'); return; } openSetup(); setup.mode = 'daily'; renderSetup(); } });
+    $('#hHunt').addEventListener('click', e => { const b = e.target.closest('[data-hact]'); if (!b) return; SFX.init(); SFX.play('ui'); if (b.dataset.hact === 'daily') { if (!dailyOpen()) return; if (PROF.runSnap) { toast('RUN IN PROGRESS', 'Finish or end your current run first.', '#ffb03a', true, 'tip'); return; } openSetup(); setup.mode = 'daily'; renderSetup(); } });
     $('#bLaunch2').onclick = () => { SFX.init(); SFX.play('ui'); openSetup(); };
     $('#bWebH').onclick = () => { SFX.init(); SFX.play('ui'); Tree.open(); };
     $('#bReady').onclick = () => { SFX.play('ui'); if (!G || G.over) return; vetFlow.ix = 0; openVets(); };
@@ -23550,7 +23550,7 @@ const UI = (() => {
     Hooks.frLanded = d => { if (!G || G.replaying) return; const n = (G.frLinks || []).length; // Frontier
       toast(d ? 'DOCKED' : 'LANDED', `${d ? (frTwoGuns() ? `${TOWERS[d.type].name} is a second gun: ×${num1(frDockX())} Damage, +${FRONTIER.dockRange} Range` : `The core fires the ${TOWERS[d.type].name}: ×${num1(frDockX())} Damage, +${FRONTIER.dockRange} Range`) : 'Core gun only'} · ${n} link${n === 1 ? '' : 's'} · next lift-off Wave ${G.frReady}`, d ? EL[d.s.el].col : '#59f0b4');
       if (panel && (panel.kind === 'core' || panel.kind === 'tower')) renderPanel(); updateHud(true); };
-    Hooks.gridFull = () => { const T = topTower(); toast('GRID FULL', `Every tower uses 1 power (${gridUsed()}/${gridCap()}). Build on a Power Node (free), sell an idle tower, or expand the reactor${T ? `. Or Overcharge your best: ${TOWERS[T.type].name}` : ''}`, '#ffb03a'); };
+    Hooks.gridFull = () => { const T = topTower(); toast('GRID FULL', `Each tower uses 1 power (${gridUsed()}/${gridCap()}). Build on a Power Node, sell an idle tower or expand the reactor.${T ? ` You can also Overcharge your best tower: ${TOWERS[T.type].name}.` : ''}`, '#ffb03a'); };
     Hooks.log = log;
     Hooks.toast = toast;
     Hooks.onDraft = opts => { closePanel(); if (!(UI.beat > 0)) openDraft(opts); }; // 6.8: during the boss-kill beat UI.tick opens it when the beat ends
@@ -23560,7 +23560,7 @@ const UI = (() => {
     Hooks.onChange = () => { if (G && panel) renderPanel(); Save.save(); };
     Hooks.onSave = () => Save.save();
     Hooks.onWave = () => {};
-    Hooks.onCheckpoint = w => { toast('CHECKPOINT', 'The wormhole opens when this ends. Move, rebuild, then Start for a bonus.', '#59f0b4'); if (panel && panel.kind === 'tower') renderPanel(); Save.save(); };
+    Hooks.onCheckpoint = w => { toast('CHECKPOINT', 'The wormhole opens when this checkpoint ends. Move and rebuild your towers, then tap Start for a bonus.', '#59f0b4'); if (panel && panel.kind === 'tower') renderPanel(); Save.save(); };
     Hooks.onEntropy = () => {};
     Hooks.newEnemy = k => { if (!(G && G.tut)) setTimeout(() => enemyCard(k), 400); }; // 5.8: Training's coach covers its enemies
     let collToldW = -1;
@@ -23727,7 +23727,7 @@ const Tree = (() => {
       if (a === 'rem') { remove(v); return; }
       if (a === 'fus') { if (TS() === PROF && fusionsOpen().includes(v)) { PROF.fus = v; Save.save(); SFX.play('pick'); } refresh(); return; }
       if (a === 'builds') { pane = pane === 'builds' ? null : 'builds'; sel = null; refresh(); return; }
-      if (a === 'reset') { if (!confirmReset) { confirmReset = true; refresh(); return; } confirmReset = false; if (talentReset()) { SFX.play('sell'); UI.toast('TALENTS RESET', 'Every point is back', '#ffb03a'); } refresh(); return; }
+      if (a === 'reset') { if (!confirmReset) { confirmReset = true; refresh(); return; } confirmReset = false; if (talentReset()) { SFX.play('sell'); UI.toast('TALENTS RESET', 'Every point is back.', '#ffb03a'); } refresh(); return; }
       if (a === 'bsave') { treeSaveBuild(+v); Save.save(); UI.toast('BUILD SAVED', `Slot ${+v + 1}`, '#59f0b4'); refresh(); return; }
       if (a === 'bload') { const r = treeLoadBuild(+v); if (r === 'ok') { SFX.play('upgrade'); UI.toast('BUILD LOADED', PROF.builds[+v].name, '#59f0b4'); } else UI.toast('CAN\'T LOAD', r === 'points' ? 'Not enough points for that build yet' : r === 'tokens' ? 'Loading a build mid-run costs 2 Recalibration tokens' : 'Empty slot', '#ff4d6a'); refresh(); return; }
     });
@@ -23737,7 +23737,7 @@ const Tree = (() => {
     if (why) { SFX.play('deny'); UI.toast('NOT YET', blockMsg(id, why), '#ff4d6a'); return; }
     talentAdd(id); pop = id; SFX.play(TAL[id].cap || TAL[id].unlockT ? 'levelup' : 'upgrade');
     if (TAL[id].cap) UI.toast('CAPSTONE', `${TAL[id].name} · ${TREE_BY_ID[TAL[id].tree].name}`, TREE_BY_ID[TAL[id].tree].col);
-    if (TAL[id].unlockT && TS() === PROF) UI.toast('NEW TOWER UNLOCKED', `${TAL[id].name} · ${G && !G.over && !(G.capT || []).includes(TAL[id].unlockT) ? 'Build it from your next run' : 'Build it in your next run'}`, TREE_BY_ID[TAL[id].tree].col); // 6.4 capstone tier
+    if (TAL[id].unlockT && TS() === PROF) UI.toast('NEW TOWER UNLOCKED', `${TAL[id].name} · ${G && !G.over && !(G.capT || []).includes(TAL[id].unlockT) ? 'You can build it from your next run.' : 'You can build it in your next run.'}`, TREE_BY_ID[TAL[id].tree].col); // 6.4 capstone tier
     Save.save(); refresh();
   }
   function remove(id) {
@@ -24064,7 +24064,7 @@ function talentsToast(kind) {
   const webReset = migrateWeb();
   if (webReset) { Save.save(); setTimeout(() => UI.toast(...talentsToast(webReset)), 900); }
   const capDrop = tidyCaps();
-  if (capDrop.length) { Save.save(); setTimeout(() => UI.toast('CAPSTONE REFUNDED', `One Capstone per tree now: ${capDrop.map(c => TAL[c].name).join(', ')} refunded. Spend the point elsewhere`, '#ffb03a'), 1400); }
+  if (capDrop.length) { Save.save(); setTimeout(() => UI.toast('CAPSTONE REFUNDED', `Each tree now holds one Capstone. Refunded: ${capDrop.map(c => TAL[c].name).join(', ')}. Spend the point elsewhere.`, '#ffb03a'), 1400); }
   Render.init($('#cv'));
   Render.onCam = () => UI.zoomChanged && UI.zoomChanged();
   Tree.init();
