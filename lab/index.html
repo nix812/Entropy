@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36)';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + BUILD SITE';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -2883,7 +2883,7 @@ const MARKET_ITEMS = [
   { id: 'schematic', name: 'Forbidden Schematic', desc: 'Your next 2 towers roll a Legendary affix', base: 240, col: '#ff8a2a' },
   { id: 'blueprint', name: 'Stolen Blueprint', desc: 'Unlocks your next locked tower for this run', base: 170, col: '#6ae2ff' },
   { id: 'bribe', name: 'Boss Bribe', desc: 'The next boss arrives at 70% health. Even the Auditor takes bribes', base: 260, col: '#ffd84a' },
-  { id: 'beacon', name: 'Node Beacon', desc: 'Tap an empty tile: it becomes a Power Node', base: 480, col: '#6ae2ff', max: 2 },
+  { id: 'beacon', name: 'Node Beacon', desc: 'Tap an empty build site: it becomes a Power Node', base: 480, col: '#6ae2ff', max: 2 },
   { id: 'crate', name: 'Ability Crate', desc: '+1 charge of every ability', base: 150, col: '#ffe14d' },
   { id: 'tokens', name: 'Recalibration Kit', desc: '+2 Recalibration tokens', base: 80, col: '#59f0b4' },
   { id: 'starmap', name: 'Fake Star Map', desc: 'The swarm forgets what it learned: evolution starts over and the next Strain Assault is pushed back 3 waves', base: 220, col: '#b86cff' },
@@ -6524,7 +6524,7 @@ function marketBuy(id) {
     case 'schematic': G.legendQueue += 2; break;
     case 'blueprint': { const k = nextLockedTower(); if (!k) return null; (G.runUnlocks || (G.runUnlocks = [])).push(k); msg = `${TOWERS[k].name} unlocked for this run`; Hooks.onUnlock(k); break; }
     case 'bribe': G.bossBribe = 1; break;
-    case 'beacon': G.placing = 'beacon'; G.placingRefund = price; msg = 'Tap an empty tile to plant the Power Node'; break;
+    case 'beacon': G.placing = 'beacon'; G.placingRefund = price; msg = 'Tap an empty build site to plant the Power Node'; break;
     case 'crate': for (const k of abilPool()) lootCharge(k); break;
     case 'tokens': G.tokens += 2; break;
     case 'starmap': G.geneFit = {}; G.geneExp = {}; if (G.assault && G.assault.state === 'warn') { G.assault = null; G.refit = false; } if (G.assaultNext != null) G.assaultNext += 3; break;
@@ -19284,8 +19284,8 @@ const UI = (() => {
         // play or the end of a wave (Coach.paced). hold 0 = a coach line while the game runs (no pause): used for read-only notes.
         { id: 'core', ls: 'start', hold: 1, ok: 'Next', at: () => worldR(G.core.x, G.core.y, 1.1), t: 'The Core',
           b: () => `This is your base. Enemies will move towards it from wormholes. The core’s stats can be upgraded with credits.` },
-        { id: 'spots', hold: 1, nodim: 1, ok: 'Next', at: () => { const p = G.map.lanes[0].pts[0]; return worldR(p.x, p.y, 1); }, t: 'Road and build spots',
-          b: () => `Enemies leave the wormhole and follow the road. Green tiles are build locations for towers. ${G.fr ? ` Nothing builds within ${frWormR()} tiles of a wormhole.` : ''}`, enter: () => { Render.spots = allSpots(); }, leave: () => { Render.spots = null; } },
+        { id: 'spots', hold: 1, nodim: 1, ok: 'Next', at: () => { const p = G.map.lanes[0].pts[0]; return worldR(p.x, p.y, 1); }, t: 'Road and build sites',
+          b: () => `Enemies leave the wormhole and follow the road. Green tiles are build sites for towers. ${G.fr ? ` Nothing builds within ${frWormR()} tiles of a wormhole.` : ''}`, enter: () => { Render.spots = allSpots(); }, leave: () => { Render.spots = null; } },
         build('build1', 'pulse', 'a', 'Build a tower', 'Tap the marked tile beside the road.', { hold: 1 }),
         { id: 'call1', hold: 1, at: sel('#bCall'), t: 'Start the wave', b: 'At 0 the next wave starts on its own. Tap Next to send Wave 1 now. Calling the next wave early pays bonus credits.', done: () => G.wave >= 1 || G.next <= 0 },
         // the camera (6.2), once the first wave is under way
@@ -21335,9 +21335,9 @@ const UI = (() => {
   function openClear(x, y) { const b = bigAt(x, y); Render.sel = { x: b ? b.x : x, y: b ? b.y : y }; Render.selT = null; G.selCore = false; pick = null; capPeek = null; Render.prev = null; openPanel({ kind: 'clear', x, y }); }
   function clearPanelHTML() { const P = panel; if (!canClear(P.x, P.y)) return '';
     const b = bigAt(P.x, P.y), N = FIELD_NAMES[Render.zone] || FIELD_NAMES._, name = b ? N.big : N.small[G.map.deco[tIdx(P.x, P.y)] % 2], c = clearCost(P.x, P.y), n = b ? 4 : 1, w = Math.max(1, G.wave || 1), nx = Math.max(5, Math.round((FIELD36.base + FIELD36.k * (w + 1) * (w + 1)) * (b ? 1 : FIELD36.small) / 5) * 5);
-    return `<div class="ph"><div class="pt"><b>${esc(name)}</b><small>Blocks ${n} build spot${n > 1 ? 's' : ''}</small></div><button class="x" data-act="close" aria-label="Close">✕</button></div>` +
-      `<div class="pbody"><p class="note">Clear it and you can build ${n > 1 ? 'on its ' + n + ' spots' : 'here'}. The price rises each wave: ${fmt(nx)} after this one.</p></div>` +
-      `<div class="pfoot"><button class="btn primary wide" data-act="fclear" ${costBtn(c)}>Clear · ${fmt(c)}<small>Opens ${n} build spot${n > 1 ? 's' : ''}</small></button></div>`; }
+    return `<div class="ph"><div class="pt"><b>${esc(name)}</b><small>Blocks ${n} build site${n > 1 ? 's' : ''}</small></div><button class="x" data-act="close" aria-label="Close">✕</button></div>` +
+      `<div class="pbody"><p class="note">Clear it and you can build ${n > 1 ? 'on its ' + n + ' build sites' : 'here'}. The price rises each wave: ${fmt(nx)} after this one.</p></div>` +
+      `<div class="pfoot"><button class="btn primary wide" data-act="fclear" ${costBtn(c)}>Clear · ${fmt(c)}<small>Opens ${n} build site${n > 1 ? 's' : ''}</small></button></div>`; }
   function openBuild(x, y) {
     Render.sel = { x, y }; Render.selT = null; G.selCore = false;
     pick = null; capPeek = null; Render.prev = null;
@@ -21488,7 +21488,7 @@ const UI = (() => {
     if (G.placing === 'beacon') {
       if (tx === G.map.core.x && ty === G.map.core.y) { window.act('beaconCancel'); SFX.play('sell', {}); toast('NODE BEACON', 'Canceled and refunded', '#6ae2ff', true); updateHud(); return; }
       if (window.act('beacon', tx, ty)) { SFX.play('ui'); toast('POWER NODE PLANTED', 'Towers built here draw no power and hit harder', '#6ae2ff'); updateHud(); }
-      else { SFX.play('deny'); toast('NODE BEACON', 'Needs an empty ground tile inside the sector. Tap the core to cancel', '#ff4d6a', true); }
+      else { SFX.play('deny'); toast('NODE BEACON', 'Needs an empty build site inside the sector. Tap the core to cancel', '#ff4d6a', true); }
       return;
     }
     if (frSel) { // Frontier picker: a landing spot (preview) or a tower's new tile
@@ -22879,7 +22879,7 @@ const UI = (() => {
   }
   const GUIDE = [
     { id: 'basics', name: 'Basics', rows: [
-      ['Build', 'Tap an empty tile, choose a tower, then tap it again to build. With a panel open, tap empty ground to close it.'],
+      ['Build', 'Tap an empty build site, choose a tower, then tap it again to build. With a panel open, tap empty ground to close it.'],
       ['Power', `Every tower draws 1 power. You start with ${GRID.base} and gain 1 every ${GRID.perWaves} waves (shown next to your credits). Towers on Power Nodes are free. When the grid is full, the game is about making the towers you have count.`],
       ['Overcharge', `Tap a tower to spend spare power on it: +${OVERCHARGE.dmg * 100}% Damage per point, up to ${OVERCHARGE.max}. Free to move at any time, even mid-wave. When power sits unused during a wave, the power counter pulses: tap it to Overcharge your best tower in one go.`],
       ['Evolution', 'From Wave 8 the swarm evolves. Enemies that get furthest pass on their traits (Plating, Wings, Haste, Shell...), so whatever your defense handles worst spreads. The next-wave chips show what is spreading; tap one to see its counter, then adapt.'],
@@ -22977,7 +22977,7 @@ const UI = (() => {
         ['Salvage Cache', `Drops during waves from Wave 3 and decays in ${CACHE_LIFE}s. Tap to claim credits, an ability charge, Entropy, score or a Recalibration token.`],
         ['Red Alert', `A boss within ${RED_ALERT.tiles} tiles of the core. The field turns red and the core goes to Last Stand: its shells deal ×${RED_ALERT.coreDmg} to that boss and it fires ×${RED_ALERT.coreRate} as fast. While a boss is on the field the next wave's countdown runs slow for up to ${BOSS_HOLD}s.`],
         ['Black Market', `In the Exchange (tap Score). A pirate trader stocks ${MARKET.slots} items, restocked every ${MARKET.refresh} waves. Prices rise with the wave, and each item sells once per stock.`],
-        ['Node Beacon', 'Black Market item: tap an empty tile and it becomes a Power Node. Two per run.'], ['Boss Bribe', 'Black Market item: the next boss arrives at 70% health.'],
+        ['Node Beacon', 'Black Market item: tap an empty build site and it becomes a Power Node. Two per run.'], ['Boss Bribe', 'Black Market item: the next boss arrives at 70% health.'],
         ['Stolen Blueprint', 'Black Market item: your next locked tower is unlocked for the rest of this run.'],
         ['Lift Off', `The core flies to any open tile in the sector, or onto an attack tower (docking). Every road re-routes to the landing spot and enemies already walking turn toward it. Gun offline and shield down in the air; ${FRONTIER.cd} waves to recharge after landing (Uplink shortens it).`],
         ['Docking', `The landed core docks the attack tower under it as a second gun: its element, affixes, spec, perks and Technique, at ×${FRONTIER.dockDmg} Damage and +${FRONTIER.dockRange} Range. The core's own gun keeps firing. Support towers can't be docked.`],
