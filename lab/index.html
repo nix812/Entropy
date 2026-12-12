@@ -15268,15 +15268,17 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         b.fillStyle = hunt ? '#dcff86' : '#b8ff5a'; b.beginPath(); b.ellipse(x, y, rx, ry * (best ? 1 : 0.5), o.ang, 0, 6.2832); b.fill();
         let px = 0, py = 0; if (best) { const dx = best.x * TILE - x, dy = best.y * TILE - y, L = Math.hypot(dx, dy) || 1; px = dx / L * rx * 0.45; py = dy / L * ry * 0.45; }
         b.fillStyle = '#0a0a0a'; b.beginPath(); b.ellipse(x + px, y + py, hunt ? rx * 0.5 : rx * 0.24, ry * (best ? 0.82 : 0.4), o.ang, 0, 6.2832); b.fill(); } } }
-  // Nigel in his box, seen from above, in the colours of his studio picture (ui.js NIGEL_PX): black fur, violet rim on the ears, yellow ring eyes, the white tag.
+  // Nigel in his box, seen from above, in the colours of his studio picture (ui.js NIGEL_PX): black fur, violet rim on the ears, yellow ring eyes, the white chest fur (he is a tuxedo cat).
   // Asleep (no enemy within 9 tiles): eyes shut, the head rises and falls slowly. Awake: the eyes open in about half a second and follow the nearest enemy.
   function fxNigel(o, best, bd) { o.w += ((best ? 1 : 0) - o.w) * Math.min(1, fdt * (best ? 5 : 1.6)); const w = o.w, br = 1 + 0.035 * Math.sin(rt * 1.5 + o.ph * 6) * (1 - w);
     b.save(); b.translate(o.x, o.y); b.rotate(o.ang); b.scale(0.5, 0.5);
     b.fillStyle = o.dark; for (const ex of [-5.5, 5.5]) { b.beginPath(); b.ellipse(ex, 0, 3.7, 3.3, 0, 0, 6.2832); b.fill(); } // the baked eyes go
     b.fillStyle = '#5d4f8a'; for (const sx of [-1, 1]) { b.beginPath(); b.moveTo(sx * 10.5, -3.5); b.lineTo(sx * 9.6, -11.6); b.lineTo(sx * 2.6, -7.2); b.fill(); } // ears: the violet rim
     b.fillStyle = '#1a1726'; for (const sx of [-1, 1]) { b.beginPath(); b.moveTo(sx * 9.6, -3.5); b.lineTo(sx * 9, -9.6); b.lineTo(sx * 3.6, -6.6); b.fill(); }
+    // Nic, Dec 11 19:30: "It's not a white tag. It's his fur he's a tuxedo cat." So: his shoulders under the head, and the white chest fur on them (a bib, wider at the top), drawn before the head.
+    b.fillStyle = '#2b2740'; b.beginPath(); b.ellipse(0, 8.4, 8.8, 4.6, 0, 0, 6.2832); b.fill(); b.fillStyle = '#1a1726'; b.beginPath(); b.ellipse(0, 8.4, 7.9, 3.9, 0, 0, 6.2832); b.fill();
+    b.fillStyle = '#e8e6f2'; b.beginPath(); b.moveTo(-3.6, 6.4); b.lineTo(3.6, 6.4); b.lineTo(2.2, 10.6); b.lineTo(0, 12); b.lineTo(-2.2, 10.6); b.fill();
     b.fillStyle = '#2b2740'; b.beginPath(); b.ellipse(0, 1.2, 11.4, 8.6 * br, 0, 0, 6.2832); b.fill(); b.fillStyle = '#1a1726'; b.beginPath(); b.ellipse(0, 1.4, 10.4, 7.7 * br, 0, 0, 6.2832); b.fill(); // head, with a thin rim so it shows on the dark box
-    b.fillStyle = '#e8e6f2'; b.fillRect(-1, 7.2, 2, 2.4); // the tag
     const blink = ((rt + o.ph * 7) % 4.7) < 0.12, open = blink ? 0 : w, hunt = best && bd < 16;
     for (const ex of [-4.6, 4.6]) { if (open < 0.12) { b.fillStyle = '#6e6a85'; b.fillRect(ex - 2.3, 0.6, 4.6, 0.9); continue; } // shut: one thin line
       b.fillStyle = '#cfd65c'; b.beginPath(); b.ellipse(ex, 0.6, 2.9, 2.6 * open, 0, 0, 6.2832); b.fill();
