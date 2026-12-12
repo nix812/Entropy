@@ -1826,7 +1826,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 4 + LIVING WORLD 2 + STORM TAP + NIGEL + SHIELD BAR + SLIME A';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 5 + LIVING WORLD 2 + STORM TAP + NIGEL + SHIELD BAR + SLIME A';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -20293,7 +20293,7 @@ const UI = (() => {
       const kinds = Object.entries(P.counts).sort((a, b) => b[1] - a[1]);
       sec.push(`<div class="lbl">Next · Wave ${P.w} · ${P.total} enemies${P.fly ? ' · ' + P.fly + ' flying' : ''}${P.elites ? ' · ' + P.elites + ' elite' : ''}${P.boss ? ' · Boss ' + (P.boss.odd ? '???' : esc(P.boss.name)) : ''}</div>
         <div class="thlist">${kinds.map(([k, n]) => { const D = ENEMIES[k], head = (P.heads || []).includes(k), nw = (P.fresh || []).includes(k);
-          return `<div class="threv${head || nw ? ' head' : ''}"><canvas width="36" height="36" data-eico="${k}"></canvas><b>${esc(D.name)} ×${n}${nw ? ' <i class="new">New</i>' : head ? ' <i>Headline</i>' : ''}</b><span>${tipify(D.desc)}. <u>Beat it: ${tipify(D.beat)}</u></span></div>`; }).join('')}</div>`);
+          return `<div class="threv${head || nw ? ' head' : ''}"><canvas width="36" height="36" data-eico="${k}"></canvas><b>${esc(D.name)} ×${n}${nw ? ' <i class="new">New</i>' : head ? ' <i>Headline</i>' : ''}</b><span>${tipify(D.desc)}. <u>Beat it: ${tipify(fs(D.beat))}</u></span></div>`; }).join('')}</div>`);
       if (P.list.length) sec.push(`<p class="note">${P.list.map(E => `<b class="${E.good ? 'good' : 'bad'}">${esc(E.name)}</b>: ${esc(E.desc || '')}`).join(' · ')}</p>`);
     } else sec.push(`<div class="lbl">Wave ${G.wave} in progress · ${G.queue.length + G.enemies.length} left</div>`);
     if (A && A.state !== 'done') {
@@ -20470,10 +20470,10 @@ const UI = (() => {
     teachMark();
     const fam = D.fam === 'remnant' && !(PROF.codex.fams && PROF.codex.fams.remnant) ? REM_FIRST : ''; // 6.16: the first Remnant brings the family's line
     if (fam) { PROF.codex.fams = Object.assign({}, PROF.codex.fams, { remnant: 1 }); }
-    if (briefMode() !== 'pause' || screen !== 'game') { toast('NEW ENEMY · ' + D.name.toUpperCase(), `${fam ? fam + ' ' : ''}${D.mc ? D.mc + ' ' : ''}${D.desc}. Beat it: ${D.beat}`, '#ff4d6a', true); return; }
+    if (briefMode() !== 'pause' || screen !== 'game') { toast('NEW ENEMY · ' + D.name.toUpperCase(), `${fam ? fam + ' ' : ''}${D.mc ? D.mc + ' ' : ''}${D.desc}. Beat it: ${fs(D.beat)}`, '#ff4d6a', true); return; }
     if (modalOpen || Tree.isOpen || (G && G.draft)) { if (!enemyCards.includes(k)) enemyCards.push(k); return; }
     closePanel(); if (G && !G.over) { G.paused = true; G.briefing = true; }
-    modal(`<div class="card narrow brief ecard"><div class="erow"><canvas width="88" height="88" data-eico="${k}"></canvas><div class="bi"><em>${G && G.enemies.some(e => e.type === k && !e.dead) ? 'New enemy · on the field' : 'New enemy · next wave'}</em><h3>${esc(D.name)}</h3>${fam ? `<p class="mcf">${esc(fam)}</p>` : ''}${D.mc ? `<p class="mc">${esc(D.mc)}</p>` : ''}<p class="desc">${tipify(D.desc)}.</p><p class="ph good">Beat it: ${tipify(D.beat)}</p></div></div>
+    modal(`<div class="card narrow brief ecard"><div class="erow"><canvas width="88" height="88" data-eico="${k}"></canvas><div class="bi"><em>${G && G.enemies.some(e => e.type === k && !e.dead) ? 'New enemy · on the field' : 'New enemy · next wave'}</em><h3>${esc(D.name)}</h3>${fam ? `<p class="mcf">${esc(fam)}</p>` : ''}${D.mc ? `<p class="mc">${esc(D.mc)}</p>` : ''}<p class="desc">${tipify(D.desc)}.</p><p class="ph good">Beat it: ${tipify(fs(D.beat))}</p></div></div>
       <div class="foot"><span class="note">Tap any enemy on the field to inspect it</span><button class="btn primary" data-act="brief">Got it</button></div></div>`, 'brief');
     const cv = $('#modal canvas[data-eico]'); if (cv) Render.enemyIcon(k, cv);
   }
@@ -20484,7 +20484,7 @@ const UI = (() => {
     if (briefMode() === 'pause' && !modalOpen && !Tree.isOpen && screen === 'game') {
       const tag = e.wanted ? `Most Wanted · ${(WANTED_MODS.find(m => m.id === e.wanted) || { name: '' }).name} · ${fmt(G.wanted ? G.wanted.bounty * (e.wantedLoaded ? 2 : 1) : 0)} bounty` : first ? 'New boss · first encounter' : B.odd ? 'Boss?!' : 'Boss incoming';
       closePanel(); G.paused = true; G.briefing = true;
-      modal(`<div class="card narrow brief boss"><div class="bwrap"><canvas width="112" height="112"></canvas><div class="bi"><em>${esc(tag)}</em><h3>${esc(B.name)}</h3>${e.bossTitle ? `<p class="ttl">${esc(e.bossTitle)}</p>` : ''}<p class="desc">${tipify(B.desc)}</p>
+      modal(`<div class="card narrow brief boss"><div class="bwrap"><canvas width="112" height="112"></canvas><div class="bi"><em>${esc(tag)}</em><h3>${esc(B.name)}</h3>${e.bossTitle ? `<p class="ttl">${esc(e.bossTitle)}</p>` : ''}<p class="desc">${tipify(fs(B.desc))}</p>
         <p class="ph">${esc(B.id === 'gloop' ? 'Pop it. Then pop the pieces.' : `Phase II at 66% and a final phase at 33%: each time it unleashes ${BOSS_POWER[B.id] || 'its power'}.`)} If it reaches your core, the run is over.</p></div></div>
         <div class="foot"><span class="note">Change this in Settings · Briefings</span><button class="btn primary" data-act="brief">Fight</button></div></div>`, 'brief');
       Render.bossPortrait(B.id, $('#modal canvas'));
@@ -20493,7 +20493,7 @@ const UI = (() => {
     box.querySelector('em').textContent = e.wanted ? `MOST WANTED · ${(WANTED_MODS.find(m => m.id === e.wanted) || { name: '' }).name.toUpperCase()} · ${fmt(G.wanted ? G.wanted.bounty * (e.wantedLoaded ? 2 : 1) : 0)} BOUNTY` : first ? 'NEW BOSS · FIRST ENCOUNTER' : B.odd ? 'BOSS?!' : 'BOSS INCOMING';
     box.querySelector('h3').textContent = B.name;
     box.querySelector('.ttl').textContent = e.bossTitle || '';
-    box.querySelector('.desc').textContent = B.desc;
+    box.querySelector('.desc').textContent = fs(B.desc);
     box.querySelector('.ph').textContent = (B.id === 'gloop' ? 'Pop it. Then pop the pieces.' : `Phase II at 66% and a final phase at 33%: each time it unleashes ${BOSS_POWER[B.id] || 'its power'}.`) + ' If it reaches your core, the run is over.';
     Render.bossPortrait(B.id, box.querySelector('canvas'));
     box.classList.remove('out'); box.hidden = false;
@@ -20853,20 +20853,20 @@ const UI = (() => {
     const D = dictData();
     for (const cat of D) if (['status', 'combos', 'terms'].includes(cat.id)) for (const [k, v] of cat.rows) GLOSS[k.toLowerCase()] = [k, v];
     const extra = [
-      ['Power', 'Attribute. Each point adds +0.5% Damage.'], ['Tempo', 'Attribute. Each point adds +0.4% Attack Speed.'],
-      ['Focus', 'Attribute. Each point adds +0.35% Range and +0.5% status chance.'], ['Integrity', 'Attribute. Each point adds +1.5 core HP and +0.4 shield.'],
-      ['Kinetic', 'Physical element. Armor reduces it. Pairs with Frozen enemies for Shatter.'], ['Thermal', 'Fire element. Can Burn.'],
-      ['Cryo', 'Cold element. Can Chill, and Freeze at 5 Chill stacks.'], ['Arc', 'Electric element. Can Shock.'], ['Void', 'Gravity element. Can Mark.'],
+      ['Power', 'Power is an attribute. Each point adds +0.5% damage.'], ['Tempo', 'Tempo is an attribute. Each point adds +0.4% Attack Speed.'],
+      ['Focus', 'Focus is an attribute. Each point adds +0.35% Range and +0.5% status chance.'], ['Integrity', 'Integrity is an attribute. Each point adds +1.5 core HP and +0.4 shield.'],
+      ['Kinetic', 'Kinetic is the physical element. Armor reduces it. On a Frozen enemy it causes Shatter.'], ['Thermal', 'Thermal is the fire element. It can Burn.'],
+      ['Cryo', 'Cryo is the cold element. It can Chill, and it Freezes at 5 Chill stacks.'], ['Arc', 'Arc is the electric element. It can Shock.'], ['Void', 'Void is the gravity element. It can Mark.'],
       ['Crit Chance', 'Chance for a hit to be a critical hit.'], ['Crit Damage', 'Extra damage dealt by critical hits.'],
       ['Armor penetration', 'Ignores this share of enemy Armor.'], ['Frozen', 'Held in place by Freeze. Kinetic hits on Frozen enemies Shatter.'],
-      ['Chilled', 'Has Chill stacks, which slow it. At 5 stacks it Freezes.'], ['Shocked', 'Takes +15% damage while Shocked.'], ['Burning', 'On fire: takes Burn damage over time.'], ['Marked', 'Has Mark stacks. Each stack adds +5% damage taken.'],
+      ['Chilled', 'Has Chill stacks, which slow it. At 5 stacks it Freezes.'], ['Shocked', 'Takes +15% damage while Shocked.'], ['Burning', 'On fire: takes Burn damage over time.'], ['Marked', 'A Marked enemy has Mark stacks. Each stack makes it take +5% damage.'],
       ['Elites', 'Enemies with 1 or more elite affixes.'], ['Storm', 'Drifting field on the map with an elemental effect. See Storms in the Dictionary.'],
       ['Remnant', 'A finished sector kept through a Supernova. Its notables stay active forever.'],
       ['Star Ranks', 'Unlimited points spent in a finished constellation. Each rank adds a little less than the last.'],
-      ['Supernova', 'Prestige. Reset your level and web for a Remnant, a Cosmic Law, and permanent score and XP bonuses.'],
+      ['Supernova', 'A Supernova is the prestige step. It resets your level and web for a Remnant, a Cosmic Law, and permanent score and XP bonuses.'],
       ['Cosmic Law', 'Permanent rule change chosen at a Supernova. Adds score.'],
-      ['Recalibration', 'Recalibration tokens pay for respecs during a run.'], ['Technique', 'An alternate fire mode for one tower type, unlocked by a one-point talent. Switch it per tower from the tower panel (Fire row).'], ['Legendary', 'Highest affix rarity with a unique effect.'], ['Curse', 'A negative affix.'],
-      ['Boss', 'Arrives every 10 waves, on the longest road.'], ['Snare Beacon', 'Pulls passing fliers off their straight line, through its net, then on to the core. Catches a set number per wave. Bosses are too large to lure.'], ['Skimmers', 'Flying enemies. They ignore the path.'], ['Resonance', 'Adjacent towers of different elements: +8% Damage per element.'],
+      ['Recalibration', 'Recalibration tokens pay for respecs during a run.'], ['Technique', 'An alternate fire mode for one tower type, unlocked by a one-point talent. Switch it per tower from the tower panel (Fire row).'], ['Legendary', 'Highest affix rarity with a unique effect.'], ['Curse', 'A Curse is a negative affix.'],
+      ['Boss', 'Arrives every 10 waves, on the longest road.'], ['Snare Beacon', 'Pulls passing fliers off their straight line, through its net, then on to the core. Catches a set number per wave. Bosses are too large to lure.'], ['Skimmers', 'Skimmers are flying enemies. They ignore the road.'], ['Resonance', 'Adjacent towers of different elements: +8% Damage per element.'],
     ];
     const named = [
       ...Object.values(TOWERS).map(T => [T.name, T.blurb]),
@@ -20881,11 +20881,11 @@ const UI = (() => {
       ...EVENTS.map(E => [E.name, `Wave event. ${E.desc}.`]),
       ...GENE_IDS.map(g => [GENES[g].name, `Evolved trait. ${GENES[g].desc}. Counter: ${GENES[g].counter}.`]),
       ...MARKET_ITEMS.map(I => [I.name, `Black Market item. ${I.desc}.`]),
-      ['Power', `Your grid. Every tower draws 1 power (towers on Power Nodes draw none); Overcharge draws more. Capacity is ${GRID.base} plus 1 every ${GRID.perWaves} waves.`],
+      ['Power', `Power is your grid. Every tower uses 1 power (a tower on a Power Node uses none), and Overcharge uses more. Capacity is ${GRID.base} plus 1 every ${GRID.perWaves} waves.`],
       ['Overcharge', `Spend spare power on a tower: +${OVERCHARGE.dmg * 100}% Damage and +${OVERCHARGE.rate * 100}% Attack Speed per point, up to ${OVERCHARGE.max}. Change it any time, even mid-wave.`],
       ['Plating', 'Blunts every hit except piercing fire: Rail Lance, Void Lens beams, Burn and other damage over time, and abilities.'],
       ['Evolution', 'Waves are bred from the enemies that got furthest last time, so the swarm drifts towards whatever your defense handles worst. Counter what is spreading and it drifts away again.'],
-      ['Common', 'Affix rarity. Base value.'], ['Magic', 'Affix rarity. ×1.7 value.'], ['Rare', 'Affix rarity. ×2.6 value.'],
+      ['Common', 'Common is an affix rarity with the base value.'], ['Magic', 'Magic is an affix rarity with +70% value.'], ['Rare', 'Rare is an affix rarity with +160% value.'],
       ['Leaks', 'Enemies that reached your core. Each one costs core HP.'], ['Lone Wolf', 'Bonus damage for towers with no neighbors.'],
     ];
     for (const [k, v] of named) if (k && v) GLOSS[k.toLowerCase()] = [k, esc(v)];
@@ -20893,6 +20893,10 @@ const UI = (() => {
     const keys = Object.keys(GLOSS).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     glossRe = new RegExp(`\\b(${keys.join('|')})(s|es)?\\b`, 'gi');
   }
+  // THE FULL STOP RULE (Nic, Dec 12 2026 09:19: "Yes and I agree"): a sentence ends with a full stop; a stat line ("+3 Chain · +35% damage") has none. The card lines in
+  // data.js are stored with no full stop, because some screens join two of them with " · " and others add the stop themselves. fs() is for the places that show a line on
+  // its own: it adds the stop when the line is a sentence. A stat line is one that has " · " and no sentence in it, or that starts with a number or a sign.
+  const fs = s => { s = String(s == null ? '' : s).trim(); if (!s || /[.!?…:]$/.test(s)) return s; if (!/\. /.test(s) && (/ · /.test(s) || /^[+−×-]?\d/.test(s))) return s; return s + '.'; };
   function tipify(str) {
     if (!GLOSS) buildGloss();
     return esc(String(str)).replace(glossRe, (m, a) => { const g = GLOSS[a.toLowerCase()]; return g ? `<span class="tip" data-tip="${esc(g[0])}">${m}</span>` : m; });
@@ -20974,7 +20978,7 @@ const UI = (() => {
     const fire = fireHTML(t);
     let up = '';
     if (t.lvl < 3 || t.lvl === 4) { const c = t.gift ? 0 : upgradeCost(t); up = `<button class="btn primary wide lvup" style="${tierStyle(t.lvl + 1)}" data-act="up" ${costBtn(c)}>Upgrade to LV ${t.lvl + 1} · ${t.gift ? 'Free' : fmt(c)}<small>${s.kind === 'snare' ? 'more catches, longer hold, wider net' : s.kind === 'support' ? 'stronger boost' : s.kind === 'eco' ? 'more income' : 'more Damage'}, new affix</small></button>`; }
-    else if (t.lvl === 3) { const c = t.grow > 0 || t.gift ? 0 : upgradeCost(t); up = `<div class="lbl">Specialize · ${c ? fmt(c) : t.gift ? 'Free: a White Hole gift' : 'Free: grown with its towers'}</div><div class="specs">${D.specs.map((sp, i) => `<button class="spec" data-act="spec" data-v="${i + 1}" ${c ? costBtn(c) : ''}><b>${esc(sp.name)}</b><span>${tipify(sp.desc)}</span></button>`).join('')}</div>`; }
+    else if (t.lvl === 3) { const c = t.grow > 0 || t.gift ? 0 : upgradeCost(t); up = `<div class="lbl">Specialize · ${c ? fmt(c) : t.gift ? 'Free: a White Hole gift' : 'Free: grown with its towers'}</div><div class="specs">${D.specs.map((sp, i) => `<button class="spec" data-act="spec" data-v="${i + 1}" ${c ? costBtn(c) : ''}><b>${esc(sp.name)}</b><span>${tipify(fs(sp.desc))}</span></button>`).join('')}</div>`; }
     else if (t.ascPend > 0) { const c = t.gift ? 0 : upgradeCost(t); up = `<button class="btn primary wide asc lvup" style="${tierStyle(towerLevel(t) + 1)}" disabled>Ascend to LV ${towerLevel(t) + 1} · ${t.gift ? 'Free' : fmt(c)}<small>Choose a perk ${(panel.tab || 'act') === 'info' ? 'on the Actions tab' : 'above'} first</small></button>`; }
     else { const c = t.gift ? 0 : upgradeCost(t); up = `<button class="btn primary wide asc lvup" style="${tierStyle(towerLevel(t) + 1)}" data-act="up" ${costBtn(c)}>Ascend to LV ${towerLevel(t) + 1} · ${t.gift ? 'Free' : fmt(c)}<small>${lvTier(towerLevel(t) + 1).name} · ×${G.ascV >= 2 ? ASC_DMG_T[t.type] || ASC_DMG : ASC_DMG_OLD} Damage${G.ascV >= 2 && perkPool(t).length ? ', perk' : ''}, affix</small></button>`; }
     let vet = '';
@@ -21045,7 +21049,7 @@ const UI = (() => {
     const c = G.core, s = coreStats();
     const wc = coreWeaponCost(), sc = coreShieldCost(), rc = coreRepairCost();
     const nextMod = CORE_MODULES.find(m => m.lv === c.wLvl + 1);
-    const mods = `<div class="cmods">${CORE_MODULES.map(m => `<span class="${c.wLvl >= m.lv ? 'on' : ''}"><b>${c.wLvl >= m.lv ? '' : 'LV ' + m.lv + ' · '}${esc(m.name)}</b>${tipify(m.desc)}</span>`).join('')}</div>`;
+    const mods = `<div class="cmods">${CORE_MODULES.map(m => `<span class="${c.wLvl >= m.lv ? 'on' : ''}"><b>${c.wLvl >= m.lv ? '' : 'LV ' + m.lv + ' · '}${esc(m.name)}</b>${tipify(fs(m.desc))}</span>`).join('')}</div>`;
     const head = `<div class="ph tabbed"><div class="pt"><b>Core Battery</b><small>Battery LV ${c.wLvl} · Shield LV ${c.sLvl}${c.uLvl ? ' · Uplink ' + c.uLvl : ''}${c.hLvl ? ' · Hull ' + c.hLvl : ''}</small></div><button class="x" data-act="close" aria-label="Close">✕</button>${tabsHTML(c.affixes.length ? c.affixes.length : '')}</div>`;
     const foot = `<div class="pfoot">${canRelocate() ? relocHTML() : ''}<button class="btn primary wide" data-act="cw" ${c.wLvl >= CORE_GUN.maxLv ? 'disabled' : costBtn(wc)}>${c.wLvl >= CORE_GUN.maxLv ? 'Battery · Max' : `Upgrade Battery · ${fmt(wc)}<small>${nextMod ? `LV ${nextMod.lv}: unlocks ${esc(nextMod.name)}` : '+50% Damage, +Range, new affix'}</small>`}</button>
       <div class="row2"><button class="btn" data-act="cs" ${c.sLvl >= 10 ? 'disabled' : costBtn(sc)}>Shield · ${fmt(sc)}</button>${G.af.lastStand ? '' : `<button class="btn" data-act="cr" ${costBtn(rc)}>Repair · ${fmt(rc)}</button>`}</div>
@@ -21073,7 +21077,7 @@ const UI = (() => {
       ${G.fr ? `<div class="sts ${(G.frLinks || []).length ? 'good' : 'dim'}">${G.frFly ? 'Links break while flying' : `Links ${(G.frLinks || []).length}/${frLinkN()} within ${FRONTIER.linkR} tiles · linked towers +${pct(FRONTIER.linkDmg)} Damage and Rate · core +${pct(FRONTIER.linkCore * (G.frLinks || []).length)}`}</div>` : ''}
       ${mods}
       <div class="lbl">Command Uplink · LV ${c.uLvl || 0}/${UPLINK.max} · −${UPLINK.cd * (c.uLvl || 0)}% cooldowns${G.fr ? ` · +1 link per ${FRONTIER.linkUplink} levels, lift-off wait −1 wave per ${FRONTIER.cdUplink}` : ''}</div>
-      <div class="cmods">${UPLINK.mods.map(m => `<span class="${(c.uLvl || 0) >= m.lv ? 'on' : ''}"><b>${(c.uLvl || 0) >= m.lv ? '' : 'LV ' + m.lv + ' · '}${esc(m.name)}</b>${tipify(m.desc)}</span>`).join('')}</div>
+      <div class="cmods">${UPLINK.mods.map(m => `<span class="${(c.uLvl || 0) >= m.lv ? 'on' : ''}"><b>${(c.uLvl || 0) >= m.lv ? '' : 'LV ' + m.lv + ' · '}${esc(m.name)}</b>${tipify(fs(m.desc))}</span>`).join('')}</div>
       ${s.node ? `<div class="sts node">${tipify('Power Node: core overcharged, +50% Damage, +20% Rate')}</div>` : ''}
       <div class="sts ${G.odUsed ? 'dim' : odReady() ? 'good' : ''}">${tipify(G.odUsed ? `Nuke: used on Wave ${G.odUsed}` : odReady() ? 'Nuke: ready · launch it from the left rail. One board clear this run' : `Nuke: arms at Wave ${OD_WAVE} · once per run`)}</div>
       <div class="lbl">Affixes${c.affixes.length ? '' : ' · each Weapon or Shield upgrade rolls one'}</div>
@@ -21351,7 +21355,7 @@ const UI = (() => {
   function marketHTML() {
     const M = marketEnsure(), nextW = (M.n + 1) * MARKET.refresh;
     const rows = M.stock.map(id => { const I = MARKET_ITEMS.find(x => x.id === id), got = M.bought.includes(id), ok = marketOk(I), p = marketPrice(I);
-      return `<button class="mkt ${got ? 'sold' : ''}" data-act="buy" data-v="${id}" ${got || !ok ? 'disabled' : costBtn(p)} style="--c:${I.col}"><b>${esc(I.name)}</b><span>${tipify(I.desc)}</span><em>${got ? 'Sold' : !ok ? 'Unavailable' : fmt(p)}</em></button>`; }).join('');
+      return `<button class="mkt ${got ? 'sold' : ''}" data-act="buy" data-v="${id}" ${got || !ok ? 'disabled' : costBtn(p)} style="--c:${I.col}"><b>${esc(I.name)}</b><span>${tipify(fs(I.desc))}</span><em>${got ? 'Sold' : !ok ? 'Unavailable' : fmt(p)}</em></button>`; }).join('');
     return `<div class="lbl">Black Market · <i class="mline">"${esc(M.line)}"</i></div><div class="mktlist">${rows || '<p class="note">The trader has nothing left.</p>'}</div><p class="note">New stock at Wave ${nextW}. Prices rise with the wave.${M.spent ? ` Spent here: ${fmt(M.spent)}.` : ''}</p>`;
   }
   function liveRefreshPanel() {
@@ -21555,8 +21559,8 @@ const UI = (() => {
       ${shM > 0 ? `<div class="ehp esh"><i data-live="eshbar" style="width:${pct(clamp(e.shield / shM, 0, 1))}"></i><span data-live="esh">${fmt(Math.max(0, e.shield))} / ${fmt(shM)} Shield</span></div>` : ''}
       <div class="ehp"><i data-live="ehpbar" style="width:${pct(clamp(e.hp / e.maxHp, 0, 1))}"></i><span data-live="ehp">${fmt(Math.max(0, e.hp))} / ${fmt(e.maxHp)} HP</span></div>
       <div class="sg mini"><span>Speed<b>${num1(e.spd)}</b></span><span>Road<b data-live="eprog">${prog}%</b></span><span>Bounty<b>${fmt(Math.round(e.cr * G.mods.credits))}</b></span></div>
-      <div class="sts">${tipify(I.desc || '')}</div>
-      ${I.beat ? `<div class="sts good">Beat it: ${tipify(I.beat)}</div>` : ''}
+      <div class="sts">${tipify(fs(I.desc || ''))}</div>
+      ${I.beat ? `<div class="sts good">Beat it: ${tipify(fs(I.beat))}</div>` : ''}
       ${elites.length ? `<div class="lbl">Elite</div>${elites.map(A => `<div class="sts erow" style="box-shadow:inset 3px 0 0 ${A.col}"><b style="color:${A.col};font-weight:400">${esc(A.name)}</b> · ${esc(A.desc)}</div>`).join('')}` : ''}
       ${genes.length ? `<div class="lbl">Genes</div>${genes.map(g => `<div class="sts erow" style="box-shadow:inset 3px 0 0 ${GENES[g].col}"><b style="color:${GENES[g].col};font-weight:400">${GENES[g].name}${g === 'ward' && e.gel ? ' · ' + EL[e.gel].name : ''}</b> · ${esc(GENES[g].desc)} · <u>Counter: ${esc(GENES[g].counter)}</u></div>`).join('')}` : ''}
       <div class="sts" data-live="ests">${sts.join(' · ') || 'No statuses'}</div>`;
@@ -21621,7 +21625,7 @@ const UI = (() => {
     const en = !G.towerAt[tIdx(tx, ty)] ? enemyAt(p) : null;
     Render.hoverE = en;
     const tip = $('#etip');
-    if (en) { const I = enemyInfo(en); tip.innerHTML = `<b>${esc(I.name)}</b><span>${esc(I.beat ? 'Beat it: ' + I.beat : I.desc || '')}</span>`; tip.hidden = false;
+    if (en) { const I = enemyInfo(en); tip.innerHTML = `<b>${esc(I.name)}</b><span>${esc(fs(I.beat ? 'Beat it: ' + I.beat : I.desc || ''))}</span>`; tip.hidden = false;
       const sr = $('#stage').getBoundingClientRect(), x = e.clientX - sr.left, y = e.clientY - sr.top; tip.style.left = Math.round(Math.min(sr.width - 230, x + 14) / UIS) + 'px'; tip.style.top = Math.round(Math.max(0, y - 46) / UIS) + 'px'; }
     else tip.hidden = true;
     const live = en || inside && (G.towerAt[tIdx(tx, ty)] || (tx === G.map.core.x && ty === G.map.core.y) || canBuildAt(tx, ty) || cacheNear(p, tx, ty));
@@ -21861,13 +21865,13 @@ const UI = (() => {
     if (opts[0] && opts[0].twist) { // 5.8 escalation: one of two permanent twists, each raising the score and XP multiplier
       const have = Object.keys(G.twists || {}).map(id => { const X = TWISTS.find(t => t.id === id); return X ? X.name + (G.twists[id] > 1 ? ' ×' + G.twists[id] : '') : ''; }).filter(Boolean);
       modal(`<div class="card narrow twist"><div class="ch"><h2 class="bad">Escalation</h2><span class="note">Wave ${G.wave} · choose a twist. It lasts the run</span></div>
-        <div class="dchoice pair">${opts.map((b, i) => `<button class="hopt tw" data-act="boon" data-v="${i}"><b>${esc(b.name)}${b.n > 1 ? ' ' + roman(b.n) : ''} <i>+${Math.round(b.score * 100)}% score</i></b><span>${tipify(b.desc)}</span></button>`).join('')}</div>
+        <div class="dchoice pair">${opts.map((b, i) => `<button class="hopt tw" data-act="boon" data-v="${i}"><b>${esc(b.name)}${b.n > 1 ? ' ' + roman(b.n) : ''} <i>+${Math.round(b.score * 100)}% score</i></b><span>${tipify(fs(b.desc))}</span></button>`).join('')}</div>
         <p class="note">Score and XP ×${(G.scoreMult || 1).toFixed(2)} now${have.length ? ' · Active: ' + esc(have.join(', ')) : ''}</p></div>`, 'draft');
       SFX.play('bosswarn');
       return;
     }
     modal(`<div class="card"><div class="ch"><h2>Boss Defeated</h2><span class="note">Choose a boon. Lasts until the run ends. +1 Recalibration token.</span></div>
-      <div class="boons">${opts.map((b, i) => `<button class="boon" data-act="boon" data-v="${i}"><b>${esc(b.name)}</b><span>${tipify(b.desc)}</span></button>`).join('')}</div></div>`, 'draft');
+      <div class="boons">${opts.map((b, i) => `<button class="boon" data-act="boon" data-v="${i}"><b>${esc(b.name)}</b><span>${tipify(fs(b.desc))}</span></button>`).join('')}</div></div>`, 'draft');
     SFX.play('milestone');
   }
   function evoRowsHTML() {
@@ -22238,7 +22242,7 @@ const UI = (() => {
     { const p = Render.tileToScreen(t.cx, t.cy), L = Render.layout; Render.panBy(L.W * 0.3 - p.x, L.H / 2 - p.y); updateZoomBtn(); Render.sel = { x: t.x, y: t.y }; }
     modal(`<div class="card narrow vets"><div class="ch"><h2>Ready</h2><span class="note">Tower ${vetFlow.ix + 1} of ${rd.length} · ${left} pick${left === 1 ? '' : 's'} waiting</span><button class="x" data-act="vetDone" aria-label="Close">✕</button></div>
       <div class="vhead"><canvas class="ico" width="32" height="32" data-ico="${t.type}"></canvas><div><b>${esc(towerLabel(t))}</b><small>${towerLabel(t) !== TOWERS[t.type].name ? esc(TOWERS[t.type].name) + ' · ' : ''}LV ${towerLevel(t)} · ${grow ? 'Grew with its towers · free Specialization' : asc ? 'Ascended · choose a perk' : `${tipify('Veteran')} ${roman(t.rank)}${t.pending > 1 ? ` · ${t.pending} picks here` : ''} · choose a mutation`}</small></div></div>
-      <div class="vet">${grow ? TOWERS[t.type].specs.map((sp, i) => `<button class="aff pickable" data-act="gpick" data-v="${i + 1}" style="--c:#59f0b4"><i>${esc(sp.name)} · Free</i>${tipify(sp.desc)}</button>`).join('') : asc ? o.map((id, i) => { const P = perkDef(t.type, id), n = perkStacks(t, id); return `<button class="aff pickable" data-act="apick" data-v="${i}" style="--c:#ff8a2a"><i>${esc(P.name)}${n ? ' ' + roman(n + 1) : ''}</i>${esc(perkText(P, n))}</button>`; }).join('')
+      <div class="vet">${grow ? TOWERS[t.type].specs.map((sp, i) => `<button class="aff pickable" data-act="gpick" data-v="${i + 1}" style="--c:#59f0b4"><i>${esc(sp.name)} · Free</i>${tipify(fs(sp.desc))}</button>`).join('') : asc ? o.map((id, i) => { const P = perkDef(t.type, id), n = perkStacks(t, id); return `<button class="aff pickable" data-act="apick" data-v="${i}" style="--c:#ff8a2a"><i>${esc(P.name)}${n ? ' ' + roman(n + 1) : ''}</i>${esc(perkText(P, n))}</button>`; }).join('')
         : o.map((a, i) => `<button class="aff pickable" data-act="vpick" data-v="${i}" style="--c:${RARITY[a.tier].col}"><i>${tipify(RARITY[a.tier].name)}</i>${tipify(affixText(a))}</button>`).join('')}</div>
       ${t.affixes.length ? `<div class="lbl">Already has</div><div class="affs mini">${t.affixes.map(affixHTML).join('')}</div>` : ''}
       <div class="foot"><button class="btn" data-act="vetMap">Show on map</button>${rd.length > 1 ? '<button class="btn" data-act="vetSkip">Next tower</button>' : ''}<button class="btn" data-act="vetDone">Later</button></div></div>`, 'vets');
@@ -23131,68 +23135,68 @@ const UI = (() => {
     const affRange = A => A.fixed ? (() => { const f = A.fixed.filter(x => x > 0); return f.length > 1 ? `${Math.min(...f)}–${Math.max(...f)}` : `${f[0]}`; })() : rng(A.lo, A.hi, A.div);
     return [
       { id: 'status', name: 'Statuses', rows: [
-        ['Burn', 'Deals damage over time.', EL.T.col], ['Chill', 'Slows. Stacks up to 5.', EL.C.col], ['Freeze', 'At 5 Chill stacks the enemy is frozen in place.', EL.C.col],
-        ['Shock', 'Enemy takes +15% damage while Shocked.', EL.A.col], ['Mark', 'Each stack adds +5% damage taken.', EL.V.col], ['Stun', 'Enemy cannot move.', EL.A.col],
-        ['Cloaked', 'Cannot be targeted. Relay Pylons reveal cloaked enemies.'], ['Plating', 'Blunts every hit except piercing fire: Rail Lance, Void Lens beams, Burn and other damage over time, and abilities. Armor penetration reduces it.'],
-        ['Shield', 'Absorbs damage before HP.'] ] },
+        ['Burn', 'A Burning enemy takes damage over time.', EL.T.col], ['Chill', 'A Chilled enemy moves slower. Chill stacks up to 5 times.', EL.C.col], ['Freeze', 'At 5 Chill stacks the enemy is frozen in place.', EL.C.col],
+        ['Shock', 'A Shocked enemy takes +15% damage.', EL.A.col], ['Mark', 'Each Mark stack makes the enemy take +5% damage.', EL.V.col], ['Stun', 'A Stunned enemy cannot move.', EL.A.col],
+        ['Cloaked', 'Towers cannot target a Cloaked enemy. A Relay Pylon reveals it.'], ['Plating', 'Plating reduces every hit except piercing fire: Rail Lance, Void Lens beams, Burn and other damage over time, and abilities. Armor penetration reduces Plating.'],
+        ['Shield', 'A Shield absorbs damage before HP.'] ] },
       { id: 'combos', name: 'Combos', rows: COMBO_NAMES.map(n => [n[0] + n.slice(1).toLowerCase(), COMBO_DESC[n] + '.']) },
       { id: 'terms', name: 'Terms', rows: [
-        ['Pierce', 'Hits pass through additional enemies.'], ['Chain', 'Attacks jump to additional nearby enemies.'], ['Splash', 'Damages enemies around the impact. Radius in tiles.'],
-        ['Crit', 'Critical hit. Deals bonus Crit Damage.'], ['Ramp', 'Beam damage that grows while it holds one target.'], ['Resonance', 'Adjacent towers of different elements: +8% Damage per element.'],
-        ['Specialization', 'A permanent fork chosen at LV 3.'], ['Veteran', 'Rank earned from kills. Each rank offers a mutation.'], ['Mutation', 'An affix you choose when a tower ranks up.'],
-        ['Ascend', `Upgrade past max level: ×${ASC_DMG} Damage (Void Lens ×${ASC_DMG_T.lens}), a new affix and a perk you choose from 3 (4 at Mastery 4).`], ['Mastery', 'Each tower type ranks up from its share of your runs. Towers that are not your top damage dealer earn nearly as much. Ranks 1 to 5: badge, +5% stat, trim, a fourth perk choice, its own legendary.'], ['Elite', 'Enemy with 1 or more elite affixes.'], ['Boon', 'Run-long bonus chosen after a boss.'],
-        ['Milestone', 'Score threshold. Grants an extra ability charge and a small bonus.'], ['Conditions', 'In a tower\'s panel: every live modifier on it (storms, events, Frenzy, outages) with numbers.'], ['Headline', 'The enemy a wave leans on. Amber chip in the top bar; tap it for what beats it.'], ['IDLE', 'Tag on a tower that hasn\'t fired for three waves. Move it to where the enemies are.'], ['Entropy', 'Gauge that fills as you fight. Full: draw an Anomaly.'],
-        ['Anomaly', 'Run modifier with a bonus and a cost.'], ['Stabilize', 'Decline an Anomaly for +10% score and a token.'], ['Recalibration token', 'Pays for respecs during a run.'],
-        ['Wormhole', `Origin of a lane. New ones can open on any side of the core, even behind it, and their paths may cross others. A forming wormhole shows its future route for one wave; then a checkpoint, then it opens. Nothing can be built within ${frWormR()} tiles of one, and the core lands at least ${FRONTIER.wormGap} tiles away. How many open, and when, depends on Chaos: Normal opens them at Waves 15, 28, 42, 58 and 78.`],
-        ['Checkpoint', `Before a wormhole's first wave, once the field is clear, the next wave waits ${CP_HOLD} s. The game keeps running: Lift Off has no cooldown and flies at its normal speed, selling refunds 100% and talents respec free. Start early for bonus credits and score; the bonus drains over the ${CP_HOLD} s.`],
-        ['Power', `Every tower draws 1 power from your grid; capacity is ${GRID.base} plus 1 every ${GRID.perWaves} waves (shown next to your credits). Towers on Power Nodes draw none. When it's full, make towers better instead of adding more.`],
-        ['Overcharge', `Spend spare power on one tower: +${OVERCHARGE.dmg * 100}% Damage and +${OVERCHARGE.rate * 100}% Attack Speed per point, up to ${OVERCHARGE.max}. Free to change at any time, so shift it to whatever the wave needs.`],
-        ['Evolution', 'From Wave 8 enemies carry genes: up to 1 until Wave 22, 2 until Wave 45, then 3. Each gene trades HP or speed for an edge. Waves are bred from the enemies that got furthest, so traits your defense handles badly spread. The next-wave chips show what is spreading; tap one for its counter.'],
+        ['Pierce', 'A hit with Pierce passes through additional enemies.'], ['Chain', 'An attack with Chain jumps to additional nearby enemies.'], ['Splash', 'Splash damages the enemies around the impact. Its radius is in tiles.'],
+        ['Crit', 'A Crit is a critical hit. It deals bonus Crit Damage.'], ['Ramp', 'Ramp is beam damage that grows while the beam holds one enemy.'], ['Resonance', 'Adjacent towers of different elements get +8% damage for each element.'],
+        ['Specialization', 'A Specialization is a permanent choice between two paths at LV 3.'], ['Veteran', 'A tower earns Veteran ranks from kills. Each rank offers a mutation.'], ['Mutation', 'A Mutation is an affix you choose when a tower ranks up.'],
+        ['Ascend', `Ascend upgrades a tower past its max level. Each step gives +${Math.round((ASC_DMG - 1) * 100)}% damage (Void Lens +${Math.round((ASC_DMG_T.lens - 1) * 100)}%), a new affix and a perk you choose from 3 (4 at Mastery 4).`], ['Mastery', 'Each tower type ranks up from its share of your runs. Towers that are not your top damage dealer earn nearly as much. Ranks 1 to 5 give a badge, +5% to a stat, trim, a fourth perk choice and its own legendary.'], ['Elite', 'An Elite is an enemy with 1 or more elite affixes.'], ['Boon', 'A Boon is a bonus for the rest of the run. You choose one after a boss.'],
+        ['Milestone', 'A Milestone is a score threshold. It grants an extra ability charge and a small bonus.'], ['Conditions', 'Conditions is a list in a tower\'s panel. It shows every live modifier on the tower (storms, events, Frenzy, outages), with numbers.'], ['Headline', 'The Headline is the enemy a wave leans on. It is the amber chip in the top bar. Tap it to see what beats it.'], ['IDLE', 'IDLE is a tag on a tower that has not fired for 3 waves. Move the tower to where the enemies are.'], ['Entropy', 'Entropy is a gauge that fills as you fight. When it is full, you draw an Anomaly.'],
+        ['Anomaly', 'An Anomaly changes the run. It has a bonus and a cost.'], ['Stabilize', 'Stabilize declines an Anomaly. It pays +10% score and a token.'], ['Recalibration token', 'A Recalibration token pays for a respec during a run.'],
+        ['Wormhole', `A wormhole is where a road starts. New ones can open on any side of the core, even behind it, and their roads may cross others. A forming wormhole shows its future road for one wave. Then comes a checkpoint, and then it opens. No tower can stand within ${frWormR()} tiles of a wormhole, and the core lands at least ${FRONTIER.wormGap} tiles away. Chaos sets how many open, and when: Normal opens them at Waves 15, 28, 42, 58 and 78.`],
+        ['Checkpoint', `Before a wormhole's first wave, once the field is clear, the next wave waits ${CP_HOLD} s. The game keeps running: Lift Off has no cooldown and flies at its normal speed, selling refunds 100% and a talent respec is free. Start the wave early for bonus credits and score. The bonus drains over the ${CP_HOLD} s.`],
+        ['Power', `Every tower uses 1 power from your grid. Capacity is ${GRID.base} plus 1 every ${GRID.perWaves} waves, and it shows next to your credits. A tower on a Power Node uses none. When the grid is full, make towers better instead of adding more.`],
+        ['Overcharge', `Overcharge spends spare power on one tower. Each step gives +${OVERCHARGE.dmg * 100}% damage and +${OVERCHARGE.rate * 100}% Attack Speed, up to ${OVERCHARGE.max} steps. A change is free at any time, so move it to the tower the wave needs.`],
+        ['Evolution', 'From Wave 8 enemies carry genes: up to 1 until Wave 22, 2 until Wave 45, then 3. Each gene trades HP or speed for an edge. Waves are bred from the enemies that got furthest, so traits your defense handles badly spread. The next-wave chips show what is spreading. Tap one for its counter.'],
         ['Ground-only', 'Flame Projector and Gravity Well cannot hit fliers (including enemies that evolve Wings).'],
-        ['Power Node', 'Charged tile. Towers on it draw no power and get +25% Damage and +15% Range (support and economy +25%). The core on a Node gets +50% Damage and +20% Rate. Roads never pave over one.'],
-        ['Nuke', `Once per run, from Wave ${OD_WAVE}: tap Nuke on the left rail, then tap again to confirm. Every enemy on the map that isn't a boss is erased (with kill credits and score). Bosses survive, losing ${Math.round(OD_BOSS * 100)}% of their remaining HP.`],
-        ['Node Link', `Attack towers on Power Nodes within ${LINK_MAX} tiles of each other. Each gets +10% Damage, and a beam between them deals 50% of their average damage per second to anything touching it.`],
-        ['Bounty Purse', `${Math.round(PURSE.safe * 100)}% of the XP you earn is deposited at once; the rest is held in the purse. Each bounty claimed grows it ×${PURSE.bounty}, and each push through a jump door multiplies it again (×${DOOR_TIERS.map(t => t.mult).join(', ×')} by risk). Extract to deposit all of it. If your core falls you keep ${Math.round(PURSE.death * 100)}%.`],
-        ['Zone', 'The contract a run is fought under: which enemies come most, the weather, the events, the Most Wanted boss, plus a perk and a drawback. You pick one of three at the start, and a new one through a jump door at every bounty.'],
-        ['Jump door', 'After a bounty you can push on through one of three doors: a new zone for the next 20 waves at a risk tier (Steady, Hot or Deadly). Riskier doors grow the Bounty Purse more and pay more score.'],
-        ['Escalation', `From Wave ${TWIST_FROM}, each boss wave makes you choose one of two permanent twists. They stack and each one raises your score and XP.`],
-        ['Cursed Cache', 'Booby-trapped pirate loot, red, from Wave 10. Double reward, but a stowaway pirate (an elite) breaks loose from a wormhole.'],
+        ['Power Node', 'A Power Node is a charged tile. A tower on it uses no power and gets +25% damage and +15% Range (support and economy towers get +25%). The core on a Node gets +50% damage and +20% Attack Speed. Roads never pave over a Node.'],
+        ['Nuke', `You can use the Nuke once per run, from Wave ${OD_WAVE}. Tap Nuke on the left rail, then tap again to confirm. It erases every enemy on the map that is not a boss, and pays kill credits and score. A boss survives and loses ${Math.round(OD_BOSS * 100)}% of its remaining HP.`],
+        ['Node Link', `A Node Link joins attack towers on Power Nodes within ${LINK_MAX} tiles of each other. Each gets +10% damage. The beam between them deals 50% of their average damage per second to any enemy that touches it.`],
+        ['Bounty Purse', `${Math.round(PURSE.safe * 100)}% of the XP you earn is deposited at once, and the rest is held in the purse. Each bounty claimed adds +${Math.round((PURSE.bounty - 1) * 100)}% to the purse, and each jump door multiplies it again (×${DOOR_TIERS.map(t => t.mult).join(', ×')} by risk). Extract to deposit all of it. If your core falls, you keep ${Math.round(PURSE.death * 100)}%.`],
+        ['Zone', 'A Zone is the contract a run is fought under. It sets which enemies come most, the weather, the events, the Most Wanted boss, a perk and a drawback. You pick one of three at the start, and a new one through a jump door at every bounty.'],
+        ['Jump door', 'After a bounty you can go on through one of three jump doors. Each leads to a new zone for the next 20 waves at a risk tier (Steady, Hot or Deadly). A riskier door grows the Bounty Purse more and pays more score.'],
+        ['Escalation', `From Wave ${TWIST_FROM}, each boss wave makes you choose one of two permanent twists. They stack, and each one raises your score and XP.`],
+        ['Cursed Cache', 'A Cursed Cache is red, booby-trapped pirate loot, from Wave 10. It pays a double reward, but a stowaway pirate (an elite) breaks loose from a wormhole.'],
         ["Captain's Chest", 'Golden crate the pirate flagship drops once per boss wave. Either your next tower rolls a Legendary, or triple credits plus an ability charge.'],
-        ['Pirate Skiff', `From Wave 5, a crate left with under 8 seconds sometimes draws a skiff (1 in 4). It flies in, grabs the crate and escapes. Shoot it down for a bounty of 25 + 6 per wave credits and the loot. It never attacks the core.`],
-        ['Salvage Cache', `Drops during waves from Wave 3 and decays in ${CACHE_LIFE}s. Tap to claim credits, an ability charge, Entropy, score or a Recalibration token.`],
-        ['Red Alert', `A boss within ${RED_ALERT.tiles} tiles of the core. The field turns red and the core goes to Last Stand: its shells deal ×${RED_ALERT.coreDmg} to that boss and it fires ×${RED_ALERT.coreRate} as fast. While a boss is on the field the next wave's countdown runs slow for up to ${BOSS_HOLD}s.`],
-        ['Black Market', `In the Exchange (tap Score). A pirate trader stocks ${MARKET.slots} items, restocked every ${MARKET.refresh} waves. Prices rise with the wave, and each item sells once per stock.`],
-        ['Node Beacon', 'Black Market item: tap an empty build site and it becomes a Power Node. Two per run.'], ['Boss Bribe', 'Black Market item: the next boss arrives at 70% health.'],
-        ['Stolen Blueprint', 'Black Market item: your next locked tower is unlocked for the rest of this run.'],
-        ['Lift Off', `The core flies to any empty build site in the sector, or onto an attack tower (docking). Every road re-routes to the landing spot and enemies already walking turn toward it. Gun offline and shield down in the air; ${FRONTIER.cd} waves to recharge after landing (Uplink shortens it).`],
-        ['Docking', `The landed core docks the attack tower under it as a second gun: its element, affixes, spec, perks and Technique, at ×${FRONTIER.dockDmg} Damage and +${FRONTIER.dockRange} Range. The core's own gun keeps firing. Support towers can't be docked.`],
-        ['Core Link', `A green line from the landed core to one of its ${FRONTIER.links} nearest attack towers within ${FRONTIER.linkR} tiles: +${pct(FRONTIER.linkDmg)} Damage and Rate for the tower, +${pct(FRONTIER.linkCore)} Damage for the core.`],
-        ['No-Build Zone', `The ground within ${frWormR()} tiles of a wormhole: no towers, so the swarm is seen before it is shot.`], ['Cash In', 'Trade credits for score. Rate: 3 × (1 + 10% per wave), before multipliers.'],
-        ['Score multiplier', 'Raised by chaos level, Anomalies, Stabilize, Supernovas and Cosmic Laws.'], ['Skimmer route', 'Pink dotted line. Fliers ignore the path unless a Snare Beacon pulls them in.'] ] },
+        ['Pirate Skiff', `From Wave 5, a crate with under 8 s left draws a skiff 1 time in 4. The skiff flies in, grabs the crate and escapes. Shoot it down for the loot and a bounty of 25 credits + 6 per wave. It never attacks the core.`],
+        ['Salvage Cache', `A Salvage Cache drops during waves from Wave 3 and decays in ${CACHE_LIFE} s. Tap it to claim credits, an ability charge, Entropy, score or a Recalibration token.`],
+        ['Red Alert', `Red Alert starts when a boss is within ${RED_ALERT.tiles} tiles of the core. The field turns red and the core goes to Last Stand: against that boss it gets +${Math.round((RED_ALERT.coreDmg - 1) * 100)}% damage and +${Math.round((RED_ALERT.coreRate - 1) * 100)}% Attack Speed. While a boss is on the field, the next wave's countdown runs slow for up to ${BOSS_HOLD} s.`],
+        ['Black Market', `The Black Market is in the Exchange (tap Score). A pirate trader stocks ${MARKET.slots} items and restocks every ${MARKET.refresh} waves. Prices rise with the wave, and each item sells once per stock.`],
+        ['Node Beacon', 'The Node Beacon is a Black Market item. Tap an empty build site and it becomes a Power Node. You can use 2 per run.'], ['Boss Bribe', 'The Boss Bribe is a Black Market item. The next boss arrives at 70% health.'],
+        ['Stolen Blueprint', 'The Stolen Blueprint is a Black Market item. Your next locked tower is unlocked for the rest of this run.'],
+        ['Lift Off', `The core flies to any empty build site in the sector, or onto an attack tower (docking). Every road re-routes to the landing spot and enemies already walking turn toward it. In the air the gun is offline and the shield is down. Lift Off recharges for ${FRONTIER.cd} waves after a landing, and Uplink shortens that.`],
+        ['Docking', `The landed core docks the attack tower under it as a second gun. The gun keeps the tower's element, affixes, spec, perks and Technique, with +${Math.round((FRONTIER.dockDmg - 1) * 100)}% damage and +${FRONTIER.dockRange} Range. The core's own gun keeps firing. The core cannot dock on a support tower.`],
+        ['Core Link', `A Core Link is a green line from the landed core to one of its ${FRONTIER.links} nearest attack towers within ${FRONTIER.linkR} tiles. The tower gets +${pct(FRONTIER.linkDmg)} damage and +${pct(FRONTIER.linkDmg)} Attack Speed, and the core gets +${pct(FRONTIER.linkCore)} damage.`],
+        ['No-Build Zone', `The No-Build Zone is the ground within ${frWormR()} tiles of a wormhole. No tower can stand there, so you see the swarm before your towers shoot it.`], ['Cash In', 'Cash In trades credits for score. 1 credit gives 3 score, +10% for each wave, before multipliers.'],
+        ['Score multiplier', 'The score multiplier rises with chaos level, Anomalies, Stabilize, Supernovas and Cosmic Laws.'], ['Skimmer route', 'A pink dotted line shows the Skimmer route. Fliers ignore the road unless a Snare Beacon pulls them in.'] ] },
       { id: 'affix', name: 'Affixes', rows: [
-        ['Common', 'Base value.', RARITY[0].col], ['Magic', '×1.7 value.', RARITY[1].col], ['Rare', '×2.6 value.', RARITY[2].col], ['Legendary', 'Unique effect. See Legendaries.', RARITY[3].col], ['Curse', 'Negative affix. See Curses.', RARITY[4].col],
+        ['Common', 'A Common affix has the base value.', RARITY[0].col], ['Magic', 'A Magic affix has +70% value.', RARITY[1].col], ['Rare', 'A Rare affix has +160% value.', RARITY[2].col], ['Legendary', 'A Legendary affix has a unique effect. See Legendaries.', RARITY[3].col], ['Curse', 'A Curse is a negative affix. See Curses.', RARITY[4].col],
         ...AFFIXES.map(A => [A.t(affRange(A)), `Common range · ${P[A.pool]}`]) ] },
       { id: 'legend', name: 'Legendaries', rows: LEGENDARIES.map(L => [L.name, `${L.t()}. ${P[L.pool]}.`, RARITY[3].col]) },
-      { id: 'curse', name: 'Curses', rows: CURSES.map(C => [C.t(), 'Curse', RARITY[4].col]) },
+      { id: 'curse', name: 'Curses', rows: CURSES.map(C => [C.t(), 'This is a Curse: a negative affix.', RARITY[4].col]) },
       { id: 'enemy', name: 'Enemies', rows: Object.entries(ENEMIES).map(([k, E]) => [E.name, `${esc(E.desc)}. <em>Beat it: ${esc(E.beat || '')}${E.from < 999 ? ` · from Wave ${E.from}` : ''}</em>`, '#ff8a9c', k]) },
       { id: 'genes', name: 'Evolution', rows: GENE_IDS.map(g => [GENES[g].name, `${GENES[g].desc}. Counter: ${GENES[g].counter}.`, GENES[g].col]) },
       { id: 'elite', name: 'Elite Affixes', rows: ELITE_AFFIXES.map(E => [E.name, E.desc + '.', E.col]) },
       { id: 'boss', name: 'Bosses', rows: BOSSES.map(B => [B.name, B.desc + '.', '#ff4d6a']) },
       { id: 'storm', name: 'Storms', rows: [...Object.values(STORMS).map(S => [S.name, S.desc + '.', S.col]),
         ...Object.entries(COMBO_STORMS).map(([k, n]) => [n, 'Merged storm: ' + k.split('+').map(x => STORMS[x].name).join(' + ') + '. Both effects.']),
-        ['Maelstrom', 'Forms when storms of 3 types merge. +75% Damage inside. Collapses after 30s.', '#ff4d6a'] ] },
+        ['Maelstrom', 'A Maelstrom forms when storms of 3 types merge. Towers inside it get +75% damage. It collapses after 30 s.', '#ff4d6a'] ] },
       { id: 'event', name: 'Events', rows: EVENTS.map(E => [E.name, (E.long || E.desc) + '.', E.good ? '#59f0b4' : E.id === 'hole' ? '#b86cff' : '#ff8a9c']) },
       { id: 'probe', name: 'Probe', rows: [ // 6.5
-        ['Probe', `Your scout ship. Tap Probe (or the probe), then tap any spot: it flies there in a straight line at ${PROBE.up.eng.v[0]} tiles per second. Tap the core to recall it. When docked, it repairs the core ${PROBE.repair * 100}% of max hull per second.`, '#ff8a3a'],
+        ['Probe', `The probe is your scout ship. Tap Probe (or the probe), then tap any spot: the probe flies there in a straight line at ${PROBE.up.eng.v[0]} tiles per second. Tap the core to recall it. When docked, it repairs ${PROBE.repair * 100}% of the core's max hull per second.`, '#ff8a3a'],
         ['Cargo', 'The probe carries loot and deposits it when it docks at the core. A lost probe leaves its cargo in a wreck you can salvage.', '#ffe14d'],
-        ['Wreckage', `Loot site. Quick grab: ${PROBE.wreckT} s on top of it. Credits, and ${Math.round(PROBE.loot.charge * 100)}% of the time an ability charge.`, '#ff6ad5'],
-        ['Gas Cloud', `Loot site. Harvest inside it for ${PROBE.cloudT} s: credits and Entropy as it drains. Static costs ${PROBE.cloudZap * 100}% hull per second.`, '#b98cff'],
-        ['Asteroid', `Loot site. It drifts. Mine it in 3 chunks of credits. Crystal asteroids (${Math.round(PROBE.loot.crystal * 100)}%) add a charge and a token.`, '#8c7a66'],
-        ['Rich Site', `Gold trim, from Wave ${PROBE.richFrom}: ×${PROBE.loot.rich} loot, 1 more guard, +${Math.round(PROBE.jack.rich * 100)}% jackpot.`, '#ffd84a'],
-        ['Guard', `Neutral drone or brute (Brutes from Wave ${PROBE.guard.bruteFrom}). It attacks the probe within ${PROBE.guard.aggro} tiles of its site. Guards grow with the wave, and each one adds ${Math.round(PROBE.jack.guard * 100)}% jackpot chance. Out of a fight for ${PROBE.guard.calm} s, they heal.`, '#ff5a7a'],
-        ['Jackpot', `${Math.round(PROBE.jack.base * 100)}% per site, more with guards. It is deposited as a boon pick or a full Entropy gauge.`, '#ffe14d'],
-        ['Probe upgrades', 'Lance (a weapon for guards), Armor, Engine, Rig (harvest and mining speed) and Scanner (vision, +10% loot per level). 3 levels each. Prices rise with the wave.', '#ff8a3a'],
-        ['Rebuild', `A lost probe costs ${PROBE.rb0} + ${PROBE.rbW} per wave credits, +${Math.round(PROBE.rbLv * 100)}% per upgrade level, then ${PROBE.rbT} s in the yard. Upgrades stay.`, '#ff8a9c'] ] },
+        ['Wreckage', `Wreckage is a loot site. The probe takes it in ${PROBE.wreckT} s on top of it. It gives credits and, ${Math.round(PROBE.loot.charge * 100)}% of the time, an ability charge.`, '#ff6ad5'],
+        ['Gas Cloud', `A Gas Cloud is a loot site. The probe harvests inside it for ${PROBE.cloudT} s and gets credits and Entropy as it drains. Static costs the probe ${PROBE.cloudZap * 100}% hull per second.`, '#b98cff'],
+        ['Asteroid', `An Asteroid is a loot site that drifts. The probe mines it in 3 chunks of credits. A crystal asteroid (${Math.round(PROBE.loot.crystal * 100)}% of them) adds a charge and a token.`, '#8c7a66'],
+        ['Rich Site', `A Rich Site has gold trim and appears from Wave ${PROBE.richFrom}. It has ×${PROBE.loot.rich} loot, 1 more guard and +${Math.round(PROBE.jack.rich * 100)}% jackpot chance.`, '#ffd84a'],
+        ['Guard', `A Guard is a neutral drone or brute (brutes from Wave ${PROBE.guard.bruteFrom}). It attacks the probe within ${PROBE.guard.aggro} tiles of its site. Guards grow with the wave, and each one adds ${Math.round(PROBE.jack.guard * 100)}% jackpot chance. A guard heals after ${PROBE.guard.calm} s out of a fight.`, '#ff5a7a'],
+        ['Jackpot', `${Math.round(PROBE.jack.base * 100)}% Jackpot chance at each site, and more with guards. A Jackpot is deposited as a boon pick or a full Entropy gauge.`, '#ffe14d'],
+        ['Probe upgrades', 'The probe upgrades are Lance (a weapon against guards), Armor, Engine, Rig (harvest and mining speed) and Scanner (vision, +10% loot per level). Each has 3 levels. Prices rise with the wave.', '#ff8a3a'],
+        ['Rebuild', `A lost probe costs ${PROBE.rb0} credits + ${PROBE.rbW} per wave, +${Math.round(PROBE.rbLv * 100)}% per upgrade level, and then takes ${PROBE.rbT} s in the yard. Its upgrades stay.`, '#ff8a9c'] ] },
       { id: 'laws', name: 'Cosmic Laws', rows: LAWS.map(L => [L.name, `${esc(L.up)}. <span class="bad">Cost: ${esc(L.down)}.</span>`, '#ff9adf']) },
       { id: 'anom', name: 'Anomalies', rows: [['How cards are made', `Most cards are built at each draw: 1 boon and 1 cost, sized to a fair trade. <span style="color:${ANOM_RARITY[1].col}">Rare</span> and <span style="color:${ANOM_RARITY[2].col}">Exotic</span> cards swing harder. Exotic cards carry 2 boons. Later draws swing harder. Offers favor the elements you field. Each slot has a 1 in 4 chance to hold a Classic card. A Classic card never repeats in a run.`, '#d6a6ff']]
         .concat(ANOMALIES.map(A => [A.name, `Classic. ${A.up}. <span class="bad">Cost: ${esc(A.down)}.</span>`, '#d6a6ff'])) },
@@ -23548,7 +23552,7 @@ const UI = (() => {
     $('#bCall').onclick = () => { SFX.init(); if (G && G.checkpoint) { const B = window.act('cpResume', G.cpT); if (B && B.cr) toast('SPEED BONUS', `+${fmt(B.cr)} credits · +${fmt(B.sc)} score`, '#59f0b4'); updateHud(); return; } const v = window.act('call'); if (v) toast('WAVE CALLED', `+${fmt(v)} credits`, '#ffb03a'); updateHud(); };
     $('#asbar').onclick = () => { SFX.play('ui'); openThreat(); };
     $('#ticker').onclick = e => { if (!e.target.closest('.tkb')) return; SFX.play('ui'); clearTimeout(tickT); $('#ticker').hidden = true; toastBusy = false; toastNQ.length = 0; openReport(); };
-    $('#chips').addEventListener('click', e => { if (e.target.closest('[data-more]')) { SFX.play('ui'); /* 6.16.1: on a narrow top bar the Threat chip folds into +N as the 'Threat Board' lesson card opens: a tap there opened the Field Report, where the coach has no card */ if (G && (G.tut || G.lesson) && Coach.on && Coach.step === 'threat') openThreat(); else openReport(); return; } if (e.target.closest('[data-threat]') || e.target.closest('[data-evo]')) { SFX.play('ui'); openThreat(); return; } if (e.target.closest('[data-wanted]')) { SFX.play('ui'); wantedPoster(); return; } if (e.target.closest('[data-ready]')) { SFX.play('ui'); vetFlow.ix = 0; openVets(); return; } const sc = e.target.closest('[data-storm]'); if (sc) { const st = G.storms.find(x => x.id === +sc.dataset.storm); if (st) { const I = stormInfo(st); SFX.play('ui'); toast(stormName(st).toUpperCase(), `${I.fx.join(' · ')}. ${I.n ? `${I.n} of your towers inside, ${I.boosted} boosted (outlined)` : 'None of your towers inside'}`, st.mael ? '#ff4d6a' : STORMS[st.types[0]].col, true, 'tip'); } return; } const h = e.target.closest('[data-ehead]'); if (h) { const D = ENEMIES[h.dataset.ehead]; SFX.play('ui'); toast('HEADLINE · ' + D.name.toUpperCase(), `${D.desc}. Beat it: ${D.beat}`, '#ffb03a', true, 'tip'); return; } const c = e.target.closest('[data-gene]'); if (!c) return; const g = GENES[c.dataset.gene]; SFX.play('ui'); toast(g.name.toUpperCase(), `${g.desc} · counter: ${g.counter}`, g.col, true); });
+    $('#chips').addEventListener('click', e => { if (e.target.closest('[data-more]')) { SFX.play('ui'); /* 6.16.1: on a narrow top bar the Threat chip folds into +N as the 'Threat Board' lesson card opens: a tap there opened the Field Report, where the coach has no card */ if (G && (G.tut || G.lesson) && Coach.on && Coach.step === 'threat') openThreat(); else openReport(); return; } if (e.target.closest('[data-threat]') || e.target.closest('[data-evo]')) { SFX.play('ui'); openThreat(); return; } if (e.target.closest('[data-wanted]')) { SFX.play('ui'); wantedPoster(); return; } if (e.target.closest('[data-ready]')) { SFX.play('ui'); vetFlow.ix = 0; openVets(); return; } const sc = e.target.closest('[data-storm]'); if (sc) { const st = G.storms.find(x => x.id === +sc.dataset.storm); if (st) { const I = stormInfo(st); SFX.play('ui'); toast(stormName(st).toUpperCase(), `${I.fx.join(' · ')}. ${I.n ? `${I.n} of your towers inside, ${I.boosted} boosted (outlined)` : 'None of your towers inside'}`, st.mael ? '#ff4d6a' : STORMS[st.types[0]].col, true, 'tip'); } return; } const h = e.target.closest('[data-ehead]'); if (h) { const D = ENEMIES[h.dataset.ehead]; SFX.play('ui'); toast('HEADLINE · ' + D.name.toUpperCase(), `${D.desc}. Beat it: ${fs(D.beat)}`, '#ffb03a', true, 'tip'); return; } const c = e.target.closest('[data-gene]'); if (!c) return; const g = GENES[c.dataset.gene]; SFX.play('ui'); toast(g.name.toUpperCase(), `${g.desc} · counter: ${g.counter}`, g.col, true); });
     $('#pw').parentNode.onclick = () => {
       if (!G || G.over) return; SFX.play('ui');
       const free = gridFree(), T = topTower();
