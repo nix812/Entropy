@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 1 + LIVING WORLD 2 + STORM TAP';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 1 + LIVING WORLD 2 + STORM TAP + NIGEL';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -15215,7 +15215,10 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     for (const b of B.big || []) { const ids = [0, 1, 2, 3].map(k => (b.y + (k >> 1)) * cols + b.x + (k & 1)); if (!ids.every(q => tiles[q] === 2)) continue; ids.forEach(q => inBig.add(q)); if (zid === 'choir' || zid === 'hive') continue;
       const d = deco[ids[0]], o = { big: 1, k: 0, x: b.x * TILE + 24, y: b.y * TILE + 24, ang: bigFree ? (d % 8) * 0.7854 : (d % 4) * 1.5708, ph: (ids[0] * 0.618) % 1, a: (ids[0] * 2.4) % 6.28, w: 0.45, rot: 0 }; if (zid === 'oddball') dark(o, -10, 18); FXL.objs.push(o); }
     if (zid === 'oddball' || zid === 'choir' || zid === 'hive' || zid === 'tempest') for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2 && !inBig.has(i)) { const d = deco[i], k = d % 2; if (zid !== 'choir' && k !== 0) continue;
-      const o = { big: 0, k, x: (i % cols) * TILE + 12, y: Math.floor(i / cols) * TILE + 12, ang: smFree ? (d % 8) * 0.7854 : (d % 4) * 1.5708, ph: (i * 0.618) % 1 }; if (zid === 'oddball') dark(o, 0, 9); FXL.objs.push(o); } }
+      const o = { big: 0, k, x: (i % cols) * TILE + 12, y: Math.floor(i / cols) * TILE + 12, ang: smFree ? (d % 8) * 0.7854 : (d % 4) * 1.5708, ph: (i * 0.618) % 1 }; if (zid === 'oddball') dark(o, 0, 9); FXL.objs.push(o); }
+    // Nigel (Nic, Dec 11 19:09, on four places for him: "3"): the small box nearest the core is his. He sleeps in it and opens his eyes when enemies come near.
+    // (Clear his box and the next bake gives him the next nearest one.)
+    if (zid === 'oddball' && typeof G !== 'undefined' && G && G.core) { let nb = null, nd = 1e18; for (const o of FXL.objs) { if (o.big) continue; const q = (o.x - G.core.x * TILE) ** 2 + (o.y - G.core.y * TILE) ** 2; if (q < nd) { nd = q; nb = o; } } if (nb) { nb.nigel = 1; nb.w = 0; } } }
   const fxNear = (o, max) => { let best = null, bd = max; for (const e of G.enemies) { if (e.dead) continue; const dx = e.x - o.x / TILE, dy = e.y - o.y / TILE, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = e; } } return [best, bd]; };
   function fxObjects() { const z = mapZone; if (z === 'choir') return;
     if (z === 'iron') { if (LITE) return; const on = G.enemies.length > 0; // the bunker: its two lamps are dark between waves and blink in turn during one
@@ -15256,6 +15259,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         EG.forEach(([ex, ey, rx, ry], i) => { const beat = 0.5 + 0.5 * Math.sin(rt * (1.5 + near * 8) + i * 1.9 + o.ph * 6), tw = near > 0.25 ? Math.sin(rt * 23 + i * 5 + o.ph * 9) * 0.4 * near : 0, lx = ex + 0.8, ly = ey + 0.8;
           b.globalAlpha = 0.08 + 0.16 * beat + 0.5 * near * beat; b.fillStyle = '#ffe6f6'; b.beginPath(); b.ellipse(o.x + (lx * c - ly * sn) * 0.5 + tw, o.y + (lx * sn + ly * c) * 0.5 - tw * 0.6, rx * 0.3, ry * 0.3, o.ang, 0, 6.2832); b.fill(); }); b.globalAlpha = 1; } return; }
     for (const o of FXL.objs) { const [best, bd] = fxNear(o, 81); // The Odd Belt: the eyes in the cat's box and the cat's fort
+      if (o.nigel) { fxNigel(o, best, bd); continue; }
       const c = Math.cos(o.ang), sn = Math.sin(o.ang), eyes = o.big ? [[-18, 2], [-2, 2]] : [[-5.5, 0], [5.5, 0]], rx = (o.big ? 4.8 : 3.2) * 0.5, ry = (o.big ? 4 : 2.8) * 0.5;
       const blink = ((rt + o.ph * 7) % (3.4 + o.ph * 2.6)) < 0.13, hunt = best && bd < 16;
       for (const [lx, ly] of eyes) { const x = o.x + (lx * c - ly * sn) * 0.5, y = o.y + (lx * sn + ly * c) * 0.5;
@@ -15264,6 +15268,21 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         b.fillStyle = hunt ? '#dcff86' : '#b8ff5a'; b.beginPath(); b.ellipse(x, y, rx, ry * (best ? 1 : 0.5), o.ang, 0, 6.2832); b.fill();
         let px = 0, py = 0; if (best) { const dx = best.x * TILE - x, dy = best.y * TILE - y, L = Math.hypot(dx, dy) || 1; px = dx / L * rx * 0.45; py = dy / L * ry * 0.45; }
         b.fillStyle = '#0a0a0a'; b.beginPath(); b.ellipse(x + px, y + py, hunt ? rx * 0.5 : rx * 0.24, ry * (best ? 0.82 : 0.4), o.ang, 0, 6.2832); b.fill(); } } }
+  // Nigel in his box, seen from above, in the colours of his studio picture (ui.js NIGEL_PX): black fur, violet rim on the ears, yellow ring eyes, the white tag.
+  // Asleep (no enemy within 9 tiles): eyes shut, the head rises and falls slowly. Awake: the eyes open in about half a second and follow the nearest enemy.
+  function fxNigel(o, best, bd) { o.w += ((best ? 1 : 0) - o.w) * Math.min(1, fdt * (best ? 5 : 1.6)); const w = o.w, br = 1 + 0.035 * Math.sin(rt * 1.5 + o.ph * 6) * (1 - w);
+    b.save(); b.translate(o.x, o.y); b.rotate(o.ang); b.scale(0.5, 0.5);
+    b.fillStyle = o.dark; for (const ex of [-5.5, 5.5]) { b.beginPath(); b.ellipse(ex, 0, 3.7, 3.3, 0, 0, 6.2832); b.fill(); } // the baked eyes go
+    b.fillStyle = '#5d4f8a'; for (const sx of [-1, 1]) { b.beginPath(); b.moveTo(sx * 10.5, -3.5); b.lineTo(sx * 9.6, -11.6); b.lineTo(sx * 2.6, -7.2); b.fill(); } // ears: the violet rim
+    b.fillStyle = '#1a1726'; for (const sx of [-1, 1]) { b.beginPath(); b.moveTo(sx * 9.6, -3.5); b.lineTo(sx * 9, -9.6); b.lineTo(sx * 3.6, -6.6); b.fill(); }
+    b.fillStyle = '#2b2740'; b.beginPath(); b.ellipse(0, 1.2, 11.4, 8.6 * br, 0, 0, 6.2832); b.fill(); b.fillStyle = '#1a1726'; b.beginPath(); b.ellipse(0, 1.4, 10.4, 7.7 * br, 0, 0, 6.2832); b.fill(); // head, with a thin rim so it shows on the dark box
+    b.fillStyle = '#e8e6f2'; b.fillRect(-1, 7.2, 2, 2.4); // the tag
+    const blink = ((rt + o.ph * 7) % 4.7) < 0.12, open = blink ? 0 : w, hunt = best && bd < 16;
+    for (const ex of [-4.6, 4.6]) { if (open < 0.12) { b.fillStyle = '#6e6a85'; b.fillRect(ex - 2.3, 0.6, 4.6, 0.9); continue; } // shut: one thin line
+      b.fillStyle = '#cfd65c'; b.beginPath(); b.ellipse(ex, 0.6, 2.9, 2.6 * open, 0, 0, 6.2832); b.fill();
+      let px = 0, py = 0; if (best) { const dx = best.x * TILE - o.x, dy = best.y * TILE - o.y, L = Math.hypot(dx, dy) || 1, c = Math.cos(-o.ang), sn = Math.sin(-o.ang); px = (dx * c - dy * sn) / L * 0.9; py = (dx * sn + dy * c) / L * 0.7; }
+      b.fillStyle = '#0d0b14'; b.beginPath(); b.ellipse(ex + px, 0.6 + py * open, hunt ? 2 : 1.5, (hunt ? 1.9 : 1.6) * open, 0, 0, 6.2832); b.fill(); }
+    b.restore(); }
   function fxLights() { const z = mapZone, see = (x, y) => !fxV[4] || fogSeeR(x / TILE, y / TILE, 1); for (const L of FXL.lit) if (see(L[0], L[1])) light(L[0], L[1], L[2], L[3], L[4]); FXL.lit.length = 0; if ((z !== 'choir' && z !== 'hive') || !fxOn(z)) return; // (a glow does not show through the fog) // Green Choir: glow bulbs and mushrooms light up as enemies pass. The Hive: the clutch glows.
     for (const o of FXL.objs) { if (!see(o.x, o.y)) continue; const [, bd] = fxNear(o, 42), near = Math.max(0, 1 - Math.sqrt(bd) / (z === 'hive' ? 4.5 : 6.5)), pz = 0.5 + 0.5 * Math.sin(rt * 2.2 + o.ph * 6.28);
       if (z === 'hive') { if (near > 0) light(o.x, o.y, TILE * 1.1, '#ff8ac8', 0.3 * near); } else if (o.k === 1) light(o.x, o.y, TILE * (0.9 + near * 1.1), '#8ee35a', 0.07 + 0.05 * pz + 0.34 * near); else if (near > 0) light(o.x, o.y, TILE * 0.9, '#e8ffd8', 0.26 * near); } }
