@@ -1826,7 +1826,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 3 + LIVING WORLD 2 + STORM TAP + NIGEL + SHIELD BAR + SLIME';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 4 + LIVING WORLD 2 + STORM TAP + NIGEL + SHIELD BAR + SLIME 2';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -2028,16 +2028,16 @@ const ELS = ['K', 'T', 'C', 'A', 'V'];
 // rate = attacks/sec, range in tiles, dmg per hit at L1
 const TOWERS = {
   pulse: { name: 'Pulse Blaster', el: 'K', cost: 60, dmg: 10, rate: 2.4, range: 2.6, kind: 'bullet', pspd: 16, unlock: 1,
-    blurb: 'Fires fast at one target.',
-    specs: [{ name: 'Gatling Array', desc: '×2.2 Attack Speed, ×0.85 Damage', m: { rateX: 2.2, dmgX: 0.85 } },
-            { name: 'Twin Cannons', desc: 'Fires at 2 targets. ×1.25 Damage', m: { multi: 1, dmgX: 1.25 } }] },
+    blurb: 'Fires fast at one enemy.',
+    specs: [{ name: 'Gatling Array', desc: '+120% Attack Speed · −15% damage', m: { rateX: 2.2, dmgX: 0.85 } },
+            { name: 'Twin Cannons', desc: 'Fires at 2 enemies · +25% damage', m: { multi: 1, dmgX: 1.25 } }] },
   rail: { name: 'Rail Lance', el: 'K', cost: 110, dmg: 50, rate: 0.5, range: 4.6, kind: 'rail', pierce: 2, crit: 10, unlock: 1,
     blurb: 'Fires long-range shots that pierce through enemies.',
-    specs: [{ name: 'Gauss Spire', desc: '×1.8 Damage, +15% Crit Chance', m: { dmgX: 1.8, critC: 15 } },
-            { name: 'Splinter Rail', desc: '+4 Pierce, ×1.5 Damage', m: { pierce: 4, shred: 1, dmgX: 1.5 } }] },
+    specs: [{ name: 'Gauss Spire', desc: '+80% damage · +15% Crit Chance', m: { dmgX: 1.8, critC: 15 } },
+            { name: 'Splinter Rail', desc: '+4 Pierce · +50% damage', m: { pierce: 4, shred: 1, dmgX: 1.5 } }] },
   cryo: { name: 'Cryo Emitter', el: 'C', cost: 75, dmg: 7.5, rate: 1.15, range: 2.5, kind: 'pulse', st: { chill: 1 }, unlock: 1,
     blurb: 'Sends out a pulse that Chills nearby enemies.',
-    specs: [{ name: 'Glacier Core', desc: '×1.5 Chill strength. Freeze lasts 0.6s longer', m: { chillPot: 1.5, freezeBonus: 0.6 } },
+    specs: [{ name: 'Glacier Core', desc: '+50% Chill strength. Freeze lasts 0.6 s longer', m: { chillPot: 1.5, freezeBonus: 0.6 } },
             { name: 'Shatter Field', desc: 'Chilled enemies in range take +60% Kinetic Damage', m: { shatterField: 0.6 } }] },
   // rules 26 (Nic, Nov 22: "we only have 1 ice tower base... a long range tower that cast kind of an aoe blizzard on an area that's large").
   // Every element now has two base towers. It casts a squall on the densest pack in range: a zone that lasts zoneT s and hits every
@@ -2045,7 +2045,7 @@ const TOWERS = {
   squall: { name: 'Squall Array', el: 'C', cost: 130, dmg: 10, rate: 0.2, range: 6, kind: 'squall', zoneR: 2.3, zoneT: 4, st: { chill: 1 }, unlock: 18, rules: 26,
     blurb: 'Casts a blizzard on the biggest pack in range. Enemies inside take cold damage and Chill.',
     specs: [{ name: 'Whiteout', desc: '+0.8 blizzard radius. Cloaked enemies inside are revealed', m: { zoneAdd: 0.8, reveal: 1 } },
-            { name: 'Hailstorm', desc: '×2 Damage. The blizzard lasts 1s less', m: { dmgX: 2, zoneTAdd: -1 } }] },
+            { name: 'Hailstorm', desc: '+100% damage. The blizzard lasts 1 s less', m: { dmgX: 2, zoneTAdd: -1 } }] },
   missile: { name: 'Swarm Missile', el: 'T', cost: 120, dmg: 35, rate: 0.75, range: 3.6, kind: 'missile', pspd: 6, splash: 0.9, st: { burn: 0.5 }, unlock: 5,
     blurb: 'Fires homing missiles that deal splash damage and apply Burn.',
     specs: [{ name: 'Cluster Pods', desc: 'Missiles split into 3 bomblets', m: { cluster: 3 } },
@@ -2056,15 +2056,15 @@ const TOWERS = {
             { name: 'Uplink', desc: '+1 Range. Also boosts Crit Chance by 12%', m: { rangeAdd: 1, buffCrit: 12 } }] },
   snare: { name: 'Snare Beacon', el: 'N', cost: 75, dmg: 0, rate: 0, range: 3.5, kind: 'snare', net: 1.3, netSlow: 0.5, hold: 0.8, catches: 8, unlock: 4,
     blurb: 'Lures fliers off course into a slowing net. Netted fliers take +20% damage.',
-    specs: [{ name: 'Tangle Web', desc: 'Caught fliers are held 2s. Net slows 70%', m: { hold: 2, netSlow: 0.7 } },
-            { name: 'Long Lure', desc: '+2 lure range, +6 catches per wave', m: { rangeAdd: 2, catches: 6 } }] },
+    specs: [{ name: 'Tangle Web', desc: 'Caught fliers are held for 2 s. The net slows them by 70%', m: { hold: 2, netSlow: 0.7 } },
+            { name: 'Long Lure', desc: '+2 lure range · +6 catches per wave', m: { rangeAdd: 2, catches: 6 } }] },
   coil: { name: 'Arc Coil', el: 'A', cost: 100, dmg: 24, rate: 0.95, range: 2.8, kind: 'chain', chain: 3, st: { shock: 0.5 }, unlock: 10,
     blurb: 'Fires chain lightning that applies Shock.',
-    specs: [{ name: 'Tesla Crown', desc: '+3 Chain, ×1.35 Damage', m: { chain: 3, dmgX: 1.35 } },
-            { name: 'Overvolt', desc: '×1.7 Damage, ×2 Shock effect, 12% chance to Stun', m: { dmgX: 1.7, shockX: 2, stun: 0.12 } }] }, // v5.4: the specs added no damage, so Coils fell behind at LV 5
+    specs: [{ name: 'Tesla Crown', desc: '+3 Chain · +35% damage', m: { chain: 3, dmgX: 1.35 } },
+            { name: 'Overvolt', desc: '+70% damage · +100% Shock effect · 12% chance to Stun', m: { dmgX: 1.7, shockX: 2, stun: 0.12 } }] }, // v5.4: the specs added no damage, so Coils fell behind at LV 5
   forge: { name: 'Credit Forge', el: 'N', cost: 150, dmg: 0, rate: 0, range: 0, kind: 'eco', income: 30, unlock: 12,
     blurb: 'Produces credits each wave.',
-    specs: [{ name: 'Refinery', desc: '×2.2 Income', m: { incomeX: 2.2 } },
+    specs: [{ name: 'Refinery', desc: '+120% income', m: { incomeX: 2.2 } },
             { name: 'Bounty Net', desc: '+30% kill credits within 3 tiles', m: { bounty: 0.3 } }] },
   flame: { ground: 1, name: 'Flame Projector', el: 'T', cost: 90, dmg: 6.5, rate: 8, range: 2.1, kind: 'cone', st: { burn: 1 }, unlock: 15,
     blurb: 'Sprays a short-range cone of fire that applies Burn.',
@@ -2077,12 +2077,12 @@ const TOWERS = {
     // collX the Collapses it sets off. Old recordings keep 1 and 1.
     // rampX scales the ramp bonus (×2.8 → ×2.26, Event Horizon ×4.3 → ×3.3, Prism ×2.5 → ×2.05): late enemies live long enough that a Lens sat at full ramp
     markX: 0.35, collX: 0.35, rampX: 0.7,
-    blurb: 'Fires a beam that deals more damage the longer it stays on one target. Applies Mark.',
-    specs: [{ name: 'Event Horizon', desc: 'Ramps up to ×3.3 damage', m: { rampMax: 4.3 } }, // descs show the 5.8 ramp (rampX)
+    blurb: 'Fires a beam that deals more damage the longer it stays on one enemy. It applies Mark.',
+    specs: [{ name: 'Event Horizon', desc: 'Ramps up to +230% damage', m: { rampMax: 4.3 } }, // descs show the 5.8 ramp (rampX)
             { name: 'Prism Split', desc: 'Splits into 3 beams. Ramps up to ×2', m: { beams: 3, rampMax: 2.5 } }] },
   emp: { name: 'EMP Mortar', el: 'A', cost: 130, dmg: 40, rate: 0.38, range: 4.2, kind: 'mortar', pspd: 4, splash: 1.2, stunDur: 0.6, unlock: 25,
     blurb: 'Lobs shells that Stun enemies in an area.',
-    specs: [{ name: 'Blackout Shell', desc: '1.2s Stun, +0.3 Splash, ×1.4 Damage', m: { stunDur: 1.2, splash: 0.3, dmgX: 1.4 } },
+    specs: [{ name: 'Blackout Shell', desc: '1.2 s Stun · +0.3 Splash · +40% damage', m: { stunDur: 1.2, splash: 0.3, dmgX: 1.4 } },
             { name: 'Ion Barrage', desc: 'Fires 3 shells per volley', m: { shells: 3 } }] },
   grav: { ground: 1, name: 'Gravity Well', el: 'V', cost: 140, dmg: 30, rate: 0.35, range: 2.6, kind: 'grav', pull: 0.7, unlock: 30,
     blurb: 'Pulls enemies back along the path.',
@@ -2092,16 +2092,16 @@ const TOWERS = {
   // unlock 999 keeps them out of the wave unlocks, the Stolen Blueprint and the base build menu. Rules: docs/notes/tower64.md
   saw: { ground: 1, name: 'Buzzsaw', el: 'K', cost: 140, dmg: 38, rate: 0.55, range: 3, kind: 'saw', capT: 'K', unlock: 999, sawLen: 6, sawSpd: 6, sawR: 0.55, // first bot pass: 1-8% of damage at 30 dmg, 0.5/s, 5 tiles
     blurb: 'Throws a blade onto the road. It runs back up the road and cuts every ground enemy once. Ignores Plating.',
-    specs: [{ name: 'Grinder', desc: 'Blades run 40% slower and 40% wider. ×1.4 Damage', m: { sawSpdX: 0.6, sawRX: 1.4, dmgX: 1.4 } },
-            { name: 'Twin Saw', desc: 'Throws 2 blades at 2 targets. ×1.1 Damage', m: { multi: 1, dmgX: 1.1 } }] },
+    specs: [{ name: 'Grinder', desc: 'Blades run 40% slower and 40% wider. +40% damage', m: { sawSpdX: 0.6, sawRX: 1.4, dmgX: 1.4 } },
+            { name: 'Twin Saw', desc: 'Throws 2 blades at 2 enemies. +10% damage', m: { multi: 1, dmgX: 1.1 } }] },
   flashover: { name: 'Flashover', el: 'T', cost: 130, dmg: 22, rate: 0.4, range: 2.6, kind: 'det', capT: 'T', unlock: 999, detX: 2.5, detR: 1,
     blurb: 'Pulses fire. Burning enemies in range explode for their remaining Burn. The rest catch fire.',
     specs: [{ name: 'Chain Reaction', desc: 'Explosions set enemies within 1.5 tiles on fire', m: { detSpread: 1.5 } },
-            { name: 'Furnace', desc: '×1.8 explosion damage. +0.5 Range', m: { detXm: 1.8, rangeAdd: 0.5 } }] },
+            { name: 'Furnace', desc: '+80% explosion damage · +0.5 Range', m: { detXm: 1.8, rangeAdd: 0.5 } }] },
   surge: { name: 'Surge Spire', el: 'A', cost: 130, dmg: 24, rate: 1.2, range: 3, kind: 'surge', chain: 3, st: { shock: 0.4 }, capT: 'A', unlock: 999, cells: 10, // first bot pass: under 1% of damage at 16 dmg, chain 2, idle-only charge
     blurb: 'Chain lightning. Stores charge while idle and from its kills, then fires 4× as fast until the charge is gone.',
-    specs: [{ name: 'Deep Cell', desc: 'Stores 20 charges. ×1.2 Damage', m: { cells: 10, dmgX: 1.2 } },
-            { name: 'Forked Surge', desc: '+2 Chain. ×1.25 Damage', m: { chain: 2, dmgX: 1.25 } }] },
+    specs: [{ name: 'Deep Cell', desc: 'Stores 20 charges. +20% damage', m: { cells: 10, dmgX: 1.2 } },
+            { name: 'Forked Surge', desc: '+2 Chain · +25% damage', m: { chain: 2, dmgX: 1.25 } }] },
   rime: { ground: 1, name: 'Rimewall', el: 'C', cost: 140, dmg: 6, rate: 0.15, range: 2.4, kind: 'wall', st: { chill: 1 }, capT: 'C', unlock: 999, hold: 10, // bot pass: wall 8, regrow 8 s held only 0-270 enemy-seconds a run
     blurb: 'Raises an ice wall on the road. Ground enemies stop at it and Chill until it breaks.',
     specs: [{ name: 'Pack Ice', desc: '×2 wall strength. Regrows 25% faster', m: { holdX: 2, rateX: 1.25 } },
@@ -2113,10 +2113,10 @@ const TOWERS = {
   aegis: { name: 'Gatekeeper', el: 'N', cost: 150, dmg: 12, rate: 1.2, range: 3, kind: 'aegis', capT: 'E', unlock: 999, guards: 2, pspd: 14,
     blurb: 'Guards the core. Stops 2 leaks per wave while the core is in range. Shoots enemies that come close.',
     specs: [{ name: 'Bulkhead', desc: '+2 leaks stopped per wave', m: { guards: 2 } },
-            { name: 'Interceptor', desc: '×2.5 Damage. +1 Range', m: { dmgX: 2.5, rangeAdd: 1 } }] },
+            { name: 'Interceptor', desc: '+150% damage · +1 Range', m: { dmgX: 2.5, rangeAdd: 1 } }] },
   joker: { name: 'Wildcard', el: 'N', cost: 120, dmg: 20, rate: 0.9, range: 3.2, kind: 'joker', capT: 'X', unlock: 999, pspd: 12, jack: 10,
     blurb: 'Every shot rolls a random element and attack. Every 10th shot is a Jackpot.',
-    specs: [{ name: 'Loaded Dice', desc: 'Its rolled status always lands. ×1.2 Damage', m: { sure: 1, dmgX: 1.2 } },
+    specs: [{ name: 'Loaded Dice', desc: 'Its rolled status always lands. +20% damage', m: { sure: 1, dmgX: 1.2 } },
             { name: 'High Roller', desc: 'A Jackpot every 5th shot', m: { jackEvery: 5 } }] },
 };
 // 6.4: the capstone tier towers, in tree order (TALENTS[i].top unlocks CAP_TOWERS[i])
@@ -2577,7 +2577,7 @@ const PIRATE = { in: 6, goldIn: 5, brake: 3, minV: 1.6, hover: 4, goldHover: 6, 
   dealT: 8, tipK: 0.4, shootK: 0.5, grudgeAt: 2, grudgeHp: 1.5, hire: [60, 12], mercT: 30, mercSpd: 4, mercHold: 1.8, mercR: 3, mercCd: 0.45, mercHit: 0.6, mercDmg: 0.22, mercBoss: 0.004, mercCut: 0.5, probeR: 1.3 };
 // ---------- v4.4 Most Wanted: every run names one boss, a mutation for it and a bounty, announced at the start ----------
 const WANTED_MODS = [
-  { id: 'colossal', name: 'Colossal', desc: '×1.6 health, 50% larger and 20% slower', hp: 1.6, spd: 0.8, size: 1.5 },
+  { id: 'colossal', name: 'Colossal', desc: '+60% health · 50% larger · 20% slower', hp: 1.6, spd: 0.8, size: 1.5 },
   { id: 'twins', name: 'Twin', desc: 'Two of them, each at 60% health, 3 s apart', hp: 0.6, twins: 1 },
   { id: 'hasted', name: 'Hasted', desc: '35% faster, 25% less health', hp: 0.75, spd: 1.35 },
   { id: 'armored', name: 'Armored', desc: 'Takes 30% less damage from everything', hp: 0.9, armorAll: 0.3 },
@@ -2896,8 +2896,8 @@ const MARKET_LINES = ['No refunds. Ever.', 'Fell off a freighter', "Don't ask wh
 // Core Battery (v1.20): a long-range support gun. Weak per shot early; the expensive late levels make it a real weapon.
 const CORE_GUN = { dmg: 12, growth: 1.5, rate: 0.8, range: 16, rangeLv: 1.4, splash: 0.6, maxLv: 12 };
 const CORE_MODULES = [
-  { lv: 4, id: 'twin', name: 'Twin Battery', desc: 'Fires a second shell at the next target' },
-  { lv: 8, id: 'siege', name: 'Siege Shells', desc: '+0.6 blast radius, +25% damage to elites and bosses' },
+  { lv: 4, id: 'twin', name: 'Twin Battery', desc: 'Fires a second shell at the next enemy' },
+  { lv: 8, id: 'siege', name: 'Siege Shells', desc: '+0.6 blast radius · +25% damage to elites and bosses' },
   { lv: 12, id: 'orbital', name: 'Orbital Uplink', desc: 'Every 5th volley calls a strike on the toughest enemy in range' },
 ];
 const CURSES = [
@@ -2956,8 +2956,8 @@ const ENEMIES = {
   medic:    { name: 'Nurse', fam: 'swarm', role: 'support', kit: [{ id: 'heal', every: 1, r: 1.5, amt: 0.04, boss: 0.005 }], hp: 70, spd: 0.95, cr: 10, leak: 8, from: 9, w: 3, desc: 'Heals nearby enemies every second (green beams)', beat: 'Kill it first with a Rail Lance or Strike. Burn stops all healing' },
   shielder: { name: 'Bonewall', fam: 'swarm', role: 'support', kit: [{ id: 'shieldAura', every: 5, r: 1.5, amt: 0.25, boss: 0.04 }], hp: 90, spd: 0.85, cr: 10, leak: 10, from: 12, w: 3, res: { K: 0.2 }, desc: 'Shields nearby enemies (blue rings). Resists Kinetic', beat: 'Arc tears shields at 3×' },
   reflector: { name: 'Mirrorshell', fam: 'swarm', role: 'specialist', kit: [{ id: 'reflect', share: 0.75, kinds: ['bullet', 'beam', 'chain'], fromRules: 10 }], hp: 120, spd: 0.85, cr: 13, leak: 10, from: 18, w: 3, refl: 0.75, desc: 'Mirrored shell: Pulse bolts, Void Lens beams and Arc chains glance off it (−75%)', beat: 'Rail Lance, Swarm Missile, Flame Projector, EMP Mortar' },
-  carrier:  { name: 'Matron', fam: 'swarm', role: 'specialist', kit: [{ id: 'drop', into: 'drone', first: 2.5, every: CARRIER.every, n: CARRIER.n, hp: CARRIER.hp, leak: 3 }], hp: 280, spd: 0.5, cr: 34, leak: 16, from: 22, w: 1.4, fly: 1, desc: 'A flying brood-mother. Drops a pair of Gnawers every few seconds until it falls', beat: 'Burst anti-air damage (Rail, Missile, Pulse) before it drops its Gnawers' },
-  sapper:   { name: 'Bile Tick', fam: 'swarm', role: 'specialist', kit: [{ id: 'sap', range: SAPPER.range, dur: SAPPER.dur, cd: SAPPER.cd }], hp: 70, spd: 1.05, cr: 11, leak: 6, from: 26, w: 2.5, desc: 'Spits bile on a tower it passes: that tower is knocked out for 4s', beat: 'Kill it at range (Rail, Missile, the core) or slow it before it reaches your towers' },
+  carrier:  { name: 'Matron', fam: 'swarm', role: 'specialist', kit: [{ id: 'drop', into: 'drone', first: 2.5, every: CARRIER.every, n: CARRIER.n, hp: CARRIER.hp, leak: 3 }], hp: 280, spd: 0.5, cr: 34, leak: 16, from: 22, w: 1.4, fly: 1, desc: 'A flying brood-mother. Drops a pair of Gnawers every 4.5 s until it falls', beat: 'Burst anti-air damage (Rail, Missile, Pulse) before it drops its Gnawers' },
+  sapper:   { name: 'Bile Tick', fam: 'swarm', role: 'specialist', kit: [{ id: 'sap', range: SAPPER.range, dur: SAPPER.dur, cd: SAPPER.cd }], hp: 70, spd: 1.05, cr: 11, leak: 6, from: 26, w: 2.5, desc: 'Spits bile on a tower it passes: that tower is knocked out for 4 s', beat: 'Kill it at range (Rail, Missile, the core) or slow it before it reaches your towers' },
   leech:    { name: 'Leech', fam: 'swarm', role: 'specialist', kit: [{ id: 'steal', share: LEECH.share, cap: LEECH.cap }], hp: 55, spd: 1.35, cr: 8, leak: 2, from: 30, w: 2.5, desc: 'Steals credits if it reaches the core. It steals more when you hold more credits', beat: 'Kill it before it reaches the core. Spend your credits so it has less to steal' },
   // 6.16 the Remnant (rules 16; `rules` keeps them out of older runs)
   husk:     { name: 'Husk', fam: 'remnant', role: 'fodder', rules: 16, kit: [{ id: 'rise' }], hp: 55, spd: 0.95, cr: 4, leak: 4, from: 8, w: 5, res: REM_RES, mc: 'Scrap that stands back up. Make sure it stays down.', desc: 'Remnant scrap. Falls apart when killed, then stands back up 2 s later at 40% HP, once', beat: 'Kill it with splash damage, Burn or an ability, and it stays down' },
@@ -2987,7 +2987,7 @@ const GENES = {
   haste:   { name: 'Haste', col: '#ffe14d', hp: 0.7, spd: 1.4, desc: '+40% speed', counter: 'Cryo, Gravity, EMP, Snare' },
   bulk:    { name: 'Bulk', col: '#ff7b39', hp: 1.4, spd: 0.75, desc: '+40% HP, slower', counter: 'Void Lens, Rail' },
   brood:   { name: 'Brood', col: '#ff9ad5', hp: 0.7, desc: 'Bursts into 3 mites when killed', counter: 'Missile, Flame, Coil' },
-  shell:   { name: 'Shell', col: '#7fd4ff', hp: 0.65, desc: 'Shield worth 60% of HP. It recharges when left alone, unless Arc has hit it in the last 3s', counter: 'Arc Coil, EMP' },
+  shell:   { name: 'Shell', col: '#7fd4ff', hp: 0.65, desc: 'Shield worth 60% of HP. It recharges when left alone, unless Arc has hit it in the last 3 s', counter: 'Arc Coil, EMP' },
   regen:   { name: 'Regrowth', col: '#59f0b4', hp: 0.75, desc: 'Heals 2.5%/s unless Burning', counter: 'Flame, Missile' },
   ward:    { name: 'Ward', col: '#d6a6ff', hp: 0.85, desc: '50% resist to one element', counter: 'any other element' },
   cloak:   { name: 'Cloak', col: '#b86cff', hp: 0.75, from: 12, desc: 'Cloaks on and off', counter: 'Relay Pylon, the core\'s light' },
@@ -3047,10 +3047,10 @@ const ELITE_AFFIXES = [
   { id: 'shielded', name: 'Shielded', col: '#7fd4ff' , desc: 'Starts with a shield worth 40% of max HP' },
   { id: 'hasted', name: 'Hasted', col: '#ffe14d' , desc: '+40% speed' },
   { id: 'regen', name: 'Regenerating', col: '#59f0b4' , desc: 'Regenerates 2% HP per second' },
-  { id: 'blink', name: 'Teleporting', col: '#b86cff' , desc: 'Teleports forward every 5s' },
+  { id: 'blink', name: 'Teleporting', col: '#b86cff' , desc: 'Teleports forward every 5 s' },
   { id: 'split', name: 'Splitting', col: '#ff9ad5' , desc: 'Splits into 2 copies with 30% HP on death' },
   { id: 'jugg', name: 'Unstoppable', col: '#ff7b39' , desc: '+30% HP. Slows and Stuns are 70% weaker' },
-  { id: 'volatile', name: 'Volatile', col: '#ff4d6a' , desc: 'Disables nearby towers for 2s on death' },
+  { id: 'volatile', name: 'Volatile', col: '#ff4d6a' , desc: 'Disables nearby towers for 2 s on death' },
   { id: 'resist', name: 'Resistant', col: '#efe6cf' , desc: '+50% resistance to one element' },
 ];
 
@@ -3060,7 +3060,7 @@ const STORMS = {
   solar:  { name: 'Solar Flare', el: 'T', col: '#ff7b39', desc: '+40% Thermal Damage. Enemies under it Burn. Probe harvest: Frenzy' },
   cryo:   { name: 'Cryo Front', el: 'C', col: '#6ae2ff', desc: '+40% Cryo Damage. Slows and Chills enemies. Probe harvest: Stasis' },
   void:   { name: 'Void Tide', el: 'V', col: '#b86cff', desc: '+40% Void Damage. Enemies take +10% damage and gain Marks. Probe harvest: Nova' },
-  static: { name: 'Static Haze', el: 'K', col: '#a59f92', desc: '+40% Kinetic Damage, −15% Range. Reveals cloaked enemies. Probe harvest: Scan' },
+  static: { name: 'Static Haze', el: 'K', col: '#a59f92', desc: '+40% Kinetic Damage and −15% Range. Reveals cloaked enemies. Probe harvest: Scan' },
 };
 const STORM_KEYS = Object.keys(STORMS);
 const COMBO_STORMS = {
@@ -3149,17 +3149,17 @@ const FOG = { core: 10, tower: 4, pad: 1.5, every: 15 };
 const ABILITIES = {
   strike: { name: 'Orbital Strike', key: 'ORB', short: 'Strike', desc: 'Tap a target to deal heavy area damage.', target: 1, cd: 45, from: 1 },
   nova: { name: 'Entropy Nova', key: 'NOV', short: 'Nova', desc: 'All enemies lose 35% HP (Bosses 10%).', cd: 210, from: 12 },
-  stasis: { name: 'Stasis Field', key: 'STS', short: 'Stasis', desc: 'Freezes all enemies for 4s.', cd: 110, from: 4 },
-  overclock: { name: 'Frenzy', key: 'FRZ', short: 'Frenzy', desc: '+100% Attack Speed for 8s.', cd: 90, from: 9 },
-  scan: { name: 'Sensor Sweep', key: 'SCN', short: 'Scan', desc: 'Reveals cloaked enemies for 8s, Marks everything it sweeps (+15% damage taken) and flags the largest threat.', cd: 30, from: 7 },
+  stasis: { name: 'Stasis Field', key: 'STS', short: 'Stasis', desc: 'Freezes all enemies for 4 s.', cd: 110, from: 4 },
+  overclock: { name: 'Frenzy', key: 'FRZ', short: 'Frenzy', desc: '+100% Attack Speed for 8 s.', cd: 90, from: 9 },
+  scan: { name: 'Sensor Sweep', key: 'SCN', short: 'Scan', desc: 'Reveals cloaked enemies for 8 s, Marks everything it sweeps (+15% damage taken) and flags the largest threat.', cd: 30, from: 7 },
 };
 const ABIL_ORDER = ['strike', 'nova', 'stasis', 'overclock', 'scan'];
 const SCAN = { dur: 8, mark: 15 };
 // v5.1 Command Uplink: a core upgrade line. Every level cuts ability cooldowns; milestone levels change how abilities work
 const UPLINK = { max: 9, cd: 5, base: 160, growth: 1.55, mods: [
   { lv: 3, id: 'double', name: 'Double Tap', desc: 'Orbital Strike hits the same spot twice' },
-  { lv: 6, id: 'drag', name: 'Undertow', desc: 'Enemies leave Stasis slowed 40% for 4s' },
-  { lv: 9, id: 'echo', name: 'Nova Echo', desc: 'Entropy Nova pulses again 1.5s later at half strength' }] };
+  { lv: 6, id: 'drag', name: 'Undertow', desc: 'Enemies leave Stasis slowed 40% for 4 s' },
+  { lv: 9, id: 'echo', name: 'Nova Echo', desc: 'Entropy Nova pulses again 1.5 s later at half strength' }] };
 // v5.1.3 Core Hull: a late money sink that buys safety. Each level +12% max hull and −5% damage from every leak
 const HULL = { max: 10, hp: 12, guard: 5, base: 400, growth: 1.55 };
 const MILESTONE_BUFFS = [
@@ -3386,15 +3386,15 @@ const CAP_RENAMED = { glass: 'nest', deadeye: 'rico', overgrid: 'stormrider', th
 // Standard and the Technique (act('fire', x, y, id); t.fire, kept apart from targeting t.mode). Each is a different job, not an upgrade.
 // m keys are read in applyFire (sim.js): dmgX, rateX, rangeAdd, rangeX, pullX multiply or add; the rest switch behaviour.
 const TOWER_FIRE = {
-  pulse: [{ id: 'supp', need: 'kSupp', name: 'Suppressor', short: 'Slows what it hits by 35%. ×0.75 Damage', desc: 'Rounds slow what they hit by 35% for 1.5s. ×0.75 Damage', m: { dmgX: 0.75, supSlow: 0.35, supDur: 1.5 } }],
-  rail: [{ id: 'over', need: 'kOver', name: 'Charged Shot', short: 'Every 3rd shot deals ×4 Damage and pierces all enemies. Half Attack Speed', desc: 'Every 3rd shot deals ×4 and pierces every enemy in line. ×0.5 Attack Speed', m: { rateX: 0.5, ocEvery: 3, ocX: 4 } }],
-  cryo: [{ id: 'lance', need: 'cLance', name: 'Cold Lance', short: 'A freezing beam on one target. ×3 Damage', desc: 'A freezing beam on one target instead of a pulse: ×3 Damage to it, pierces Plating, +0.8 Range', m: { lance: 3, rangeAdd: 0.8 } }],
+  pulse: [{ id: 'supp', need: 'kSupp', name: 'Suppressor', short: 'Slows what it hits by 35%. ×0.75 Damage', desc: 'Rounds slow the enemies they hit by 35% for 1.5 s. −25% damage', m: { dmgX: 0.75, supSlow: 0.35, supDur: 1.5 } }],
+  rail: [{ id: 'over', need: 'kOver', name: 'Charged Shot', short: 'Every 3rd shot deals ×4 Damage and pierces all enemies. Half Attack Speed', desc: 'Every 3rd shot deals ×4 damage and pierces every enemy in line. −50% Attack Speed', m: { rateX: 0.5, ocEvery: 3, ocX: 4 } }],
+  cryo: [{ id: 'lance', need: 'cLance', name: 'Cold Lance', short: 'A freezing beam on one target. ×3 Damage', desc: 'A freezing beam on one enemy instead of a pulse. It deals ×3 damage, pierces Plating and has +0.8 Range', m: { lance: 3, rangeAdd: 0.8 } }],
   missile: [{ id: 'bunker', need: 'tBunk', name: 'Bunker Buster', short: '×2 Damage, ignores Plating. No splash', desc: 'One heavy warhead: ×2 Damage, ignores Plating and half of Armor. No splash, bomblets or napalm', m: { dmgX: 2, bunker: 1 } }],
   coil: [{ id: 'fence', need: 'aFence', name: 'Arc Fence', short: 'Zaps a line to a Coil within 4 tiles', desc: 'Stops chaining. Arcs a fence to the nearest Coil within 4 tiles that zaps and Shocks everything within a tile of it', m: { fence: 4 } }],
-  flame: [{ id: 'back', need: 'tBack', name: 'Backdraft', short: 'A full ring of fire. ×0.7 Range', desc: 'Burns a full ring around the tower instead of a cone. ×0.7 Range', m: { ring: 1, rangeX: 0.7 } }],
+  flame: [{ id: 'back', need: 'tBack', name: 'Backdraft', short: 'A full ring of fire. ×0.7 Range', desc: 'Burns a full ring around the tower instead of a cone. −30% Range', m: { ring: 1, rangeX: 0.7 } }],
   lens: [{ id: 'tether', need: 'vTether', name: 'Null Tether', short: 'No ramp. Beamed enemies move 35% slower', desc: 'No ramp: steady damage at the base rate. Beamed enemies are 35% slower and Marked twice as fast', m: { tether: 0.35 } }],
-  emp: [{ id: 'mines', need: 'aMines', name: 'Pulse Mines', short: 'Lays up to 4 road mines. ×1.75 Damage', desc: 'Shells stay on the road as mines (up to 4) that explode when a ground enemy steps on them. ×1.75 Damage. Fliers never set them off', m: { mines: 4, dmgX: 1.75 } }],
-  grav: [{ id: 'repulse', need: 'vRepulse', name: 'Repulsor', short: 'Hits fliers and throws them back', desc: 'Also hits fliers and throws them back along their flight. ×0.6 pull on the ground, ×0.5 Damage', m: { repulse: 1, pullX: 0.6, dmgX: 0.5 } }],
+  emp: [{ id: 'mines', need: 'aMines', name: 'Pulse Mines', short: 'Lays up to 4 road mines. ×1.75 Damage', desc: 'Shells stay on the road as mines (up to 4) that explode when a ground enemy steps on them. +75% damage. Fliers never set them off', m: { mines: 4, dmgX: 1.75 } }],
+  grav: [{ id: 'repulse', need: 'vRepulse', name: 'Repulsor', short: 'Hits fliers and throws them back', desc: 'Also hits fliers and throws them back along their flight. −40% pull on the ground and −50% damage', m: { repulse: 1, pullX: 0.6, dmgX: 0.5 } }],
 };
 const fireModes = type => TOWER_FIRE[type] || [];
 const fireTalentFor = type => fireModes(type).map(f => TAL[f.need]).filter(Boolean);
@@ -15149,22 +15149,36 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         FP(AS.box(-15, -13, 15, 13, 1, 1), 0, AR('#1e1408'), { e: (x, y) => { for (const ex of [-5.5, 5.5]) { if (Math.abs(x - ex) < 0.7 && Math.abs(y) < 2.6) return '#0a0a0a'; if (hy((x - ex) / 3.2, y / 2.8) < 1) return '#b8ff5a'; } return null; } })]),
       fblock('yarn', () => [FP(AS.dome(0, 0, 16, 13), 0, YARN, { d: (x, y) => (Math.abs(((x * 0.8 + y * 0.6 + 60) % 5) - 2.5) < 0.6 ? -1 : 0) + (Math.abs(((x * 0.5 - y * 0.85 + 60) % 6) - 3) < 0.6 && hy(x, y) < 12 ? 1 : 0) }), FP(AS.poly(rq(17, 12, 6, 1, 0.6), 2, 0.9), 0, YARN), FP(AS.poly(rq(21, 18, 4, 1, 1.5), 2, 0.9), 0, YARN)], true)] };
   const pawp = (m, x, y, c) => { ell(m, x, y, 2.5, 2, c); for (const dx of [-3, 0, 3]) ell(m, x + dx, y - 3.5 + Math.abs(dx) * 0.3, 1, 1, c); };
-  // TOXIC SLIME (Nic, Dec 11 2026 21:42, on the old green blob: "I think these blotches are supposed to be slime or toxic waste can we make it more like that ... Also when
-  // rotated they don't make artistic sense"). The old one was one raised blob with five evenly lit dots, turned 8 ways: at most turns the dots meant nothing. Now: a LIQUID.
-  // A low pool (height 0.9, was 1.4) with a dark green edge in place of the black outline, a paler middle (depth), bubbles (a dark ring, a pale inside, one white glint),
-  // a wet shine on each lobe, and a few drops splashed beside it. The shine and the glints are placed from the SCREEN, not from the shape, so the light comes from the
-  // top left at every turn. Three shapes x four quarter turns = 12 sprites (the old blob had 8).
+  // TOXIC SLIME, THIRD DRAWING (Nic, Dec 11 2026). 21:42, on the old green blob: "I think these blotches are supposed to be slime or toxic waste can we make it more like that
+  // ... Also when rotated they don't make artistic sense". 22:43, on the second drawing (a low pool with ring bubbles and a pale middle): "The slime still doesn't look like
+  // slime to me ... Do some research and give it another swing." What the research says a slime needs (art tutorials, Dec 11): (1) it is glossy, so it has crisp, bright
+  // highlights from one light; (2) it is a little see-through, so thin parts take the colour of what lies under them and the thick middle glows; (3) it is not firm: its base
+  // stretches out, with necks, strands and drips; (4) its highlights are round and smooth, never dithered; (5) the outline is not black, and it is lighter on the lit side.
+  // So this one is not built from the shaded-solid parts the other art uses. It is painted here from a field of soft blobs that melt into each other (necks and strands come
+  // free), in flat tones: a see-through thin edge, a lit rim top-left and a dark rim bottom-right, one bright streak that follows the top-left edge, small glints, a thin
+  // shadow on the floor and a faint green glow. The light is worked out on the screen, so it is top-left at every turn. 3 shapes x 4 quarter turns = 12 sprites.
   const SLIME = [
-    { l: [[-6, -4, 30, 19], [15, 10, 20, 13], [-22, 12, 11, 8]], dr: [[31, -13, 3.2], [-33, -9, 2.4], [7, 27, 2.8]], b: [[-12, -6, 4.6], [6, 3, 3], [17, 11, 3.6]] },
-    { l: [[-10, 0, 27, 12], [14, 5, 18, 10], [29, 11, 9, 7]], dr: [[-40, 7, 2.6], [38, 20, 2.2], [2, -19, 2.4], [-24, -17, 1.8]], b: [[-14, -1, 4.2], [11, 5, 3.2]] },
-    { l: [[0, 0, 22, 18], [-15, 11, 12, 9], [13, -11, 11, 8]], dr: [[28, 9, 3], [-29, -5, 2.4], [4, 28, 2.2], [-8, -27, 2]], b: [[-7, -5, 4], [-13, 10, 3], [11, -10, 2.6]] }];
-  function slimeLand(m, X, Y, q) { const v = Math.floor(q() * SLIME.length) % SLIME.length, turn = Math.floor(q() * 4), ang = turn * 1.5708, ca = Math.cos(ang), sa = Math.sin(ang), S = SLIME[v];
-    fput(m, ART.get('fo:slime' + v + ':' + turn, () => { const at = (cx, cy, sx, sy) => [cx + sx * ca + sy * sa, cy - sx * sa + sy * ca]; // a place fixed ON THE SCREEN, measured from a point of the shape
-      const body = ART.max(...S.l.map(([x, y, rx, ry]) => AS.ell(x, y, rx, ry, 0.9)), ...S.dr.map(([x, y, r]) => AS.ell(x, y, r, r, 0.7)));
-      const shine = S.l.map(([x, y, rx, ry]) => at(x, y, -Math.min(rx, ry) * 0.42, -Math.min(rx, ry) * 0.42).concat([Math.max(1.3, Math.min(rx, ry) * 0.16)])), B = S.b.map(([x, y, r]) => [x, y, r].concat(at(x, y, -r * 0.4, -r * 0.4)));
-      return ART.raster([FP(body, 0, AR('#4c9416', 0.85), {
-        d: (x, y) => { for (const [bx, by, r] of B) { const k = hy(x - bx, y - by); if (Math.abs(k - r) < 0.8) return -1.4; if (k < r) return 1; } const h = body(x, y); return h > 0.74 ? 0.9 : h < 0.34 ? -1.1 : 0; },
-        e: (x, y) => { for (const [, , , gx, gy] of B) if (hy(x - gx, y - gy) < 0.95) return '#f4ffd8'; for (const [sx, sy, r] of shine) if (hy(x - sx, y - sy) < r) return '#c9f264'; return null; } })], 100, 100, ang, { outline: '#16300a' }); }), X + 24, Y + 24); }
+    [[0, 0, 14], [12, 7, 11], [-13, 5, 9], [23, 16, 7.5], [31, 24, 5], [37, 31, 3.4], [41, 37, 2.2], [-28, -10, 3], [14, -22, 2.6], [-6, 22, 2.4]],
+    [[-22, -4, 9], [-8, 0, 11], [6, 2, 9], [18, 6, 7], [28, 4, 5], [36, 8, 3.2], [-37, -10, 2.5], [2, 19, 3], [20, -11, 2.2]],
+    [[0, 0, 13], [14, -7, 6.5], [22, -12, 4.2], [28, -16, 2.8], [-11, -8, 8], [2, -13, 5.5], [-8, 13, 7.5], [-12, 22, 4.6], [-15, 29, 2.8], [13, 9, 6.5], [32, 3, 2.2], [-30, 6, 2.4], [-2, -27, 2], [22, 21, 2.2]]];
+  function slimeSprite(v, turn) { const fine = typeof FINE !== 'undefined' ? FINE : 1, W = Math.round(100 * fine), cv = document.createElement('canvas'); cv.width = cv.height = W; cv.u = 1 / ART.RES / fine;
+    const ang = turn * 1.5708, ca = Math.cos(ang), sa = Math.sin(ang), B = SLIME[v].map(([x, y, r]) => [x * ca - y * sa, x * sa + y * ca, r]), n = W * W, F = new Float32Array(n);
+    const fld = (x, y) => { let f = 0; for (const [bx, by, r] of B) { const dx = x - bx, dy = y - by; const k = r * r / (dx * dx + dy * dy + 0.6); f += k * Math.sqrt(k); } return f; }; // (the power 1.5: a blob keeps its shape, two blobs join by a neck, and a chain of them reads as one strand, not as beads)
+    for (let py = 0; py < W; py++) for (let px = 0; px < W; px++) F[py * W + px] = fld((px + 0.5) / fine - 50, (py + 0.5) / fine - 50);
+    const im = new ImageData(W, W), D = im.data, at = (x, y) => x < 0 || y < 0 || x >= W || y >= W ? 0 : F[y * W + x], LX = -0.6, LY = -0.8, sh = Math.max(1, Math.round(1.6 * fine)), st = Math.max(1, Math.round(fine));
+    const put = (i, c, a) => { D[i * 4] = c[0]; D[i * 4 + 1] = c[1]; D[i * 4 + 2] = c[2]; D[i * 4 + 3] = a; };
+    const C = { rimD: [30, 74, 12], thin: [58, 132, 20], rimL: [168, 236, 60], body: [92, 190, 24], shade: [70, 152, 18], core: [124, 214, 34], hot: [246, 255, 214] };
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = y * W + x, f = F[i];
+      if (f < 1) { if (at(x - sh, y - sh) >= 1) put(i, [0, 0, 0], 96); else if (f > 0.3) put(i, [120, 224, 30], Math.round(34 * (f - 0.3) / 0.7)); continue; } // the floor: a thin shadow (the slime has some height), then a faint glow
+      const gx = at(x + st, y) - at(x - st, y), gy = at(x, y + st) - at(x, y - st), gl = Math.hypot(gx, gy) || 1, lit = (-gx * LX - gy * LY) / gl; // how much the edge here faces the light (the slope runs down toward the outside)
+      if (f < 1.32) put(i, lit > 0.3 ? C.rimL : lit < -0.3 ? C.rimD : C.thin, lit > 0.3 ? 235 : 205); // the thin edge: see-through, lit on one side and dark on the other
+      else if (f >= 1.55 && f < 2.7 && lit > 0.8) put(i, C.hot, 255); // the wet streak along the lit edge
+      else if (f < 3.1 && lit < -0.35) put(i, C.shade, 240);
+      else put(i, C.body, 240); }
+    const g = cv.getContext('2d'); g.putImageData(im, 0, 0); g.fillStyle = '#ffffff';
+    for (const [bx, by, r] of B) if (r >= 6.5) { const q = Math.max(1, Math.round((r >= 10 ? 1.6 : 1) * fine)); g.fillRect(Math.round((bx - r * 0.36 + 50) * fine), Math.round((by - r * 0.36 + 50) * fine), q, q); } // one glint on each big blob
+    return cv; }
+  function slimeLand(m, X, Y, q) { const v = Math.floor(q() * SLIME.length) % SLIME.length, turn = Math.floor(q() * 4); fput(m, ART.get('fo:slime' + v + ':' + turn, () => slimeSprite(v, turn)), X + 24, Y + 24); }
   const ZLAND = {
     drift: [fland('pad', () => [FP(AS.puck(0, 0, 44, 1.6, 1.5), 0, ART.DARKSTEEL, { d: (x, y) => { const r = hy(x, y); return (r > 33 && r < 36 ? 1.6 : 0) + ((Math.abs(x) < 1.5 || Math.abs(y) < 1.5) && r < 24 && r > 6 ? 1.2 : 0); }, e: (x, y) => dots([[-27, -27], [27, -27], [-27, 27], [27, 27]], 2)(x, y) ? '#bff4ff' : hy(x, y) < 3 ? '#6ae2ff' : null })]), // a landing pad
       (m, X, Y, q, C, g) => { const v = q() < 0.5; for (let k = 0; k < 5; k++) { const x = X + (v ? 24 : 6 + k * 9), y = Y + (v ? 6 + k * 9 : 24); R(m, x - 1.5, y - 1.5, 4, 4, g(0.5)); R(m, x - 0.5, y - 0.5, 2, 2, '#1f6b88'); R(m, x, y, 1, 1, '#bff4ff'); } }], // lane lights, set into the floor (flat: Dec 10, the raised strip looked like a thing you cannot build on)
