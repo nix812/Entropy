@@ -1825,7 +1825,7 @@ body.storyend #hangar .brand > h1 { transition: none; }
 #labFresh{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
 #labFresh.arm{background:#ff4d6a;border-color:#ff4d6a;color:#07080f}
 </style>
-<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 1 + LIVING WORLD';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
+<script>document.addEventListener('DOMContentLoaded',function(){var r=document.createElement('div');r.id='labRib';r.textContent='TEST ENVIRONMENT · v6.25.0 + SPACE + STRIPS + FIELD ART + OBJECTS YOU CAN CLEAR (RULES 36) + VOICE 1 + LIVING WORLD 2 + STORM TAP';document.body.appendChild(r);setInterval(function(){var g=document.getElementById('game');r.classList.toggle('thin',!!(g&&!g.hidden));},500);
 var h=document.getElementById('hangar');if(!h)return;var b=document.createElement('button');b.id='labFresh';var L='Test: start as new player';b.textContent=L;var t=null;
 b.addEventListener('click',function(e){e.stopPropagation();if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase the test save';clearTimeout(t);t=setTimeout(function(){b.classList.remove('arm');b.textContent=L;},4000);return;}location.replace(location.pathname+'?fresh');});h.appendChild(b);});</script><style>
 #labTools{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:5;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;background:#2a1a08;color:#ffcf7a;border:2px solid #ffb03a;cursor:pointer}
@@ -4622,7 +4622,7 @@ function clearCost(x, y) { const w = Math.max(1, G.wave || 1), c = FIELD36.base 
 function clearObject(x, y) { if (!canClear(x, y)) return false; const c = clearCost(x, y), b = bigAt(x, y); if (G.credits < c) return false;
   G.credits -= c; if (b) { for (let k = 0; k < 4; k++) G.map.tiles[tIdx(b.x + (k & 1), b.y + (k >> 1))] = 0; G.map.big.splice(G.map.big.indexOf(b), 1); } else G.map.tiles[tIdx(x, y)] = 0;
   G.mapRev = (G.mapRev || 0) + 1; G.stats.cleared = (G.stats.cleared || 0) + 1; rlog('clear', { x, y, big: b ? 1 : 0, prime: b && b.prime ? 1 : 0, cost: c });
-  Hooks.fx('sell', { x: b ? b.x + 1 : x + 0.5, y: b ? b.y + 1 : y + 0.5 }); Hooks.sfx('build'); return true; }
+  Hooks.fx('sell', { x: b ? b.x + 1 : x + 0.5, y: b ? b.y + 1 : y + 0.5 }); Hooks.fx('clearMark', { x: b ? b.x : x, y: b ? b.y : y, n: b ? 2 : 1 }); Hooks.sfx('build'); return true; }
 function newRun(opts) {
   if (opts.cols) setCols(opts.cols);
   const seed = opts.seed || Math.floor(Math.random() * 1e9);
@@ -10214,6 +10214,10 @@ const SFX = (() => {
       done(c);
     },
     // Arc Coil: a crackling FM zap with a bit-crushed buzz. Upper-mid lane.
+    // world details (Dec 11 2026, Nic: "1,2,3,4 all sound good"): the cable coil's spark in Salvage Belt and lightning on a rod in Tempest Front.
+    // Small and rare on purpose: render.js plays them only for an object in view, and allow() keeps two apart.
+    fxspark() { if (!allow('fxspark', 1.4, 1)) return; const c = ev('fxspark', busW, 0.14, { room: 0.1, jit: 3 }); nz(c, { ft: 'highpass', f0: 6500, d: 0.035, v: 0.5, q: 0.5 }); fmv(c, { f0: rnd(1500, 2300), f1: 500, r: 5.3, i: 4, d: 0.045, v: 0.2, cw: 'square' }); done(c); },
+    fxrod() { if (!allow('fxrod', 2.5, 1)) return; const c = ev('fxrod', busW, 0.28, { room: 0.35, jit: 2 }); nz(c, { ft: 'highpass', f0: 3800, d: 0.09, v: 0.5, q: 0.5 }); fmv(c, { f0: rnd(500, 800), f1: 120, r: 6.13, i: 6, d: 0.14, v: 0.22, cw: 'square' }); tone(c, { w: 0.125, f0: 110, f1: 55, d: 0.22, v: 0.12 }); done(c); },
     zap(t) {
       if (!allow('zap', 0.07, 4)) return;
       const c = ev('zap', busW, 0.42, { room: 0.15, jit: 2 }, t);
@@ -15213,7 +15217,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     if (zid === 'oddball' || zid === 'choir' || zid === 'hive' || zid === 'tempest') for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2 && !inBig.has(i)) { const d = deco[i], k = d % 2; if (zid !== 'choir' && k !== 0) continue;
       const o = { big: 0, k, x: (i % cols) * TILE + 12, y: Math.floor(i / cols) * TILE + 12, ang: smFree ? (d % 8) * 0.7854 : (d % 4) * 1.5708, ph: (i * 0.618) % 1 }; if (zid === 'oddball') dark(o, 0, 9); FXL.objs.push(o); } }
   const fxNear = (o, max) => { let best = null, bd = max; for (const e of G.enemies) { if (e.dead) continue; const dx = e.x - o.x / TILE, dy = e.y - o.y / TILE, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = e; } } return [best, bd]; };
-  function fxObjects() { const z = mapZone; FXL.lit.length = 0; if (z === 'choir') return;
+  function fxObjects() { const z = mapZone; if (z === 'choir') return;
     if (z === 'iron') { if (LITE) return; const on = G.enemies.length > 0; // the bunker: its two lamps are dark between waves and blink in turn during one
       for (const o of FXL.objs) { const c = Math.cos(o.ang), sn = Math.sin(o.ang), ph = Math.floor(rt * 2.4 + o.ph * 4) % 2;
         for (let i = 0; i < 2; i++) { const sd = i ? 1 : -1, x = o.x + sd * 17.75 * c, y = o.y + sd * 17.75 * sn, lit = on && ph === i; b.save(); b.translate(x, y); b.rotate(o.ang); b.fillStyle = lit ? '#fff0b8' : on ? '#8a5c14' : '#4a3410'; b.fillRect(-1.75, -1, 3.5, 2); b.restore(); if (lit) FXL.lit.push([x, y, TILE * 1.2, '#ffb03a', 0.5]); } } return; }
@@ -15222,10 +15226,10 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         const a = near * (Math.sin(rt * 31 + o.ph * 9) * Math.sin(rt * 13 + o.ph * 5) > -0.1 ? 1 : 0.2), c = Math.cos(o.ang), sn = Math.sin(o.ang), P = (lx, ly) => [o.x + (lx * c - ly * sn) * 0.5, o.y + (lx * sn + ly * c) * 0.5], [tx, ty] = P(-8, -3), [ax, ay] = P(-26, -9), [bx, by] = P(0, 4);
         b.globalAlpha = 0.8 * a; b.strokeStyle = '#c8b0ff'; b.lineWidth = 0.75; b.beginPath(); b.arc(tx, ty, 8.5, 0, 6.2832); b.stroke(); b.beginPath(); b.moveTo(ax, ay); b.lineTo(bx, by); b.stroke(); b.fillStyle = '#efe6ff'; b.beginPath(); b.arc(tx, ty, 1.6, 0, 6.2832); b.fill(); b.globalAlpha = 1; FXL.lit.push([tx, ty, TILE * 1.3, '#a88cff', 0.4 * a]); } return; }
     if (z === 'salvage') { if (LITE) return; const P0 = G.enemies.length > 0 ? 1.7 : 5.5; // the cable coil: its plug throws a spark, more often in a fight
-      for (const o of FXL.objs) { const tt = rt + o.ph * 17, t = tt % P0; if (t > 0.18) continue; const sd = Math.floor(tt / P0) * 7.31 + o.ph * 50, c = Math.cos(o.ang), sn = Math.sin(o.ang), x = o.x + (42 * c + 16 * sn) * 0.5, y = o.y + (42 * sn - 16 * c) * 0.5;
+      for (const o of FXL.objs) { const tt = rt + o.ph * 17, t = tt % P0; if (t > 0.18) continue; const ix = Math.floor(tt / P0); if (o.sk !== ix) { o.sk = ix; if (fxHear(o) && typeof SFX !== 'undefined') SFX.play('fxspark'); } const sd = ix * 7.31 + o.ph * 50, c = Math.cos(o.ang), sn = Math.sin(o.ang), x = o.x + (42 * c + 16 * sn) * 0.5, y = o.y + (42 * sn - 16 * c) * 0.5;
         b.strokeStyle = t < 0.08 ? '#fffbe0' : '#ffd24a'; b.lineWidth = 0.6; b.beginPath(); for (let i = 0; i < 5; i++) { const a = sd * (i + 1) * 1.7, L = 2 + ((sd * (i + 3)) % 1) * 3.5; b.moveTo(x, y); b.lineTo(x + Math.cos(a) * L * 0.5 + Math.sin(a * 3) * 0.7, y + Math.sin(a) * L * 0.5 + Math.cos(a * 3) * 0.7); b.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); } b.stroke();
         b.fillStyle = '#ffffff'; b.fillRect(x - 0.75, y - 0.75, 1.5, 1.5); FXL.lit.push([x, y, TILE * 1.2, '#ffe08a', 0.6 * (1 - t / 0.18)]); } return; }
-    if (z === 'tempest') { if (LITE) return; const hit = zFlash >= 0; // when lightning strikes: the lightning rods arc, the transformers' caps glow, then both fade
+    if (z === 'tempest') { if (LITE) return; const hit = zFlash >= 0; if (hit && !fxFlashWas && typeof SFX !== 'undefined' && FXL.objs.some(o => !o.big && fxHear(o))) SFX.play('fxrod'); fxFlashWas = hit; // when lightning strikes: the lightning rods arc, the transformers' caps glow, then both fade
       for (const o of FXL.objs) { const h = o.heat = hit ? 1 : Math.max(0, (o.heat || 0) - fdt / 1.6);
         if (!o.big) { if (h <= 0) continue; b.globalAlpha = h; b.fillStyle = '#fff6c8'; b.beginPath(); b.arc(o.x, o.y, 0.9 + h * 1.3, 0, 6.2832); b.fill();
           if (h > 0.55) { b.strokeStyle = '#ffe14d'; b.lineWidth = 0.6; b.beginPath(); for (let i = 0; i < 4; i++) { const a = i * 1.7 + Math.floor(rt * 20) * 2.1 + o.ph * 9, L = 3 + (i % 2) * 2.5; b.moveTo(o.x, o.y); b.lineTo(o.x + Math.cos(a) * L * 0.5 + Math.sin(a * 5) * 0.8, o.y + Math.sin(a) * L * 0.5 + Math.cos(a * 5) * 0.8); b.lineTo(o.x + Math.cos(a) * L, o.y + Math.sin(a) * L); } b.stroke(); }
@@ -15260,9 +15264,25 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         b.fillStyle = hunt ? '#dcff86' : '#b8ff5a'; b.beginPath(); b.ellipse(x, y, rx, ry * (best ? 1 : 0.5), o.ang, 0, 6.2832); b.fill();
         let px = 0, py = 0; if (best) { const dx = best.x * TILE - x, dy = best.y * TILE - y, L = Math.hypot(dx, dy) || 1; px = dx / L * rx * 0.45; py = dy / L * ry * 0.45; }
         b.fillStyle = '#0a0a0a'; b.beginPath(); b.ellipse(x + px, y + py, hunt ? rx * 0.5 : rx * 0.24, ry * (best ? 0.82 : 0.4), o.ang, 0, 6.2832); b.fill(); } } }
-  function fxLights() { const z = mapZone; for (const L of FXL.lit) light(L[0], L[1], L[2], L[3], L[4]); FXL.lit.length = 0; if (z !== 'choir' && z !== 'hive') return; // Green Choir: glow bulbs and mushrooms light up as enemies pass. The Hive: the clutch glows.
-    for (const o of FXL.objs) { const [, bd] = fxNear(o, 42), near = Math.max(0, 1 - Math.sqrt(bd) / (z === 'hive' ? 4.5 : 6.5)), pz = 0.5 + 0.5 * Math.sin(rt * 2.2 + o.ph * 6.28);
+  function fxLights() { const z = mapZone, see = (x, y) => !fxV[4] || fogSeeR(x / TILE, y / TILE, 1); for (const L of FXL.lit) if (see(L[0], L[1])) light(L[0], L[1], L[2], L[3], L[4]); FXL.lit.length = 0; if ((z !== 'choir' && z !== 'hive') || !fxOn(z)) return; // (a glow does not show through the fog) // Green Choir: glow bulbs and mushrooms light up as enemies pass. The Hive: the clutch glows.
+    for (const o of FXL.objs) { if (!see(o.x, o.y)) continue; const [, bd] = fxNear(o, 42), near = Math.max(0, 1 - Math.sqrt(bd) / (z === 'hive' ? 4.5 : 6.5)), pz = 0.5 + 0.5 * Math.sin(rt * 2.2 + o.ph * 6.28);
       if (z === 'hive') { if (near > 0) light(o.x, o.y, TILE * 1.1, '#ff8ac8', 0.3 * near); } else if (o.k === 1) light(o.x, o.y, TILE * (0.9 + near * 1.1), '#8ee35a', 0.07 + 0.05 * pz + 0.34 * near); else if (near > 0) light(o.x, o.y, TILE * 0.9, '#e8ffd8', 0.26 * near); } }
+  // ---- MORE WORLD DETAILS (Nic, Dec 11 18:31, on a list of five: "1,2,3,4 all sound good"). Look and sound only: no rule, nothing recorded or saved.
+  // 1. The road announces a boss: when a ground boss enters, one pulse of light runs down its road to the core. 2. Marks that stay: a dark stain where a
+  // boss died (for the run), a pale outline where an object was cleared (baked into the board). 3. Two small sounds: the cable coil's spark and lightning on
+  // a rod, only for one the player can see. 4. The core answers a cleared wave with one calm ring and a swell of its light. (Its light already flickers when
+  // the hull is low: coreFlicker, 6.15.) A reload from a saved run forgets the stains and outlines.
+  let stains = [], clearMarks = [], roadPulses = [], fxSeenBoss = new WeakSet(), fxLive = false, fxCalm = 0, fxFlashWas = false; const fxP = { x: 0, y: 0, seg: 0 }, fxV = [0, 0, 0, 0, 0];
+  const fxHear = o => o.x >= fxV[0] && o.x <= fxV[0] + fxV[2] && o.y >= fxV[1] && o.y <= fxV[1] + fxV[3] && (!fxV[4] || fogSee(o.x / TILE, o.y / TILE));
+  function fxWorld(dt, fog, vx, vy, vw, vh) { FXL.lit.length = 0; fxV[0] = vx; fxV[1] = vy; fxV[2] = vw; fxV[3] = vh; fxV[4] = fog ? 1 : 0;
+    for (const e of G.enemies) if (e.boss && !e.dead && !fxSeenBoss.has(e)) { fxSeenBoss.add(e); if (!e.fly && e.L && e.L.pts && e.L.len > 0) roadPulses.push({ L: e.L, d: Math.max(0, e.d || 0), col: BOSS_COL[e.boss] || '#ff3355' }); }
+    if (roadPulses.length) { for (const p of roadPulses) { p.d += p.L.len / clamp(p.L.len / 26, 1.8, 3.2) * dt; // the whole road in 1.8 to 3.2 s
+        for (let k = 0; k < 10; k++) { const dd = p.d - k * 0.45; if (dd < 0 || dd > p.L.len) continue; fxP.seg = 0; lanePos(p.L, dd, fxP); const a = 1 - k / 10;
+          b.globalAlpha = 0.85 * a * a; b.fillStyle = k < 2 ? '#ffffff' : p.col; b.beginPath(); b.arc(fxP.x * TILE, fxP.y * TILE, (k < 2 ? 2.6 : 2.2) * (0.5 + 0.5 * a), 0, 6.2832); b.fill(); if (k % 3 === 0) FXL.lit.push([fxP.x * TILE, fxP.y * TILE, TILE * 1.6, p.col, 0.45 * a]); } }
+      b.globalAlpha = 1; roadPulses = roadPulses.filter(p => p.d - 4.5 < p.L.len); }
+    let live = !!(G.queue && G.queue.length); if (!live) for (const e of G.enemies) if (!e.dead) { live = true; break; }
+    if (fxLive && !live && !G.over && G.wave > 0) { fxCalm = 1.4; rings.push({ x: G.core.x * TILE, y: G.core.y * TILE, r0: 6, r1: TILE * 3.2, life: 1.3, max: 1.3, col: PAL.core, w: 1.5, a: 0.55, nl: 1 }); }
+    fxLive = live; if (fxCalm > 0) { fxCalm -= dt; FXL.lit.push([G.core.x * TILE, G.core.y * TILE, TILE * 3, PAL.core, 0.3 * Math.sin(clamp(fxCalm / 1.4, 0, 1) * 3.1416)]); } }
   function bakeBoard(m, B, zid, glow) {
     const Z = ZLOOK[zid] || ZL0, cols = B.cols, rows = B.rows, map = B;
     const isP = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && (map.tiles[y * cols + x] === 1 || map.tiles[y * cols + x] === 4);
@@ -15380,6 +15400,9 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       for (const L of map.lanes) if (!L.openWave) for (const p of L.tiles) { gg.save(); gg.translate((p.x + 0.5) * TILE / gs, (p.y + 0.5) * TILE / gs); gg.fillRect(-TILE / gs * 1.2, -TILE / gs * 1.2, TILE / gs * 2.4, TILE / gs * 2.4); gg.restore(); }
       m.save(); m.globalCompositeOperation = 'lighter'; m.globalAlpha = 0.5; m.imageSmoothingEnabled = true; m.drawImage(glowLayer, 0, 0, BWm, BHm); m.restore();
     }
+    if (glow && !B.sw) for (const q of clearMarks) { let free = true; for (let k = 0; k < q.n * q.n; k++) if (B.tiles[(q.y + Math.floor(k / q.n)) * B.cols + q.x + (k % q.n)] !== 0) free = false; if (!free) continue; // world details: the pale outline of a cleared object (not under a road)
+      const X = q.x * TILE, Y = q.y * TILE, S = q.n * TILE; m.fillStyle = 'rgba(0,0,0,0.14)'; m.fillRect(X + 3, Y + 3, S - 6, S - 6); m.fillStyle = 'rgba(232,232,255,0.22)';
+      for (let k = 4; k < S - 5; k += 4) { m.fillRect(X + k, Y + 2.5, 2, 0.5); m.fillRect(X + k, Y + S - 3, 2, 0.5); m.fillRect(X + 2.5, Y + k, 0.5, 2); m.fillRect(X + S - 3, Y + k, 0.5, 2); } }
     return C;
   }
   // One road tile of a lane (see `road2` above). A trench: a bright rim all round, the top and left walls in shadow, the bottom and right walls lit.
@@ -16555,6 +16578,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         if (f >= 1) { wipe = null; oldLayer.width = oldLayer.height = 1; }
       } else blitL(mapLayer); }
     drawVeil();
+    if (stains.length) { const sp = scorchSprite(); b.globalAlpha = 0.62; for (const q of stains) b.drawImage(sp, q.x - 7 * q.k, q.y - 4.5 * q.k, 14 * q.k, 9 * q.k); b.globalAlpha = 1; } // world details: where a boss died
     if (decals.length) { const sp = scorchSprite(); for (const q of decals) { q.life -= dt; b.globalAlpha = Math.max(0, Math.min(1, q.life / q.max * 2.5)); b.drawImage(sp, Math.round((q.x - 7 * q.k) * RES) / RES, Math.round((q.y - 4.5 * q.k) * RES) / RES, 14 * q.k, 9 * q.k); } b.globalAlpha = 1; decals = decals.filter(q => q.life > 0); }
     // 6.5 fog of war: which enemies are hidden this frame (bosses and Scanned enemies always show; a boss in fog is drawn over it)
     const FOGON = fogUpdate();
@@ -16681,7 +16705,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     }
     const dockT = G.fr ? frDockT() : null;
     for (const t of G.towers) if (t !== dockT) drawTower(t);
-    if (!wipe && FXL.objs.length && fxOn(mapZone)) fxObjects(); // world details: see WORLD DETAILS above bakeBoard
+    if (!wipe) { fxWorld(fdt, FOGON, vxI, vyI, vwI, vhI); if (FXL.objs.length && fxOn(mapZone)) fxObjects(); } // world details: see WORLD DETAILS above bakeBoard
     // Frontier links: a glowing line from the landed core to each linked tower, with a pulse running out along it
     if (G.fr && G.frLinks && G.frLinks.length && !G.frFly) {
       const ax = G.core.x * TILE, ay = G.core.y * TILE;
@@ -16868,7 +16892,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     { const LR = coreLightV(), fl = coreFlicker(); // 6.15 the last fire: a warm light as wide as the core's reveal (LIGHT14), the green glow of the machine inside it
       light(G.core.x * TILE, G.core.y * TILE, TILE * LR * 1.15, fireCol(), 0.42 * fl); light(G.core.x * TILE, G.core.y * TILE, TILE * (2.2 + pz * 0.3), PAL.core, 0.3); }
     for (const t of G.towers) { const c0 = EL[t.s.el].col; light(t.cx * TILE, t.cy * TILE, TILE * 1.15, c0, 0.13 + (t.flash > 0 ? 0.28 : 0) + (t.asc ? 0.08 : 0)); }
-    if (!LITE && FXL.objs.length && fxOn(mapZone)) fxLights();
+    if (!LITE) fxLights();
     for (const t of G.towers) if (t.beamTargets && t.disabled <= 0) for (const e of t.beamTargets) light(e.x * TILE, e.y * TILE, TILE * (0.8 + Math.min(1, t.ramp / 4) * 0.6), EL[t.s.el].col, 0.35);
     let np = 0;
     for (const p of G.projs) { if (np++ > 160) break; light(p.x * TILE, p.y * TILE, TILE * (p.k === 'bullet' ? 0.45 : 0.75), EL[p.el] ? EL[p.el].col : '#ffffff', p.k === 'bullet' ? 0.3 : 0.4); }
@@ -17466,6 +17490,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
         rings.push({ x, y, r0: 2, r1: TILE * 2.2, life: 0.35, max: 0.35, col: '#fff0c8', fill: 1, w: 2 }); burst(x, y, LITE ? 14 : 40, '#ff9a4a', 70 * K, 0.7); kick(3, 0.5); break; }
       case 'build': born.set(Math.floor(d.x) + ',' + Math.floor(d.y), rt); rings.push({ x: T2P(d.x), y: T2P(d.y), r0: 4, r1: 22, life: 0.35, max: 0.35, col: d.col }); burst(T2P(d.x), T2P(d.y), 14, d.col, 30 * K, 0.4); break;
       case 'upgrade': stars.push({ x: T2P(d.x), y: T2P(d.y), life: 0.08, max: 0.08, col: '#ffffff', s: 9, disc: 1 }); rings.push({ x: T2P(d.x), y: T2P(d.y), r0: 22, r1: 4, life: 0.4, max: 0.4, col: d.col }); burst(T2P(d.x), T2P(d.y), 18, d.col, 25 * K, 0.6, -30 * K); break;
+      case 'clearMark': clearMarks.push({ x: d.x, y: d.y, n: d.n }); mapDirty = true; break; // world details: a cleared object leaves its outline
       case 'sell': burst(T2P(d.x), T2P(d.y), 16, '#8a8aa6', 20 * K, 0.5, 30 * K); break;
       // 6.14 (Nic, Nov 14: "way too spammy... just show crits"): only crits float a number, at most NUM_MAX at once. The Auditor's
       // credit numbers (TAXED, FULL AUDIT, REFUND) are money, not damage, so they stay
@@ -17555,6 +17580,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       case 'death': { // 6.8: the body flashes white and swells for a few frames, chunks fly, and ground units leave a scorch mark
         let e0 = null; for (const e of G.enemies) if (e.x === d.x && e.y === d.y && e.type === d.type && e._sp) { e0 = e; break; }
         if (e0 && e0._fogH) break;
+        if (d.boss && !d.gen && stains.length < 12 && !stains.some(q => Math.abs(q.x - T2P(d.x)) < 8 && Math.abs(q.y - T2P(d.y) - 3) < 8)) stains.push({ x: T2P(d.x), y: T2P(d.y) + 3, k: 3.4 }); // world details: the stain stays for the run
         const x = T2P(d.x), y = T2P(d.y), col = d.boss ? (BOSS_COL[d.boss] || '#ff3355') : (ENEMY_COL[d.type] || '#ff5470');
         if (e0 && !d.boss && pops.length < 40) pops.push({ s: e0._sp, x, y: e0._sy, w: e0._sw, h: e0._hh * 2, life: 0.13, max: 0.13 });
         if (!LITE && !d.boss) { for (let i = 0, n = d.elite ? 6 : 3; i < n; i++) { const a = Math.random() * 6.283, sp = (30 + Math.random() * 45) * K; parts.push({ x, y: y - 3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - 45 * K, g: 260 * K, life: 0.45, max: 0.45, col: i % 2 ? sh(col, 0.55) : col, s: 2.5 }); }
@@ -17677,7 +17703,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
   // pre-built towers each fire the build effect (a drop, a ring, a burst). The coach pauses the game on its first card, so those
   // effects froze over the towers as white shapes. settle() ends them: the towers stand built.
   function settle() { born.clear(); parts = []; rings = []; flashes = []; pops = []; texts = []; lines = []; }
-  function reset() { insS = { l: 0, r: 0, t: 0, b: 0 }; shake = 0; shakeT = 0; coreKick = 0; /* 6.16.1: a shake left over from the last run (the core's death, Training's end) kept shaking the next run's frozen field */ pops = []; falls = []; decals = []; born.clear(); mapZone = null; wipe = null; zoneAmbReset(); nuke = null; parts = []; rings = []; lines = []; texts = []; flashes = []; stars = []; drags = []; conduits = []; vigKey = ''; mapDirty = true; mapKey = ''; selTile = null; selTower = null; preview = null; bufW = 0; }
+  function reset() { insS = { l: 0, r: 0, t: 0, b: 0 }; shake = 0; shakeT = 0; coreKick = 0; /* 6.16.1: a shake left over from the last run (the core's death, Training's end) kept shaking the next run's frozen field */ pops = []; falls = []; decals = []; stains = []; clearMarks = []; roadPulses = []; fxSeenBoss = new WeakSet(); fxLive = false; fxCalm = 0; born.clear(); mapZone = null; wipe = null; zoneAmbReset(); nuke = null; parts = []; rings = []; lines = []; texts = []; flashes = []; stars = []; drags = []; conduits = []; vigKey = ''; mapDirty = true; mapKey = ''; selTile = null; selTower = null; preview = null; bufW = 0; }
 
   // build-menu card art: the tower on a lit plinth against its element's colour
   function towerCard(type, canvas, locked) {
@@ -17733,7 +17759,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     fieldSheet(zid, sc) { // (a check picture: a zone's two objects, each at two turns, and its two ground pieces, on the zone's ground)
       const Z = ZLOOK[zid] || ZL0, k = sc || 6, cv = document.createElement('canvas'); cv.width = 282 * k; cv.height = 56 * k; const m = cv.getContext('2d'); m.setTransform(k, 0, 0, k, 0, 0); m.imageSmoothingEnabled = false; m.fillStyle = rgbH(Z.g, 1); m.fillRect(0, 0, 282, 56);
       const C = { glints: [] }, gs = (q, add) => rgbH(Z.g, q, add), ac = al => hexA(Z.line, al); (ZOBST[zid] || []).forEach((f, i) => { if (f) { f(m, 4 + i * 58, 16, i, C); f(m, 32 + i * 58, 16, i + 5, C); } }); (ZLAND[zid] || []).forEach((f, i) => f(m, 176 + i * 52, 4, mulberry32(7 + i), C, gs, ac)); if (ZBIG[zid]) ZBIG[zid](m, 122, 4, 1, C); return cv.toDataURL('image/png'); },
-    get zone() { return FIELD_ART ? mapZone : '_'; }, zoneSwatch, set fieldArt(v) { FIELD_ART = !!v; mapDirty = true; }, set worldFx(v) { FX_SAMPLE = !!v; mapDirty = true; }, get worldFx() { return FX_SAMPLE; }, get fxData() { return FXL; }, get fieldArt() { return FIELD_ART; }, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
+    get zone() { return FIELD_ART ? mapZone : '_'; }, zoneSwatch, set fieldArt(v) { FIELD_ART = !!v; mapDirty = true; }, set worldFx(v) { FX_SAMPLE = !!v; mapDirty = true; }, get worldFx() { return FX_SAMPLE; }, get fxData() { return FXL; }, get fxPulses() { return roadPulses.length; }, get fxStains() { return stains.length; }, get fxCalmT() { return Math.max(0, fxCalm); }, get fieldArt() { return FIELD_ART; }, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
     set lerp(v) { lerpA = v; }, get lerp() { return lerpA; }, BOSS_FALL, get falls() { return falls.length; }, BM, BOSS_TELL, get road2() { return road2; }, set road2(v) { road2 = !!v; mapDirty = true; }, get mapLayer() { return mapLayer; } /* the baked board, for test/roadlook.py */, get RES() { return RES; }, get bossMotion() { return bossMotion; }, set bossMotion(v) { bossMotion = !!v; },
     init, resize, draw, fx, reset, settle, towerIcon, towerCard, preview_map, screenToTile, zoomAt, panBy, resetCam,
     set sel(v) { selTile = v; }, get sel() { return selTile; }, set hover(v) { hoverTile = v; }, set selT(v) { selTower = v; }, set prev(v) { preview = v; }, set aim(v) { aimPos = v; },
@@ -21124,6 +21150,11 @@ const UI = (() => {
     let best = null, bd = 1e9;
     for (const s of G.sites || []) { if (s.done) continue; const d = Math.hypot(s.x - p.x, s.y - p.y); if (d <= (s.k === 'cloud' ? PROBE.cloudR : 1.2) && d < bd) { bd = d; best = s; } }
     if (best) { SFX.play('ui'); selectProbe(best.id); return true; }
+    // Nic, Dec 11 2026: "Tapping on the center of a storm should also send the probe like a wreckage site. Two taps required." The first tap (within 1 tile
+    // of the centre) selects the probe with the storm in focus, and the bar says so; the second tap, anywhere in the storm, sends it (the prGo above).
+    // A tower under the centre keeps its tap. So does the centre of a storm that the probe already works, so the player can build there again.
+    if (G.frV >= 13 && P.alive && !Coach.noProbeTap) for (const st of G.storms || []) { if (st.dead || st.mael || P.storm === st.id || Math.hypot(st.x - p.x, st.y - p.y) > 1) continue;
+      if (G.towerAt[tIdx(Math.floor(p.x), Math.floor(p.y))]) break; selectProbe(); if (!prCmd) return false; SFX.play('ui'); prCmd.storm = st.id; prBarUI(); return true; }
     return false;
   }
   // 6.5.3 (Nic): no status bar. The Probe button shows health; the hint is one short line that fades.
@@ -21132,6 +21163,8 @@ const UI = (() => {
   function prBarTxt() {
     const P = G.probe, s = prCmd.site ? siteById(prCmd.site) : null;
     if (prCmd.pend) return ['pend' + Math.round(prCmd.pend.x * 10) + '_' + Math.round(prCmd.pend.y * 10), 'Open space. Tap the marker again to send it there.']; // draft text
+    const so = prCmd.storm ? (G.storms || []).find(o => o.id === prCmd.storm && !o.dead && !o.mael) : null;
+    if (so && P.storm !== so.id) { const left = so.types.length - (so.hv || 0); return ['storm' + so.id, `${STORMS[so.types[Math.min(so.hv || 0, so.types.length - 1)]].name} · ${left} charge${left > 1 ? 's' : ''} to harvest. Tap it again to send.`]; }
     if (s && !s.done && P.task !== s.id) { const n = s.g.length, v = Math.round((s.k === 'rock' ? s.val * (3 - (s.chunks || 0)) / 3 : s.k === 'cloud' ? s.val * (1 - s.prog) : s.val) * prStats().assay);
       return [`site${s.id}`, `${s.rich ? 'Rich ' + PR_KIND[s.k].toLowerCase() : PR_KIND[s.k]} · ${n ? `${n} guard${n > 1 ? 's' : ''}` : 'no guards'} · ${fmt(v)} cr. Tap it again to send.`]; }
     const st = PROF.settings; if ((st.prHints || 0) >= 5 && !(G && G.tut)) return ['', '']; // (6.6: Training always shows it)
@@ -24273,15 +24306,16 @@ window.__errN = 0;
     // half second, down one per 20 clean seconds), a single 'kick' if it stays stuck 4 s at the top level, and one 'perf' line a wave
     // in the run log: seconds of sound lost, frame time (median and 95th), game speed, the highest lean level, the most sounds in
     // flight and sounds started. The next phone log shows whether the cuts follow the sounds, the drawing, or neither.
-    let fW = -1, fCt = 0, fPl = 0, good = 0, bad = 0, kickAt = -99, pw = -1, P0 = null, gov = true; const FT = [];
+    let fW = -1, fCt = 0, fPl = 0, good = 0, bad = 0, kickAt = -99, pw = -1, P0 = null, gov = true; const FT = [], FSL = { mx: 0, n33: 0, n50: 0, at: 0 };
     const pNew = () => ({ lost: 0, lean: 0, inF: 0, sfx: 0, slipN: 0, spd: 0, t0: performance.now(), z: [] }); let runP = null, runT0 = 0;
     const zq = a => { if (!a.length) return null; const f = a.slice().sort((x, y) => x - y), r = v => Math.round(v * 100) / 100; return [r(f[0]), r(f[f.length >> 1]), r(f[f.length - 1])]; };
     function fast(dtMs) {
       if (!on() || !SFX.clock) { fW = -1; return; }
       if (FT.length < 4000) FT.push(dtMs);
+      if (dtMs > 33) { FSL.n33++; if (dtMs > 50) FSL.n50++; } if (dtMs > FSL.mx) { FSL.mx = dtMs; FSL.at = performance.now(); } // the worst frame of the wave and the slow ones: a median hides a hitch of a second
       const w = performance.now() / 1000; if (fW >= 0 && w - fW < 0.5) return;
       const c = SFX.clock(); if (!c || document.hidden) { fW = -1; return; }
-      if (!P0 || pw !== G.wave) { if (P0 && pw >= 0 && FT.length) { const f = FT.slice().sort((a, b) => a - b); rlog('perf', { of: pw, aLost: Math.round(P0.lost * 10) / 10, slips: P0.slipN, lean: P0.lean, inF: P0.inF, sfx: P0.sfx, fms: Math.round(f[f.length >> 1]), f95: Math.round(f[Math.floor(f.length * 0.95)]), spd: P0.spd, fine: FINE, cut: SFX.reapStats.reaped, grp: SFX.reapStats.open, en: G.enemies.length, fx: Render.fxCounts ? Render.fxCounts.parts : -1, art: ARTMEM(), sim: PFT.q(PFT.s), drw: PFT.q(PFT.d), stp: PFT.n, rs: Math.round((performance.now() - P0.t0) / 1000), rt: Math.round((performance.now() - runT0) / 1000), hz: Math.round(1000 / Math.max(1, f[Math.floor(f.length * 0.05)])), zm: zq(P0.z), ph: PHONE.now(), err: window.__errN || 0 }); PHONE.poll(); } if (runP !== G) { runP = G; runT0 = performance.now(); } P0 = pNew(); pw = G.wave; FT.length = 0; PFT.s.length = 0; PFT.d.length = 0; PFT.n = 0; }
+      if (!P0 || pw !== G.wave) { if (P0 && pw >= 0 && FT.length) { const f = FT.slice().sort((a, b) => a - b); rlog('perf', { of: pw, aLost: Math.round(P0.lost * 10) / 10, slips: P0.slipN, lean: P0.lean, inF: P0.inF, sfx: P0.sfx, fms: Math.round(f[f.length >> 1]), f95: Math.round(f[Math.floor(f.length * 0.95)]), fmx: Math.round(FSL.mx), n33: FSL.n33, n50: FSL.n50, mxT: Math.round((FSL.at - runT0) / 1000), spd: P0.spd, fine: FINE, cut: SFX.reapStats.reaped, grp: SFX.reapStats.open, en: G.enemies.length, fx: Render.fxCounts ? Render.fxCounts.parts : -1, art: ARTMEM(), sim: PFT.q(PFT.s), drw: PFT.q(PFT.d), stp: PFT.n, rs: Math.round((performance.now() - P0.t0) / 1000), rt: Math.round((performance.now() - runT0) / 1000), hz: Math.round(1000 / Math.max(1, f[Math.floor(f.length * 0.05)])), zm: zq(P0.z), ph: PHONE.now(), err: window.__errN || 0 }); PHONE.poll(); } if (runP !== G) { runP = G; runT0 = performance.now(); } P0 = pNew(); pw = G.wave; FT.length = 0; FSL.mx = 0; FSL.n33 = 0; FSL.n50 = 0; FSL.at = 0; PFT.s.length = 0; PFT.d.length = 0; PFT.n = 0; }
       if (fW >= 0 && c.st === 'running' && w - fW < 1.5) {
         const dw = w - fW, dc = c.ct - fCt, slip = dc < dw * 0.75; P0.lost += Math.max(0, dw - dc - 0.02); P0.sfx += Math.max(0, c.played - fPl); P0.inF = Math.max(P0.inF, c.inF); P0.spd = Math.max(P0.spd, G.speed || 1); { const z = Render.zoom; if (z > 0 && z < 50 && P0.z.length < 2000) P0.z.push(z); }
         if (!gov) { if (slip) P0.slipN++; } else
