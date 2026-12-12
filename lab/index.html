@@ -15218,7 +15218,17 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       const o = { big: 0, k, x: (i % cols) * TILE + 12, y: Math.floor(i / cols) * TILE + 12, ang: smFree ? (d % 8) * 0.7854 : (d % 4) * 1.5708, ph: (i * 0.618) % 1 }; if (zid === 'oddball') dark(o, 0, 9); FXL.objs.push(o); }
     // Nigel (Nic, Dec 11 19:09, on four places for him: "3"): the small box nearest the core is his. He sleeps in it and opens his eyes when enemies come near.
     // (Clear his box and the next bake gives him the next nearest one.)
-    if (zid === 'oddball' && typeof G !== 'undefined' && G && G.core) { let nb = null, nd = 1e18; for (const o of FXL.objs) { if (o.big) continue; const q = (o.x - G.core.x * TILE) ** 2 + (o.y - G.core.y * TILE) ** 2; if (q < nd) { nd = q; nb = o; } } if (nb) { nb.nigel = 1; nb.w = 0; } } }
+    if (zid === 'oddball' && typeof G !== 'undefined' && G && G.core) { let nb = null, nd = 1e18; const at = fxNigelAt; // (a new bake keeps him in his box, if it still stands)
+      for (const o of FXL.objs) { if (o.big) continue; const q = at && Math.floor(o.x / TILE) === at.x && Math.floor(o.y / TILE) === at.y ? -1 : (o.x - G.core.x * TILE) ** 2 + (o.y - G.core.y * TILE) ** 2; if (q < nd) { nd = q; nb = o; } }
+      if (nb) { nb.nigel = 1; nb.w = 0; fxNigelAt = { x: Math.floor(nb.x / TILE), y: Math.floor(nb.y / TILE) }; } else fxNigelAt = null; } }
+  // Schrodinger's cat (Nic, Dec 11 19:47, on four ideas: "Yep 1 and 3 is good"). 1: he is in every box until you look. When no box is on the screen and out of the fog, and
+  // you have seen his box since his last move, he is in another box (one that is out of the fog). You never see him move. 3 is text: ui.js clearPanelHTML.
+  // The joke is "which box", never "alive or dead": Nigel is Nic's real cat. Look only: Math.random is fine here, no rule reads it.
+  let fxNigelAt = null, fxNigelSeen = false;
+  function fxNigelHop() { const boxes = FXL.objs.filter(o => !o.big), clear = o => !fxV[4] || fogSee(o.x / TILE, o.y / TILE), on = o => o.x > fxV[0] - TILE && o.x < fxV[0] + fxV[2] + TILE && o.y > fxV[1] - TILE && o.y < fxV[1] + fxV[3] + TILE && clear(o);
+    const me = boxes.find(o => o.nigel); if (!me) return; if (on(me)) { fxNigelSeen = true; return; } if (!fxNigelSeen || boxes.some(on)) return;
+    const to = boxes.filter(o => o !== me && clear(o)); if (!to.length) return; const nb = to[Math.floor(Math.random() * to.length)];
+    me.nigel = 0; nb.nigel = 1; nb.w = 0; fxNigelAt = { x: Math.floor(nb.x / TILE), y: Math.floor(nb.y / TILE) }; fxNigelSeen = false; }
   const fxNear = (o, max) => { let best = null, bd = max; for (const e of G.enemies) { if (e.dead) continue; const dx = e.x - o.x / TILE, dy = e.y - o.y / TILE, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = e; } } return [best, bd]; };
   function fxObjects() { const z = mapZone; if (z === 'choir') return;
     if (z === 'iron') { if (LITE) return; const on = G.enemies.length > 0; // the bunker: its two lamps are dark between waves and blink in turn during one
@@ -15258,6 +15268,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
       for (const o of FXL.objs) { const [, bd] = fxNear(o, 20.25), near = clamp(1 - Math.sqrt(bd) / 4.5, 0, 1), c = Math.cos(o.ang), sn = Math.sin(o.ang);
         EG.forEach(([ex, ey, rx, ry], i) => { const beat = 0.5 + 0.5 * Math.sin(rt * (1.5 + near * 8) + i * 1.9 + o.ph * 6), tw = near > 0.25 ? Math.sin(rt * 23 + i * 5 + o.ph * 9) * 0.4 * near : 0, lx = ex + 0.8, ly = ey + 0.8;
           b.globalAlpha = 0.08 + 0.16 * beat + 0.5 * near * beat; b.fillStyle = '#ffe6f6'; b.beginPath(); b.ellipse(o.x + (lx * c - ly * sn) * 0.5 + tw, o.y + (lx * sn + ly * c) * 0.5 - tw * 0.6, rx * 0.3, ry * 0.3, o.ang, 0, 6.2832); b.fill(); }); b.globalAlpha = 1; } return; }
+    fxNigelHop();
     for (const o of FXL.objs) { const [best, bd] = fxNear(o, 81); // The Odd Belt: the eyes in the cat's box and the cat's fort
       if (o.nigel) { fxNigel(o, best, bd); continue; }
       const c = Math.cos(o.ang), sn = Math.sin(o.ang), eyes = o.big ? [[-18, 2], [-2, 2]] : [[-5.5, 0], [5.5, 0]], rx = (o.big ? 4.8 : 3.2) * 0.5, ry = (o.big ? 4 : 2.8) * 0.5;
@@ -17724,7 +17735,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
   // pre-built towers each fire the build effect (a drop, a ring, a burst). The coach pauses the game on its first card, so those
   // effects froze over the towers as white shapes. settle() ends them: the towers stand built.
   function settle() { born.clear(); parts = []; rings = []; flashes = []; pops = []; texts = []; lines = []; }
-  function reset() { insS = { l: 0, r: 0, t: 0, b: 0 }; shake = 0; shakeT = 0; coreKick = 0; /* 6.16.1: a shake left over from the last run (the core's death, Training's end) kept shaking the next run's frozen field */ pops = []; falls = []; decals = []; stains = []; clearMarks = []; roadPulses = []; fxSeenBoss = new WeakSet(); fxLive = false; fxCalm = 0; born.clear(); mapZone = null; wipe = null; zoneAmbReset(); nuke = null; parts = []; rings = []; lines = []; texts = []; flashes = []; stars = []; drags = []; conduits = []; vigKey = ''; mapDirty = true; mapKey = ''; selTile = null; selTower = null; preview = null; bufW = 0; }
+  function reset() { insS = { l: 0, r: 0, t: 0, b: 0 }; fxNigelAt = null; fxNigelSeen = false; shake = 0; shakeT = 0; coreKick = 0; /* 6.16.1: a shake left over from the last run (the core's death, Training's end) kept shaking the next run's frozen field */ pops = []; falls = []; decals = []; stains = []; clearMarks = []; roadPulses = []; fxSeenBoss = new WeakSet(); fxLive = false; fxCalm = 0; born.clear(); mapZone = null; wipe = null; zoneAmbReset(); nuke = null; parts = []; rings = []; lines = []; texts = []; flashes = []; stars = []; drags = []; conduits = []; vigKey = ''; mapDirty = true; mapKey = ''; selTile = null; selTower = null; preview = null; bufW = 0; }
 
   // build-menu card art: the tower on a lit plinth against its element's colour
   function towerCard(type, canvas, locked) {
@@ -17780,7 +17791,7 @@ const RES = Math.round(2 * FINE); // 6.16.1: the field's buffer follows FINE (2 
     fieldSheet(zid, sc) { // (a check picture: a zone's two objects, each at two turns, and its two ground pieces, on the zone's ground)
       const Z = ZLOOK[zid] || ZL0, k = sc || 6, cv = document.createElement('canvas'); cv.width = 282 * k; cv.height = 56 * k; const m = cv.getContext('2d'); m.setTransform(k, 0, 0, k, 0, 0); m.imageSmoothingEnabled = false; m.fillStyle = rgbH(Z.g, 1); m.fillRect(0, 0, 282, 56);
       const C = { glints: [] }, gs = (q, add) => rgbH(Z.g, q, add), ac = al => hexA(Z.line, al); (ZOBST[zid] || []).forEach((f, i) => { if (f) { f(m, 4 + i * 58, 16, i, C); f(m, 32 + i * 58, 16, i + 5, C); } }); (ZLAND[zid] || []).forEach((f, i) => f(m, 176 + i * 52, 4, mulberry32(7 + i), C, gs, ac)); if (ZBIG[zid]) ZBIG[zid](m, 122, 4, 1, C); return cv.toDataURL('image/png'); },
-    get zone() { return FIELD_ART ? mapZone : '_'; }, zoneSwatch, set fieldArt(v) { FIELD_ART = !!v; mapDirty = true; }, set worldFx(v) { FX_SAMPLE = !!v; mapDirty = true; }, get worldFx() { return FX_SAMPLE; }, get fxData() { return FXL; }, get fxPulses() { return roadPulses.length; }, get fxStains() { return stains.length; }, get fxCalmT() { return Math.max(0, fxCalm); }, get fieldArt() { return FIELD_ART; }, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
+    get zone() { return FIELD_ART ? mapZone : '_'; }, zoneSwatch, set fieldArt(v) { FIELD_ART = !!v; mapDirty = true; }, set worldFx(v) { FX_SAMPLE = !!v; mapDirty = true; }, get worldFx() { return FX_SAMPLE; }, get fxData() { return FXL; }, get nigelAt() { return fxOn(mapZone) && mapZone === 'oddball' ? fxNigelAt : null; }, get fxPulses() { return roadPulses.length; }, get fxStains() { return stains.length; }, get fxCalmT() { return Math.max(0, fxCalm); }, get fieldArt() { return FIELD_ART; }, get zoneWipe() { return !!wipe; }, get zoneMs() { return zMs; }, set zoneMs(v) { zMs = v; }, zoneLook: id => ZLOOK[id] || ZL0, // 6.3 zone looks
     set lerp(v) { lerpA = v; }, get lerp() { return lerpA; }, BOSS_FALL, get falls() { return falls.length; }, BM, BOSS_TELL, get road2() { return road2; }, set road2(v) { road2 = !!v; mapDirty = true; }, get mapLayer() { return mapLayer; } /* the baked board, for test/roadlook.py */, get RES() { return RES; }, get bossMotion() { return bossMotion; }, set bossMotion(v) { bossMotion = !!v; },
     init, resize, draw, fx, reset, settle, towerIcon, towerCard, preview_map, screenToTile, zoomAt, panBy, resetCam,
     set sel(v) { selTile = v; }, get sel() { return selTile; }, set hover(v) { hoverTile = v; }, set selT(v) { selTower = v; }, set prev(v) { preview = v; }, set aim(v) { aimPos = v; },
@@ -20301,7 +20312,7 @@ const UI = (() => {
   //  TIP:   instant feedback to something you just tapped (not enough power, reactor expanded). Replaces itself, never queues.
   //  FEED:  everything else (combos, salvage, boons, veterans, boss phases) goes to a small fading list in the corner.
   const ALERT_RE = /^(BOSS HALFWAY|BLACK HOLE|CREDITS PILING UP|NEW ENEMY|CAPSTONE REFUNDED|[A-Z ]+ ONLINE$|BREACH WARNING|STRAIN|SWARM PRE-ADAPTED|WORMHOLE|PIRATES|CAPTAIN|LOOT STOLEN|THE WORM HUNTS|DIGESTED|MAELSTROM|CHECKPOINT|NUKE ONLINE|TALENTS ARRIVE|UPDATING|GALAXY REBORN|CONSTELLATION|LEVEL UP|NODE BEACON|RED ALERT|MOST WANTED|BOUNTY)/;
-  const TIP_RE = /^(NOT ENOUGH|NO POWER|NO ROUTE|RELOCATE|NUKE|OVERDRIVE|OVERCHARGED|SPARE POWER|POWER$|GRID FULL|REACTOR|CORE RELOCATED|CASHED IN|LOG |INVALID|FULL SCREEN|CAN'T|ORBITAL|BIGGER MAPS|ENTROPY$|SPEED BONUS|BOON|ANOMALY|STABILIZED|SAVE |PROFILE|NOTHING|REFIT)/;
+  const TIP_RE = /^(NOT ENOUGH|NO POWER|BOX CLEARED|NO ROUTE|RELOCATE|NUKE|OVERDRIVE|OVERCHARGED|SPARE POWER|POWER$|GRID FULL|REACTOR|CORE RELOCATED|CASHED IN|LOG |INVALID|FULL SCREEN|CAN'T|ORBITAL|BIGGER MAPS|ENTROPY$|SPEED BONUS|BOON|ANOMALY|STABILIZED|SAVE |PROFILE|NOTHING|REFIT)/;
   const KEY_RE = /^(BOSS HALFWAY|NEW ENEMY|BREACH WARNING|RED ALERT|WORMHOLE|STRAIN|MAELSTROM|CHECKPOINT|PIRATES|LOOT STOLEN|THE WORM HUNTS|DIGESTED)/;
   // v5.1.2 notices in a game go to one slim ticker under the top bar, never over the field. URGENT ones (the run is at stake)
   // flash the screen edge and buzz; everything is kept in noteLog, read back from the ticker or the +N chip (Field Report)
@@ -21345,7 +21356,7 @@ const UI = (() => {
     if (act === 'close') return closePanel();
     if (!panel || !G || G.over) return; // a stale tap on a panel that just closed
     if (act === 'tab') { panel.tab = b.dataset.v; panel.resetScroll = true; renderPanel(); return; }
-    if (panel.kind === 'clear') { if (act === 'fclear') { const px = panel.x, py = panel.y; if (window.act('clear', px, py)) { closePanel(); if (canBuildAt(px, py)) openBuild(px, py); } else SFX.play('deny'); } updateHud(); return; }
+    if (panel.kind === 'clear') { if (act === 'fclear') { const px = panel.x, py = panel.y, ng = nigelBox(px, py) && Render.fxData.objs.filter(o => !o.big).length > 1; if (window.act('clear', px, py)) { closePanel(); if (ng) toast('BOX CLEARED', 'The cat was in another box.', '#ffd23a'); if (canBuildAt(px, py)) openBuild(px, py); } else SFX.play('deny'); } updateHud(); return; }
     if (panel.kind === 'pirate') { const P = panel.P;
       if (act === 'pirTip') { if (window.act('pirTip', P.id)) { SFX.play('pick'); renderPanel(); } else SFX.play('deny'); }
       else if (act === 'pirHire') { if (window.act('pirHire', P.id)) closePanel(); else SFX.play('deny'); }
@@ -21464,10 +21475,12 @@ const UI = (() => {
   const TSHORT = { pulse: 'Pulse', rail: 'Rail', cryo: 'Cryo', snare: 'Snare', missile: 'Missile', pylon: 'Pylon', coil: 'Coil', forge: 'Forge', flame: 'Flame', squall: 'Squall', lens: 'Lens', emp: 'EMP', saw: 'Buzzsaw', flashover: 'Flashover', surge: 'Surge', rime: 'Rimewall', tangle: 'Tangler', aegis: 'Gatekeeper', joker: 'Wildcard', grav: 'Gravity' };
   // rules 36: the Clear panel. A tap on a field object opens it; the button pays the price and frees the object's build spots.
   function openClear(x, y) { const b = bigAt(x, y); Render.sel = { x: b ? b.x : x, y: b ? b.y : y, n: b ? 2 : 1 }; Render.selT = null; G.selCore = false; pick = null; capPeek = null; Render.prev = null; openPanel({ kind: 'clear', x, y }); }
+  // Nigel's box on The Odd Belt (render.js fxNigelHop). Nic, Dec 11 19:47: the ship's computer plays it straight. Never "alive or dead": only "which box".
+  const nigelBox = (x, y) => { const q = Render.nigelAt; return !!(q && q.x === x && q.y === y && !bigAt(x, y)); };
   function clearPanelHTML() { const P = panel; if (!canClear(P.x, P.y)) return '';
     const b = bigAt(P.x, P.y), N = FIELD_NAMES[Render.zone] || FIELD_NAMES._, name = b ? N.big : N.small[G.map.deco[tIdx(P.x, P.y)] % 2], c = clearCost(P.x, P.y), n = b ? 4 : 1, w = Math.max(1, G.wave || 1), nx = Math.max(5, Math.round((FIELD36.base + FIELD36.k * (w + 1) * (w + 1)) * (b ? 1 : FIELD36.small) / 5) * 5);
     return `<div class="ph"><div class="pt"><b>${esc(name)}</b></div><button class="x" data-act="close" aria-label="Close">✕</button></div>` +
-      `<div class="pbody"><p class="note">Blocks ${n} build site${n > 1 ? 's' : ''}<br>Clear ${fmt(c)} · +${fmt(nx - c)} next wave</p></div>` +
+      `<div class="pbody"><p class="note">${nigelBox(P.x, P.y) ? 'Contents not observed.<br>' : ''}Blocks ${n} build site${n > 1 ? 's' : ''}<br>Clear ${fmt(c)} · +${fmt(nx - c)} next wave</p></div>` +
       `<div class="pfoot"><button class="btn primary wide" data-act="fclear" ${costBtn(c)}>Clear · ${fmt(c)}</button></div>`; }
   function openBuild(x, y) {
     Render.sel = { x, y }; Render.selT = null; G.selCore = false;
