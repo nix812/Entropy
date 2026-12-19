@@ -6,7 +6,7 @@
  "display": "fullscreen",
  "orientation": "landscape",
  "background_color": "#07080f",
- "theme_color": "#ffb03a",
+ "theme_color": "#40d8ff",
  "icons": [
   {
    "src": "icon-192.png",
